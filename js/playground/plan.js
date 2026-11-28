@@ -9,11 +9,11 @@
 //               and the work develops inside the room's outline before it fills
 //               the screen. Coming back out plays the same path in reverse.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H } from './house.js?v=20261124-1123';
-import { buildDrawing } from './geometry.js?v=20261124-1123';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261124-1123';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261124-1123';
-import { WORKS } from './works.js?v=20261124-1123';
+import { HOUSE, U, WALL_H } from './house.js?v=20261128-1435';
+import { buildDrawing } from './geometry.js?v=20261128-1435';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1435';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1435';
+import { WORKS } from './works.js?v=20261128-1435';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };

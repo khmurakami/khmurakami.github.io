@@ -29,6 +29,7 @@ const FAST = {
     splat: ['splat brush strokes', node('test-splat.mjs'), 30],
     roomtime: ['the room\'s light through the day', node('test-roomtime.mjs'), 30],
     sizes: ['no source file over 1,400 lines', node('test-sizes.mjs'), 30],
+    labels: ['front page room labels fit their rooms', node('test-labels.mjs'), 30],
     headless: ['the headless browser supervisor', node('test-headless.mjs'), 30],
 };
 const room = part => [`the room in a browser: ${part}`, [process.execPath, [join(here, 'check-things.mjs'), `--only=${part}`, '--timeout=90']], 120];

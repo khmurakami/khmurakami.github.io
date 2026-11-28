@@ -1,7 +1,7 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261124-1123';
-import { wallsOf } from './geometry.js?v=20261124-1123';
+import { WALL_H } from './house.js?v=20261128-1435';
+import { wallsOf } from './geometry.js?v=20261128-1435';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -68,34 +68,73 @@ export function drawPlan(g, cam, art, T, col, room) {
     g.globalAlpha = 1;
 }
 
+/**
+ * The way to say a label that fits in `room` pixels: the full text at its own size first,
+ * then the same text a little smaller, then each shorter version. Null if nothing fits.
+ * `measure(text, size)` gives the width in pixels.
+ */
+export function fitLabel(texts, sizes, room, measure) {
+    for (const text of texts) for (const size of sizes) if (measure(text, size) <= room) return { text, size };
+    return null;
+}
+
+/** Where a room's walls are across the screen, [left, right], whichever way the plan is turned. */
+function wallsAcross(cam, box) {
+    const xs = [[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]]
+        .map(([u, v]) => cam.project(u, v)).filter(Boolean).map(q => q[0]);
+    return xs.length < 4 ? null : [Math.min(...xs), Math.max(...xs)];
+}
+const MARGIN = 6;   // clean paper between a label and the wall
+
+/** An angle for text, turned by half a turn if needed so it never reads upside down. */
+export function upright(a) {
+    a = Math.atan2(Math.sin(a), Math.cos(a));   // into -π..π
+    return a > Math.PI / 2 + 1e-9 ? a - Math.PI : a < -Math.PI / 2 - 1e-9 ? a + Math.PI : a;
+}
+
+const FONT = { room: [500, 'Geist, ui-sans-serif, system-ui, sans-serif'], mono: [400, '"Geist Mono", ui-monospace, monospace'] };
+const font = (big, size) => `${big ? FONT.room[0] : FONT.mono[0]} ${size}px ${big ? FONT.room[1] : FONT.mono[1]}`;
+
 export function drawLabels(g, cam, art, T, col, room) {
     g.textBaseline = 'middle';
     // At a small scale a drawing keeps only its main words, as a printed plan would.
-    const s = cam.ppu * cam.zoom.v, keep = l => (l.kind === 'room' ? true : l.kind === 'tiny' || l.kind === 'dim' ? s >= 46 : s >= 38);
+    // A room's own name is a main word; whether it shows is up to whether it fits.
+    const s = cam.ppu * cam.zoom.v, keep = l => (l.kind === 'room' || l.kind === 'room-planned' ? true : l.kind === 'tiny' || l.kind === 'dim' ? s >= 46 : s >= 38);
     const fadeOut = 1 - Math.min(1, cam.near * 3);
     if (fadeOut <= 0) return;
     for (const l of art.labels) {
         if (!keep(l)) continue;
         const f = ease((T - l.t) / 0.35);
         if (f <= 0) continue;
-        const text = l.text.slice(0, Math.ceil(l.text.length * f));
         const big = l.kind === 'room';
-        g.font = big ? '500 15px Geist, ui-sans-serif, system-ui, sans-serif' : '400 10px "Geist Mono", ui-monospace, monospace';
         if ('letterSpacing' in g) g.letterSpacing = big ? '-0.01em' : '0.08em';
+        const q = cam.project(l.x, l.y);
+        if (!q) continue;
+        let [x, y0] = q, y = y0 + (l.dy || 0);
+        let full = l.text, size = big ? 15 : 10;
+        const walls = l.box && wallsAcross(cam, l.box);
+        if (walls) {
+            // Said the shortest way needed to fit between the walls, then slid off a wall it would cross.
+            const measure = (t, px) => { g.font = font(big, px); return g.measureText(t).width; };
+            const fit = fitLabel([l.text, ...(l.fits || [])], big ? [15, 13, 12] : [10, 9], walls[1] - walls[0] - 2 * MARGIN, measure);
+            if (!fit) continue;
+            ({ text: full, size } = fit);
+            const half = measure(full, size) / 2;
+            x = Math.min(Math.max(x, walls[0] + MARGIN + half), walls[1] - MARGIN - half);
+        }
+        const text = full.slice(0, Math.ceil(full.length * f));
+        g.font = font(big, size);
         g.fillStyle = l.kind === 'room-planned' || l.kind === 'tiny' || l.kind === 'dim' ? col.soft : l.kind === 'sub' ? col.soft : col.ink;
         g.globalAlpha = (l.room ? room(l.room) : room(null)) * fadeOut;
         g.textAlign = l.align || 'center';
-        const q = cam.project(l.x, l.y);
-        if (!q) continue;
-        const [x, y0] = q, y = y0 + (l.dy || 0);
         // Words sit on a patch of clean paper, as on a real drawing, so lines never run through them.
         if (l.kind !== 'dim' || !l.turn) {
-            const m = g.measureText(text), w = m.width + 8, h = big ? 18 : 13, a = g.textAlign;
+            const m = g.measureText(text), w = m.width + 8, h = size + 3, a = g.textAlign;
             const x0 = a === 'right' ? x - w + 4 : a === 'left' ? x - 4 : x - w / 2;
             const keep = g.fillStyle;
             g.fillStyle = col.paper; g.fillRect(x0, y - h / 2, w, h); g.fillStyle = keep;
         }
-        if (l.turn) { g.save(); g.translate(x, y); g.rotate(-Math.PI / 2 + cam.base); g.fillText(text, 0, 0); g.restore(); }
+        if (l.turn) { g.save(); g.translate(x, y); g.rotate(upright(-Math.PI / 2 + cam.base)); g.fillText(text, 0, 0); g.restore(); }
         else g.fillText(text, x, y);
     }
     if ('letterSpacing' in g) g.letterSpacing = '0px';
