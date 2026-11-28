@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kalani Murakami's record",
+  "description": "The one source of truth for the resume and the site. Any entry can carry \"draft\": true to keep it off both until it is confirmed.",
+  "type": "object",
+  "required": ["profile", "experience", "education", "publications", "patents", "hackathons", "projects", "skills"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "profile": {
+      "description": "Who you are and where to find you. Public: no phone number here.",
+      "type": "object",
+      "required": ["name", "title", "location", "links"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "description": "Your current job title, as it should read at the top.", "type": "string" },
+        "location": { "description": "City and state only.", "type": "string" },
+        "links": {
+          "type": "object",
+          "required": ["github"],
+          "additionalProperties": false,
+          "properties": {
+            "github": { "$ref": "#/$defs/url" },
+            "site": { "$ref": "#/$defs/url" },
+            "scholar": { "$ref": "#/$defs/url" },
+            "orcid": { "$ref": "#/$defs/url" },
+            "linkedin": { "$ref": "#/$defs/url" }
+          }
+        }
+      }
+    },
+    "experience": {
+      "description": "Jobs, newest first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "org", "start", "end", "highlights"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string" },
+          "org": { "type": "string" },
+          "start": { "$ref": "#/$defs/month" },
+          "end": { "description": "A month, or \"present\".", "anyOf": [{ "$ref": "#/$defs/month" }, { "const": "present" }] },
+          "highlights": { "description": "What you did there, one line each. Papers go in publications, not here.", "type": "array", "items": { "type": "string" } },
+          "draft": { "$ref": "#/$defs/draft" }
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["school", "degree", "year"],
+        "additionalProperties": false,
+        "properties": {
+          "school": { "type": "string" },
+          "degree": { "type": "string" },
+          "year": { "$ref": "#/$defs/year" },
+          "draft": { "$ref": "#/$defs/draft" }
+        }
+      }
+    },
+    "publications": {
+      "description": "Papers you are an author of, newest first. Your role (first author, co-author) is worked out from where you are in the author list. Work you only helped with goes in an experience highlight.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "kind", "venue", "year", "authors", "link"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string" },
+          "kind": {
+            "description": "What sort of publication it is, so it is never oversold: an extended abstract is not a full paper.",
+            "enum": ["journal", "paper", "extended abstract", "workshop paper", "preprint", "report"]
+          },
+          "venue": { "description": "Short and exact, e.g. \"CHI '24 Extended Abstracts\".", "type": "string" },
+          "year": { "$ref": "#/$defs/year" },
+          "authors": { "description": "Everyone, in the order printed on the paper.", "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "link": { "$ref": "#/$defs/url" },
+          "also": {
+            "description": "Earlier or other versions of the same work.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["venue", "year"],
+              "additionalProperties": false,
+              "properties": { "venue": { "type": "string" }, "year": { "$ref": "#/$defs/year" }, "link": { "$ref": "#/$defs/url" } }
+            }
+          },
+          "draft": { "$ref": "#/$defs/draft" }
+        }
+      }
+    },
+    "patents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "status", "number", "filed", "inventors", "link"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string" },
+          "status": { "enum": ["application", "granted"] },
+          "number": { "description": "The publication number, e.g. \"US 2025/0315660 A1\".", "type": "string" },
+          "filed": { "$ref": "#/$defs/day" },
+          "published": { "$ref": "#/$defs/day" },
+          "assignee": { "type": "string" },
+          "inventors": { "description": "Everyone, in the order printed.", "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "link": { "$ref": "#/$defs/url" },
+          "draft": { "$ref": "#/$defs/draft" }
+        }
+      }
+    },
+    "hackathons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["event", "year", "project", "line", "awards"],
+        "additionalProperties": false,
+        "properties": {
+          "event": { "type": "string" },
+          "year": { "$ref": "#/$defs/year" },
+          "project": { "type": "string" },
+          "line": { "description": "What the project did, in one line.", "type": "string" },
+          "awards": { "type": "array", "items": { "type": "string" } },
+          "link": { "$ref": "#/$defs/url" },
+          "draft": { "$ref": "#/$defs/draft" }
+        }
+      }
+    },
+    "projects": {
+      "description": "Things you made on your own. A project whose repo is not public yet stays off the site.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "line", "repo", "public"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "line": { "description": "What it does, in one line.", "type": "string" },
+          "repo": { "$ref": "#/$defs/url" },
+          "public": { "description": "Is the repo public on GitHub yet?", "type": "boolean" },
+          "language": { "type": "string" },
+          "site": { "$ref": "#/$defs/url" },
+          "draft": { "$ref": "#/$defs/draft" }
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "required": ["languages", "ml", "data", "cloud", "tools"],
+      "additionalProperties": false,
+      "properties": {
+        "languages": { "$ref": "#/$defs/names" },
+        "ml": { "description": "Machine learning and AI.", "$ref": "#/$defs/names" },
+        "data": { "description": "Data processing and databases.", "$ref": "#/$defs/names" },
+        "cloud": { "$ref": "#/$defs/names" },
+        "tools": { "description": "Frameworks and everyday tools.", "$ref": "#/$defs/names" }
+      }
+    }
+  },
+  "$defs": {
+    "url": { "type": "string", "pattern": "^https://" },
+    "year": { "type": "integer", "minimum": 2010, "maximum": 2100 },
+    "month": { "description": "Year and month, e.g. \"2025-04\".", "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" },
+    "day": { "description": "e.g. \"2024-04-04\".", "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" },
+    "draft": { "description": "Not confirmed yet: kept off the resume and the site.", "type": "boolean" },
+    "names": { "type": "array", "items": { "type": "string" } }
+  }
+}

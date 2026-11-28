@@ -1,0 +1,220 @@
+{
+  "$schema": "./record.schema.json",
+
+  "profile": {
+    "name": "Kalani Murakami",
+    "title": "Senior Research Software Engineer",
+    "location": "Cupertino, CA",
+    "links": {
+      "github": "https://github.com/khmurakami",
+      "site": "https://khmurakami.github.io",
+      "scholar": "https://scholar.google.com/citations?user=f-3oKcIAAAAJ",
+      "orcid": "https://orcid.org/0009-0000-5371-9914"
+    }
+  },
+
+  "experience": [
+    {
+      "title": "Senior Research Software Engineer",
+      "org": "Toyota Research Institute",
+      "start": "2025-04",
+      "end": "present",
+      "highlights": [
+        "Created a Model Garden platform for seamless experimentation across open-source LLMs, accelerating research prototyping and evaluation.",
+        "Designed and implemented a reinforcement learning system to model user creativity, enhancing research capabilities across multiple teams."
+      ]
+    },
+    {
+      "title": "Research Software Engineer",
+      "org": "Toyota Research Institute",
+      "start": "2021-08",
+      "end": "2025-04",
+      "highlights": [
+        "As the founding engineer for the Human-Centered AI (HCAI) team, established foundational tooling and infrastructure to accelerate research and development.",
+        "Developed scalable annotation pipelines for computer vision training, increasing labeling efficiency and data quality.",
+        "Designed and implemented CI/CD templates for rapid deployment of SageMaker experiments and LLM exploration workflows, including Docker-based ML Ops pipelines.",
+        "Helped build DriveStats, an open-source iOS platform for sustainable-driving research (MobileHCI '24)."
+      ]
+    },
+    {
+      "title": "Founder and Developer",
+      "org": "Insightflo",
+      "start": "2019-11",
+      "end": "2021-02",
+      "highlights": [
+        "Engineered a full-stack, cross-platform mobile and web app (Flutter/Dart) that analyzes user preferences to generate custom fitness and diet schedules.",
+        "Architected and deployed RESTful APIs using Python and FastAPI via dockerized CI/CD pipelines on AWS."
+      ]
+    },
+    {
+      "title": "Autonomous Car R&D Intern",
+      "org": "Xmotors.ai",
+      "start": "2018-06",
+      "end": "2018-12",
+      "highlights": [
+        "Developed perception infrastructure and simulation software for L2 autonomous vehicles in Python, and containerized TensorFlow perception models with Docker for rapid integration."
+      ]
+    }
+  ],
+
+  "education": [
+    { "school": "University of California, Davis", "degree": "B.S. Computer Engineering", "year": 2018 }
+  ],
+
+  "publications": [
+    {
+      "title": "Unstuck: Ubiquitous Just-in-Time Interventions to Unleash Creativity and Sustain Wellbeing of Creative Professionals",
+      "kind": "journal",
+      "venue": "IMWUT 10(2), presented at UbiComp '26",
+      "year": 2026,
+      "authors": ["Pablo E. Paredes", "Shabnam Hakimi", "Matthew K. Hong", "Marco Antonio Mora-Mendoza", "Kalani Murakami", "Nayeli Suseth Bravo", "Adrien Cogny", "Matthew Klenk"],
+      "link": "https://doi.org/10.1145/3810227"
+    },
+    {
+      "title": "Deconstructing Taste: Toward a Human-Centered AI Framework for Modeling Consumer Aesthetic Perceptions",
+      "kind": "preprint",
+      "venue": "arXiv",
+      "year": 2026,
+      "authors": ["Matthew K. Hong", "Joey Li", "Alexandre Filipowicz", "Monica Van", "Kalani Murakami", "Yan-Ying Chen", "Shiwali Mohan", "Shabnam Hakimi", "Matthew Klenk"],
+      "link": "https://arxiv.org/abs/2601.17134"
+    },
+    {
+      "title": "CANViz: Low Cost Data Capture and Visualization of Automotive Signals",
+      "kind": "extended abstract",
+      "venue": "MobileHCI '25 Adjunct",
+      "year": 2025,
+      "authors": ["Kalani Murakami", "Alexandre L. S. Filipowicz", "David A. Shamma"],
+      "link": "https://doi.org/10.1145/3737821.3748526"
+    },
+    {
+      "title": "ConjointNet: Enhancing Conjoint Analysis for Preference Prediction with Representation Learning",
+      "kind": "preprint",
+      "venue": "arXiv",
+      "year": 2025,
+      "authors": ["Yanxia Zhang", "Francine Chen", "Shabnam Hakimi", "Totte Harinen", "Alex Filipowicz", "Yan-Ying Chen", "Rumen Iliev", "Nikos Arechiga", "Kalani Murakami", "Kent Lyons", "Charlene Wu", "Matt Klenk"],
+      "link": "https://arxiv.org/abs/2503.11710"
+    },
+    {
+      "title": "Weaving ML with Human Aesthetic Assessments to Augment Design Space Exploration: An Automotive Wheel Design Case Study",
+      "kind": "extended abstract",
+      "venue": "CHI '24 Extended Abstracts",
+      "year": 2024,
+      "authors": ["Youngseung Jeon", "Matthew K. Hong", "Yan-Ying Chen", "Kalani Murakami", "Jonathan Q. Li", "Xiang Anthony Chen", "Matthew Klenk"],
+      "link": "https://doi.org/10.1145/3613905.3637103",
+      "also": [
+        { "venue": "NeurIPS '23 Workshop on Machine Learning for Creativity and Design", "year": 2023, "link": "https://neuripscreativityworkshop.github.io/2023/" }
+      ]
+    },
+    {
+      "title": "Machine Learning-Based Measure of Cognitive Complexity Explains Variance in Rank-Ordered Preference",
+      "kind": "paper",
+      "venue": "CogSci '23",
+      "year": 2023,
+      "authors": ["Shabnam Hakimi", "Yan-Ying Chen", "Monica P. Van", "Scott A. Carter", "Emily Sumner", "Nayeli Suseth Bravo", "Kalani Murakami", "Yanxia Zhang", "Charlene C. Wu", "Matthew Klenk"],
+      "link": "https://escholarship.org/uc/item/79g3t154"
+    },
+    {
+      "title": "EV Life: A Counterfactual Dashboard Towards Reducing Carbon Emissions of Automotive Behaviors",
+      "kind": "extended abstract",
+      "venue": "IUI '22 Companion",
+      "year": 2022,
+      "authors": ["David A. Shamma", "Matthew L. Lee", "Alexandre L. S. Filipowicz", "Laurent Denoue", "Kate Glazko", "Kalani Murakami", "Kent Lyons"],
+      "link": "https://doi.org/10.1145/3490100.3516451"
+    },
+    {
+      "title": "Understanding and Shifting Preferences for Battery Electric Vehicles",
+      "kind": "preprint",
+      "venue": "arXiv",
+      "year": 2022,
+      "authors": ["Nikos Arechiga", "Francine Chen", "Rumen Iliev", "Emily Sumner", "Scott Carter", "Alex Filipowicz", "Nayeli Bravo", "Monica Van", "Kate Glazko", "Kalani Murakami", "Laurent Denoue", "Candice Hogan", "Katharine Sieck", "Charlene Wu", "Kent Lyons"],
+      "link": "https://arxiv.org/abs/2202.08963"
+    },
+    {
+      "title": "Digital Footprints from Latin America and the Caribbean",
+      "kind": "report",
+      "venue": "UC Davis C2 Lab and UN ECLAC (SSRN)",
+      "year": 2018,
+      "authors": ["Amber Kumar", "Daniela Hernandez", "Gigi Guo", "Gigi Nguyen", "Hongyi Lu", "Jasmin Escobar", "Jen Dou", "Jenna Rutledge", "Jennifer Kim", "Jerry Khai Bach", "Johnathan Duong", "Jongmin Park", "Joyce Luk", "Julius Ramos", "Kalani Murakami", "Maria Anne Gitiha", "Haoran Paul Zhang", "Pratika Madhur", "Rachel Bomactao", "Rose Wang", "Weisu Yin", "Wesly Tan", "Martin Hilbert"],
+      "link": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3162864"
+    }
+  ],
+
+  "patents": [
+    {
+      "title": "System and Method for Adapting Generative Model Input",
+      "status": "application",
+      "number": "US 2025/0315660 A1",
+      "filed": "2024-04-04",
+      "published": "2025-10-09",
+      "assignee": "Toyota Research Institute, Inc.; Toyota Jidosha Kabushiki Kaisha",
+      "inventors": ["Kalani Murakami", "Scott Carter", "Monica PhuongThao Van", "Brandon Huynh"],
+      "link": "https://patents.google.com/patent/US20250315660A1/en"
+    }
+  ],
+
+  "hackathons": [
+    {
+      "event": "Toyota hackathon",
+      "year": 2024,
+      "project": "",
+      "line": "",
+      "awards": ["Champion", "Fan Favorite"],
+      "draft": true
+    },
+    {
+      "event": "HackDavis",
+      "year": 2018,
+      "project": "EyesPy",
+      "line": "A driver-assistance system that alerts, reroutes and helps drowsy drivers.",
+      "awards": ["Best Startup Idea", "Most Technically Challenging"],
+      "link": "https://medium.com/@HackDavis/winnerseries-eyespy-daf7531fd879"
+    }
+  ],
+
+  "projects": [
+    {
+      "name": "sumi",
+      "line": "Lossless JPEG recompression: photos 13-22% smaller, and back byte for byte.",
+      "repo": "https://github.com/khmurakami/sumi",
+      "public": false,
+      "language": "Rust"
+    },
+    {
+      "name": "Lockstep",
+      "line": "Tests web apps and canvas games without a browser: faster, lighter, and identical on every run.",
+      "repo": "https://github.com/khmurakami/lockstep",
+      "public": false,
+      "language": "Rust"
+    },
+    {
+      "name": "This site",
+      "line": "A house plan you step into, and a pixel-art tatami room kept on real time. Plain HTML, CSS and JavaScript.",
+      "repo": "https://github.com/khmurakami/khmurakami.github.io",
+      "public": true,
+      "language": "JavaScript",
+      "site": "https://khmurakami.github.io"
+    },
+    {
+      "name": "pystocktwits",
+      "line": "An unofficial Python wrapper for the Stocktwits API.",
+      "repo": "https://github.com/khmurakami/pystocktwits",
+      "public": true,
+      "language": "Python"
+    },
+    {
+      "name": "pymapillary",
+      "line": "An unofficial Python wrapper for the Mapillary API v3.",
+      "repo": "https://github.com/khmurakami/pymapillary",
+      "public": true,
+      "language": "Python"
+    }
+  ],
+
+  "skills": {
+    "languages": ["Python", "Dart", "SQL"],
+    "ml": ["TensorFlow", "Ollama", "Reinforcement learning", "LLMs"],
+    "data": ["Apache Spark", "Kafka", "Cassandra", "Databricks", "MongoDB", "MySQL", "Firebase"],
+    "cloud": ["AWS Lambda", "API Gateway", "Athena", "S3", "SageMaker", "Bedrock"],
+    "tools": ["Flutter", "FastAPI", "Flask", "Swagger", "Docker", "Git", "Linux", "ROS"]
+  }
+}
