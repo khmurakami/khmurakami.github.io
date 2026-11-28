@@ -20,15 +20,8 @@
       "start": "2025-04",
       "end": "present",
       "highlights": [
-        {
-          "line": "Built Model Garden, a platform for running and comparing open-source LLMs side by side, used by [N researchers on N teams] to prototype and evaluate [N models].",
-          "now": "Built Model Garden, a platform for running and comparing open-source LLMs side by side, to speed up research prototyping and evaluation."
-        },
-        {
-          "line": "Designed and built a reinforcement learning system that models user creativity, now used by [N] research teams for [what research it powers].",
-          "now": "Designed and built a reinforcement learning system that models user creativity, used across several research teams."
-        },
-        "[What you own or lead as a senior engineer: e.g. technical direction for X, mentoring N engineers, a decision across teams.]"
+        "Built Model Garden, a platform for running and comparing open-source LLMs side by side, to speed up research prototyping and evaluation.",
+        "Designed and built a reinforcement learning system that models user creativity, used across several research teams."
       ]
     },
     {
@@ -37,18 +30,9 @@
       "start": "2021-08",
       "end": "2025-04",
       "highlights": [
-        {
-          "line": "Founding engineer of the Human-Centered AI (HCAI) team: built the tooling and infrastructure its research runs on, as the team grew from [N] to [N] researchers.",
-          "now": "Founding engineer of the Human-Centered AI (HCAI) team: built the tooling and infrastructure its research runs on."
-        },
-        {
-          "line": "Built annotation pipelines for computer-vision training data that labeled [N images] and cut labeling time by [N%].",
-          "now": "Built annotation pipelines for computer-vision training data, making labeling faster and more consistent."
-        },
-        {
-          "line": "Created CI/CD templates and Docker-based ML Ops pipelines that took SageMaker experiments and LLM workflows from code to running in [time], used across [N] projects.",
-          "now": "Created CI/CD templates and Docker-based ML Ops pipelines that take SageMaker experiments and LLM workflows from code to running quickly."
-        },
+        "Founding engineer of the Human-Centered AI (HCAI) team: built the tooling and infrastructure its research runs on.",
+        "Built annotation pipelines for computer-vision training data, making labeling faster and more consistent.",
+        "Created CI/CD templates and Docker-based ML Ops pipelines that take SageMaker experiments and LLM workflows from code to running quickly.",
         "Helped build DriveStats, an open-source iOS platform for sustainable-driving research (MobileHCI '24)."
       ]
     },
@@ -58,10 +42,7 @@
       "start": "2019-11",
       "end": "2021-02",
       "highlights": [
-        {
-          "line": "Founded Insightflo and built its Flutter app for iOS, Android and the web, which turns a person's preferences into a custom fitness and diet plan; [launched to N users / on the App Store].",
-          "now": "Founded Insightflo and built its Flutter app for iOS, Android and the web, which turns a person's preferences into a custom fitness and diet plan."
-        },
+        "Founded Insightflo and built its Flutter app for iOS, Android and the web, which turns a person's preferences into a custom fitness and diet plan.",
         "Designed and deployed its REST APIs in Python and FastAPI on AWS, shipped through Docker-based CI/CD."
       ]
     },
@@ -72,10 +53,7 @@
       "end": "2018-12",
       "highlights": [
         "Built perception infrastructure and simulation software in Python for L2 autonomous driving.",
-        {
-          "line": "Packaged TensorFlow perception models in Docker so they could be dropped into the car's software stack, cutting integration from [before] to [after].",
-          "now": "Packaged TensorFlow perception models in Docker so they could be dropped into the car's software stack."
-        }
+        "Packaged TensorFlow perception models in Docker so they could be dropped into the car's software stack."
       ]
     }
   ],

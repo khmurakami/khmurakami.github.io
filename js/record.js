@@ -19,20 +19,13 @@ const BLANK = /\[[^\]]*\]/;
 export function blanks(record) {
     const found = [];
     record.experience.forEach((e, i) => e.highlights.forEach((h, j) => {
-        const line = typeof h === 'string' ? h : h.line;
-        for (const m of line.matchAll(new RegExp(BLANK, 'g'))) found.push({ at: `experience[${i}].highlights[${j}]`, job: `${e.title}, ${e.org}`, blank: m[0] });
+        for (const m of h.matchAll(new RegExp(BLANK, 'g'))) found.push({ at: `experience[${i}].highlights[${j}]`, job: `${e.title}, ${e.org}`, blank: m[0] });
     }));
     return found;
 }
 
-/**
- * The line to show for a highlight: the full line once its blanks are filled, the
- * `now` version until then, or nothing.
- */
-export function lineFor(h) {
-    if (typeof h === 'string') return BLANK.test(h) ? null : h;
-    return !BLANK.test(h.line) ? h.line : h.now && !BLANK.test(h.now) ? h.now : null;
-}
+/** A line to show, or null while it still has a [blank] in it. */
+export const lineFor = h => (BLANK.test(h) ? null : h);
 
 /**
  * What can be shown publicly: no drafts anywhere, no project whose repo is still private,

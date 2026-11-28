@@ -132,10 +132,7 @@ test('a line with a [blank] in it is never shown, and the blanks left are listed
     for (const e of shown(record).experience) assert.ok(e.highlights.length > 0, `${e.title} at ${e.org} would show no lines at all`);
 });
 
-test('a filled line is shown as written; one with blanks shows its "now" version, or nothing', () => {
+test('a line is shown as written, unless it still has a [blank]', () => {
     assert.equal(lineFor('Built it.'), 'Built it.');
     assert.equal(lineFor('Built it for [N] teams.'), null);
-    assert.equal(lineFor({ line: 'Built it for [N] teams.', now: 'Built it.' }), 'Built it.');
-    assert.equal(lineFor({ line: 'Built it for 4 teams.', now: 'Built it.' }), 'Built it for 4 teams.');
-    assert.equal(lineFor({ line: '[N]', now: '[still blank]' }), null);
 });
