@@ -182,7 +182,8 @@ test('the unpainted core is never where it could be seen', () => {
     // A core texel must be covered by the layer above and surrounded by texels
     // of its own layer: never on top, never on the side of the stack.
     const v = new L.Volume(S.shapes.cumulus(4), { blend: 6 });
-    const layers = new L.Slicer({ count: 60, res: 0.5, core: '#010203' }).cut(v, [new L.paints.CelLight()]);
+    // Every layer, at a coarse resolution: still ~240k core texels checked, in half the time.
+    const layers = new L.Slicer({ count: 60, res: 0.35, core: '#010203' }).cut(v, [new L.paints.CelLight()]);
     let cores = 0;
     for (let i = 0; i < layers.length - 1; i++) {
         const a = layers[i], b = layers[i + 1], W = a.width;

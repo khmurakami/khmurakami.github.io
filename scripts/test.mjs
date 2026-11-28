@@ -22,7 +22,7 @@ const node = file => [process.execPath, ['--test', '--test-timeout=20000', join(
 const FAST = {
     analysis: ['studio analysis (python)', ['python', ['-m', 'unittest', 'discover', '-s', 'studio/analysis/tests', '-t', '.']], 60],
     stack: ['geometry and lighting (js/stack.js)', node('test-stack.mjs'), 30],
-    layers: ['painted cloud layers (js/layers.js; the slow one, ~10s)', node('test-layers.mjs'), 30],
+    layers: ['painted cloud layers (js/layers.js)', node('test-layers.mjs'), 30],
     sky: ['the physical sky (js/sky.js)', node('test-sky.mjs'), 30],
     world: ['cloud shadows and silhouettes in the scene', node('test-world.mjs'), 30],
     bake: ['studio atlas baking', node('test-bake.mjs'), 30],
