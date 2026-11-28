@@ -16,6 +16,7 @@
         "name": { "type": "string" },
         "title": { "description": "Your current job title, as it should read at the top.", "type": "string" },
         "location": { "description": "City and state only.", "type": "string" },
+        "summary": { "description": "One or two sentences at the top of the resume: who you are and what you build.", "type": "string" },
         "links": {
           "type": "object",
           "required": ["github"],

@@ -10,6 +10,9 @@ __pycache__/
 .env
 .env.local
 
+# Contact details for the resume PDF (email, phone): on this machine only, never public.
+data/*.local.json
+
 # OS / editor
 .DS_Store
 Thumbs.db
