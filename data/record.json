@@ -160,14 +160,6 @@
       "line": "",
       "awards": ["Champion", "Fan Favorite"],
       "draft": true
-    },
-    {
-      "event": "HackDavis",
-      "year": 2018,
-      "project": "EyesPy",
-      "line": "A driver-assistance system that alerts, reroutes and helps drowsy drivers.",
-      "awards": ["Best Startup Idea", "Most Technically Challenging"],
-      "link": "https://medium.com/@HackDavis/winnerseries-eyespy-daf7531fd879"
     }
   ],
 
