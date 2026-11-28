@@ -7,6 +7,12 @@
  *   node scripts/check-things.mjs 390x844    # a phone (touch taps)
  *   node scripts/check-things.mjs "--query=hour=21&date=2026-07-05"   # pin the room's clock
  *
+ * Check one part at a time with --only (comma-separated): pointer, usagi, things,
+ * sound, terminal, or a thing's id to tap just that thing.
+ *   node scripts/check-things.mjs --only=terminal
+ *   node scripts/check-things.mjs --only=lantern,cat
+ * --timeout=seconds (default 90) ends a stuck run as a failure instead of hanging.
+ *
  * Talks to Chrome over the DevTools protocol with Node's own WebSocket; no packages.
  */
 import { spawn } from 'node:child_process';
@@ -24,6 +30,12 @@ const phone = Math.min(W, H) < 768;
 // The repo, served over HTTP as Pages would.
 const extra = [process.argv.includes('--gh') ? '' : 'gh=off', (process.argv.find(a => a.startsWith('--query=')) || '--query=').slice(8)].filter(Boolean).join('&');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const PARTS = ['pointer', 'usagi', 'things', 'sound', 'terminal'];
+const onlyArg = process.argv.find(a => a.startsWith('--only='));
+const only = onlyArg ? onlyArg.slice(7).split(',').filter(Boolean) : null;
+const onlyThings = only ? only.filter(p => !PARTS.includes(p)) : [];
+const want = part => !only || only.includes(part) || (part === 'things' && onlyThings.length > 0);
+const limit = Number((process.argv.find(a => a.startsWith('--timeout=')) || '--timeout=90').slice(10));
 const temp = await realpath(os.tmpdir());
 const profile = await mkdtemp(join(temp, 'things-'));
 let site, chrome, closed, ws, cleanupPromise;
@@ -66,7 +78,13 @@ try {
         ws.addEventListener('open', ok, { once: true });
         ws.addEventListener('error', fail, { once: true });
     });
-    process.exitCode = await check(site.url, port, ws);
+    let timer;
+    const timedOut = new Promise((_, fail) => { timer = setTimeout(() => fail(new Error(`check-things took over ${limit}s; stopped`)), limit * 1000); });
+    const run = check(site.url, port, ws);
+    run.catch(() => {});   // after a timeout the browser is gone and the abandoned run may throw
+    try { process.exitCode = await Promise.race([run, timedOut]); }
+    catch (e) { console.log('FAIL ' + e.message); process.exitCode = 1; }
+    finally { clearTimeout(timer); }
 } finally { await cleanup(); }
 
 async function check(SITE, port, ws) {
@@ -188,7 +206,7 @@ async function check(SITE, port, ws) {
     const after = { books: () => evalJS('Shelf.close()'), crane: () => evalJS('Crane.close()'), scroll: () => sleep(2600), laptop: () => evalJS('Terminal.close()'), futon: async () => { await sleep(4300); const s = await state(); if (s.napping) { failed++; console.log('FAIL nap     never woke'); } } };
     let failed = failedWake ? 1 : 0;
     // On a phone: a drag leaves the room where it is (only the mouse and the tilt look around).
-    if (phone) {
+    if (want('pointer') && phone) {
         const tilt = (beta, gamma) => evalJS(`dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: ${beta}, gamma: ${gamma} }))`);
         for (let i = 0; i < 5; i++) { await tilt(50, 5); await sleep(30); }
         const before = (await state()).look;
@@ -216,7 +234,7 @@ async function check(SITE, port, ws) {
         // A tap right after a flick only stops it (browsers swallow that tap), so stop it on the empty ceiling.
         await evalJS('TatamiPixel.look(0, 0)'); await sleep(300);
         await tap(Math.round(W / 2), 6); await sleep(200);
-    } else {
+    } else if (want('pointer')) {
         // A quick sweep of the mouse sends a gust; resting over the room carries the light.
         const y = Math.round(H * 0.45);
         // Stamped 12 ms apart, so the sweep is quick however slow the machine running the check is.
@@ -231,7 +249,7 @@ async function check(SITE, port, ws) {
         await evalJS('true'); await sleep(300);
     }
     // At night, five taps on the moon bring the rabbit (before the nap below turns night to morning).
-    {
+    if (want('usagi')) {
         const moon = things.find(t => t.id === 'moon');
         if (moon) {
             if (!phone) { await mouse('mouseMoved', moon.x, moon.y); await sleep(700); Object.assign(moon, (await evalJS('TatamiPixel.things()')).find(u => u.id === 'moon')); }
@@ -243,8 +261,10 @@ async function check(SITE, port, ws) {
             await sleep(8000);   // let it go back
         }
     }
-    console.log(`${size}: ${things.length} things`);
-    for (const t of things) {
+    const tapping = !want('things') ? [] : onlyThings.length ? things.filter(t => onlyThings.includes(t.id)) : things;
+    for (const id of onlyThings) if (!things.some(t => t.id === id)) { console.log(`FAIL ${id.padEnd(7)} no such thing here (have: ${things.map(t => t.id).join(', ')})`); failed++; }
+    if (want('things')) console.log(`${size}: ${tapping.length} of ${things.length} things`);
+    for (const t of tapping) {
         // Looking follows the pointer, and near things shift as it settles: point, let it settle, find the thing again.
         const where = async () => { const u = (await evalJS('TatamiPixel.things()')).find(u => u.id === t.id); if (u) Object.assign(t, u); };
         if (!phone) { await mouse('mouseMoved', t.x, t.y); await sleep(700); await where(); await mouse('mouseMoved', t.x, t.y); await sleep(120); }
@@ -264,7 +284,7 @@ async function check(SITE, port, ws) {
         console.log(`${ok && hoverOk ? 'ok  ' : 'FAIL'} ${t.id.padEnd(7)} at ${Math.round(t.x)},${Math.round(t.y)}${phone ? '' : `  hover=${hover} "${label}"`}`);
     }
     // Sound: turn it on, play every voice of every season at every hour, and every station, and hear no errors.
-    if (process.argv.includes('--sound')) {
+    if (process.argv.includes('--sound') || only?.includes('sound')) {
         let errors = 0;
         ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.method === 'Runtime.exceptionThrown') { errors++; console.log('page error:', m.params.exceptionDetails.exception?.description); } });
         await send('Runtime.enable');
@@ -281,7 +301,7 @@ async function check(SITE, port, ws) {
         if (!ok) failed++;
     }
     // The terminal answers: help lists commands, ls the files, cat reads one, a typo says so, and nap naps.
-    {
+    if (want('terminal')) {
         await evalJS('Terminal.open()');
         const said = async cmd => { await evalJS(`Terminal.run(${JSON.stringify(cmd)})`); await sleep(150); return evalJS("document.querySelector('#term .log').textContent"); };
         const checks = [['help', /projects\s+what I have made/], ['ls', /about\.txt\s+links\.txt\s+projects\//], ['cat about.txt', /profile is at/], ['date', /(morning|afternoon|night|dawn|midday|golden hour|sunset|blue hour)/], ['frobnicate', /frobnicate: command not found/], ['season winter', /(the scroll turns|the season stays)/]];
