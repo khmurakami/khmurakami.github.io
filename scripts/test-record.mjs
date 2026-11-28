@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ME, roleIn, shown } from '../js/record.js';
+import { ME, roleIn, shown, blanks, lineFor } from '../js/record.js';
 
 const read = name => JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 const schema = read('record.schema.json');
@@ -121,4 +121,21 @@ test('nothing private is in the record: no phone numbers or email addresses', ()
     const text = JSON.stringify(record);
     assert.doesNotMatch(text, /\(?\b\d{3}\)?[-.\s]*\d{3}[-.\s]\d{4}\b/, 'a phone number');
     assert.doesNotMatch(text, /[\w.+-]+@[\w-]+\.[\w.]+/, 'an email address');
+});
+
+test('a line with a [blank] in it is never shown, and the blanks left are listed', t => {
+    for (const e of shown(record).experience) for (const h of e.highlights) assert.doesNotMatch(h, /\[[^\]]*\]/, `shown with a blank: "${h}"`);
+    const left = blanks(record);
+    t.diagnostic(left.length ? `${left.length} blanks to fill in:` : 'no blanks left');
+    for (const b of left) t.diagnostic(`  ${b.job}: ${b.blank}`);
+    // Each job still shows something, even before its blanks are filled.
+    for (const e of shown(record).experience) assert.ok(e.highlights.length > 0, `${e.title} at ${e.org} would show no lines at all`);
+});
+
+test('a filled line is shown as written; one with blanks shows its "now" version, or nothing', () => {
+    assert.equal(lineFor('Built it.'), 'Built it.');
+    assert.equal(lineFor('Built it for [N] teams.'), null);
+    assert.equal(lineFor({ line: 'Built it for [N] teams.', now: 'Built it.' }), 'Built it.');
+    assert.equal(lineFor({ line: 'Built it for 4 teams.', now: 'Built it.' }), 'Built it for 4 teams.');
+    assert.equal(lineFor({ line: '[N]', now: '[still blank]' }), null);
 });

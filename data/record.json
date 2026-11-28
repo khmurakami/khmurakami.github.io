@@ -20,8 +20,15 @@
       "start": "2025-04",
       "end": "present",
       "highlights": [
-        "Created a Model Garden platform for seamless experimentation across open-source LLMs, accelerating research prototyping and evaluation.",
-        "Designed and implemented a reinforcement learning system to model user creativity, enhancing research capabilities across multiple teams."
+        {
+          "line": "Built Model Garden, a platform for running and comparing open-source LLMs side by side, used by [N researchers on N teams] to prototype and evaluate [N models].",
+          "now": "Built Model Garden, a platform for running and comparing open-source LLMs side by side, to speed up research prototyping and evaluation."
+        },
+        {
+          "line": "Designed and built a reinforcement learning system that models user creativity, now used by [N] research teams for [what research it powers].",
+          "now": "Designed and built a reinforcement learning system that models user creativity, used across several research teams."
+        },
+        "[What you own or lead as a senior engineer: e.g. technical direction for X, mentoring N engineers, a decision across teams.]"
       ]
     },
     {
@@ -30,9 +37,18 @@
       "start": "2021-08",
       "end": "2025-04",
       "highlights": [
-        "As the founding engineer for the Human-Centered AI (HCAI) team, established foundational tooling and infrastructure to accelerate research and development.",
-        "Developed scalable annotation pipelines for computer vision training, increasing labeling efficiency and data quality.",
-        "Designed and implemented CI/CD templates for rapid deployment of SageMaker experiments and LLM exploration workflows, including Docker-based ML Ops pipelines.",
+        {
+          "line": "Founding engineer of the Human-Centered AI (HCAI) team: built the tooling and infrastructure its research runs on, as the team grew from [N] to [N] researchers.",
+          "now": "Founding engineer of the Human-Centered AI (HCAI) team: built the tooling and infrastructure its research runs on."
+        },
+        {
+          "line": "Built annotation pipelines for computer-vision training data that labeled [N images] and cut labeling time by [N%].",
+          "now": "Built annotation pipelines for computer-vision training data, making labeling faster and more consistent."
+        },
+        {
+          "line": "Created CI/CD templates and Docker-based ML Ops pipelines that took SageMaker experiments and LLM workflows from code to running in [time], used across [N] projects.",
+          "now": "Created CI/CD templates and Docker-based ML Ops pipelines that take SageMaker experiments and LLM workflows from code to running quickly."
+        },
         "Helped build DriveStats, an open-source iOS platform for sustainable-driving research (MobileHCI '24)."
       ]
     },
@@ -42,8 +58,11 @@
       "start": "2019-11",
       "end": "2021-02",
       "highlights": [
-        "Engineered a full-stack, cross-platform mobile and web app (Flutter/Dart) that analyzes user preferences to generate custom fitness and diet schedules.",
-        "Architected and deployed RESTful APIs using Python and FastAPI via dockerized CI/CD pipelines on AWS."
+        {
+          "line": "Founded Insightflo and built its Flutter app for iOS, Android and the web, which turns a person's preferences into a custom fitness and diet plan; [launched to N users / on the App Store].",
+          "now": "Founded Insightflo and built its Flutter app for iOS, Android and the web, which turns a person's preferences into a custom fitness and diet plan."
+        },
+        "Designed and deployed its REST APIs in Python and FastAPI on AWS, shipped through Docker-based CI/CD."
       ]
     },
     {
@@ -52,7 +71,11 @@
       "start": "2018-06",
       "end": "2018-12",
       "highlights": [
-        "Developed perception infrastructure and simulation software for L2 autonomous vehicles in Python, and containerized TensorFlow perception models with Docker for rapid integration."
+        "Built perception infrastructure and simulation software in Python for L2 autonomous driving.",
+        {
+          "line": "Packaged TensorFlow perception models in Docker so they could be dropped into the car's software stack, cutting integration from [before] to [after].",
+          "now": "Packaged TensorFlow perception models in Docker so they could be dropped into the car's software stack."
+        }
       ]
     }
   ],

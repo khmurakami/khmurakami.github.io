@@ -42,7 +42,24 @@
           "org": { "type": "string" },
           "start": { "$ref": "#/$defs/month" },
           "end": { "description": "A month, or \"present\".", "anyOf": [{ "$ref": "#/$defs/month" }, { "const": "present" }] },
-          "highlights": { "description": "What you did there, one line each. Papers go in publications, not here.", "type": "array", "items": { "type": "string" } },
+          "highlights": {
+            "description": "What you did there, one line each. Papers go in publications, not here. Put [blanks] where a number goes; a line with blanks is shown as its \"now\" version until they are filled, or not at all if it has none.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                { "type": "string" },
+                {
+                  "type": "object",
+                  "required": ["line", "now"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "line": { "description": "The line you want, with [blanks] still to fill in.", "type": "string" },
+                    "now": { "description": "What to show until the blanks are filled: the same line, honestly, without them.", "type": "string" }
+                  }
+                }
+              ]
+            }
+          },
           "draft": { "$ref": "#/$defs/draft" }
         }
       }
