@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { launchBrowser, stopBrowser } from './headless-profile.mjs';
 import { existsSync, mkdirSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createServer } from 'node:http';
@@ -51,8 +51,8 @@ export async function studioBrowser(code) {
     });
     try {
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-        child = spawn(browser, ['--headless=new', '--no-sandbox', '--no-first-run', '--disable-gpu',
-            '--force-device-scale-factor=1', `http://127.0.0.1:${server.address().port}/renders/bake/_browser-${process.pid}.html`], { windowsHide: true });
+        child = launchBrowser(browser, ['--headless=new', '--no-sandbox', '--no-first-run', '--disable-gpu',
+            '--force-device-scale-factor=1', `http://127.0.0.1:${server.address().port}/renders/bake/_browser-${process.pid}.html`]);
         let stderr = '';
         child.stdout.resume(); child.stderr.on('data', d => stderr += d);
         child.on('error', fail);
@@ -65,7 +65,7 @@ export async function studioBrowser(code) {
         clearTimeout(timer);
         if (child && child.exitCode === null) {
             const closed = new Promise(resolve => child.once('close', resolve));
-            child.kill(); await closed;
+            stopBrowser(child); await closed;
         }
         server.closeAllConnections();
         await new Promise(resolve => server.close(resolve));

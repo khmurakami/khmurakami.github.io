@@ -10,7 +10,8 @@
  * Uses Playwright's cached Chromium if there is one, else Chrome or Edge.
  * Set CHROME=<path> to choose a browser yourself.
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { launchBrowser, stopBrowser } from './headless-profile.mjs';
 import { serve } from './serve.mjs';
 import { existsSync, mkdirSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -28,11 +29,11 @@ const [w, h] = size.split('x').map(Number);
 /** Run a program to the end, like spawnSync, without blocking. */
 function run(cmd, argv, { timeout = 60000 } = {}) {
     return new Promise(done => {
-        const child = spawn(cmd, argv, { stdio: ['ignore', 'pipe', 'pipe'] });
+        const child = launchBrowser(cmd, argv);
         let stdout = '', stderr = '';
         child.stdout.on('data', d => { stdout += d; });
         child.stderr.on('data', d => { stderr += d; });
-        const timer = setTimeout(() => child.kill(), timeout);
+        const timer = setTimeout(() => stopBrowser(child), timeout);
         child.on('close', status => { clearTimeout(timer); done({ status, stdout, stderr }); });
         child.on('error', e => { clearTimeout(timer); done({ status: 1, stdout, stderr: String(e) }); });
     });
