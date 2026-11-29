@@ -9,11 +9,11 @@
 //               and the work develops inside the room's outline before it fills
 //               the screen. Coming back out plays the same path in reverse.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H } from './house.js?v=20261128-1602';
-import { buildDrawing } from './geometry.js?v=20261128-1602';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1602';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1602';
-import { WORKS } from './works.js?v=20261128-1602';
+import { HOUSE, U, WALL_H } from './house.js?v=20261128-1617';
+import { buildDrawing } from './geometry.js?v=20261128-1617';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1617';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1617';
+import { WORKS } from './works.js?v=20261128-1617';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -451,9 +451,8 @@ function render(T) {
     g.globalAlpha = 1;
     const fade = Math.max(0, Math.min(1, (T - 1.8) / 0.8));
     const presence = id => (id && active && id !== active ? 1 - 0.72 * dim.v : id === null ? 1 - 0.3 * dim.v : 1);
-    const lived = rooms.find(r => r.work);
-    if (!sun && lived) {
-        // At night the room that's lived in glows a little.
+    // At night the rooms that are lived in glow a little.
+    if (!sun) for (const lived of rooms.filter(r => r.work)) {
         const q = [[lived.x, lived.y], [lived.x + lived.w, lived.y], [lived.x + lived.w, lived.y + lived.h], [lived.x, lived.y + lived.h]].map(p => cam.project(...p));
         g.beginPath(); q.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.globalAlpha = 0.1 * fade; g.fillStyle = col.accent; g.fill(); g.globalAlpha = 1;
     }

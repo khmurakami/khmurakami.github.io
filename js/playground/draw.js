@@ -1,7 +1,7 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1602';
-import { wallsOf } from './geometry.js?v=20261128-1602';
+import { WALL_H } from './house.js?v=20261128-1617';
+import { wallsOf } from './geometry.js?v=20261128-1617';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.

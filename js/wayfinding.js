@@ -1,42 +1,60 @@
 /*
- * Inside a work: you always know you're in a room of the house, and how to
- * get back out.
+ * Inside a work: you always know which room of the house you're in, and how to
+ * get back out. Each work's page loads this with its room:
  *
- *  - Arriving from the house, you sat down and closed your eyes; the room
- *    opens them (its own waking intro) and you're in.
- *  - A small plan of the house sits in the corner, this room marked with
- *    "you are here". Click it and you leave the way you came: the eyes close,
- *    and the house opens them inside this room, then walks you back out.
+ *   <script src="../js/wayfinding.js" data-room="research" data-name="Research" data-wake="lids"></script>
  *
- * Loaded in <head>, so it's ready before the room's first frame.
+ *  - Arriving from the house, you sat down and closed your eyes. A room with its
+ *    own waking (the Tatami Room) opens them itself; with data-wake="lids", this
+ *    opens them: the page starts with the eyes shut, and Wayfinding.open() opens them.
+ *  - A small plan of the house sits in the corner, drawn from the house's own
+ *    data, this room marked "you are here". Click it and you leave the way you
+ *    came: the eyes close, and the house opens them inside this room, then walks
+ *    you back out.
+ *
+ * Loaded in <head>, so it's ready before the page's first frame.
  */
 (function () {
     'use strict';
-    var ROOM = 'tatami-room', HOUSE = '../', root = document.documentElement;
-    try { sessionStorage.removeItem('entering'); } catch (e) { /* fine */ }
+    var me = document.currentScript, root = document.documentElement;
+    var ROOM = me.dataset.room || 'tatami-room', NAME = me.dataset.name || 'Tatami Room', HOUSE = '../';
+    var arrived = false;
+    try { arrived = sessionStorage.getItem('entering') === ROOM; sessionStorage.removeItem('entering'); } catch (e) { /* fine */ }
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Stepped in from the house: the eyes are shut as the page appears.
+    if (arrived && me.dataset.wake === 'lids' && !still) root.classList.add('eyes-shut');
 
-    function plan() {
-        // The house in miniature, in mats: corridor, three rooms, veranda; this room marked.
-        var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('viewBox', '-0.4 -0.4 10.8 6.8');
+    var NS = 'http://www.w3.org/2000/svg';
+    function plan(HOUSEPLAN) {
+        // The house in miniature, in mats: the walls, the corridor, each room, the veranda; this room marked.
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '-0.4 -0.4 ' + (HOUSEPLAN.w + 0.8) + ' ' + (HOUSEPLAN.h + 0.8));
         svg.setAttribute('aria-hidden', 'true');
         var shape = function (tag, attrs) { var el = document.createElementNS(NS, tag); for (var k in attrs) el.setAttribute(k, attrs[k]); svg.appendChild(el); return el; };
-        shape('rect', { x: 0, y: 0, width: 10, height: 5, class: 'wall' });
-        shape('line', { x1: 0, y1: 1, x2: 10, y2: 1, class: 'part' });
-        shape('rect', { x: 0, y: 1, width: 3, height: 4, class: 'planned' });
-        shape('rect', { x: 7, y: 2, width: 3, height: 3, class: 'planned' });
-        shape('rect', { x: 3, y: 1, width: 4, height: 4, class: 'here' });
-        shape('line', { x1: 0, y1: 6, x2: 10, y2: 6, class: 'edge' });
-        shape('circle', { cx: 5, cy: 3, r: 0.42, class: 'dot' });
+        shape('rect', { x: 0, y: 0, width: HOUSEPLAN.w, height: HOUSEPLAN.h - 1, class: 'wall' });
+        shape('line', { x1: 0, y1: 1, x2: HOUSEPLAN.w, y2: 1, class: 'part' });
+        HOUSEPLAN.rooms.forEach(function (r) {
+            shape('rect', { x: r.x, y: r.y, width: r.w, height: r.h, class: r.id === ROOM ? 'here' : r.work ? 'lived' : 'planned' });
+            if (r.id === ROOM) shape('circle', { cx: r.x + r.w / 2, cy: r.y + r.h / 2, r: 0.42, class: 'dot' });
+        });
+        shape('line', { x1: 0, y1: HOUSEPLAN.h, x2: HOUSEPLAN.w, y2: HOUSEPLAN.h, class: 'edge' });
+        return svg;
+    }
+
+    function build() {
         var a = document.createElement('a');
         a.href = HOUSE + '?from=' + ROOM;
         a.className = 'wayfinding';
-        a.setAttribute('aria-label', 'You are in the Tatami Room. Back to the house.');
-        var top = document.createElement('span'); top.className = 'where'; top.textContent = 'The house › Tatami Room';
+        a.setAttribute('aria-label', 'You are in ' + NAME + '. Back to the house.');
+        var top = document.createElement('span'); top.className = 'where'; top.textContent = 'The house › ' + NAME;
         var bottom = document.createElement('span'); bottom.className = 'back'; bottom.textContent = '← Back to the house';
-        a.append(top, svg, bottom);
+        a.append(top, bottom);
         a.addEventListener('click', leave);
         document.body.appendChild(a);
+        // The plan comes from the house's own data, so it can never disagree with the house.
+        import(new URL('playground/house.js' + new URL(me.src).search, me.src).href)
+            .then(function (m) { a.insertBefore(plan(m.HOUSE), bottom); })
+            .catch(function () { /* the words still say where you are */ });
         var lids = document.createElement('div'); lids.className = 'lids'; lids.setAttribute('aria-hidden', 'true');
         lids.append(document.createElement('i'), document.createElement('i'));
         document.body.appendChild(lids);
@@ -47,15 +65,26 @@
         if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button)) return;
         if (e) e.preventDefault();
         var href = HOUSE + '?from=' + ROOM;
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = href; return; }
+        if (still) { location.href = href; return; }
         root.classList.add('leaving-room');
         setTimeout(function () { location.href = href; }, 420);
     }
 
+    /** Opens the eyes, if they're shut: resolves once they're open. */
+    function open() {
+        return new Promise(function (done) {
+            if (!root.classList.contains('eyes-shut')) { done(); return; }
+            // A beat with the eyes shut, then they open.
+            setTimeout(function () { root.classList.remove('eyes-shut'); setTimeout(done, 380); }, 260);
+        });
+    }
+
+    window.Wayfinding = { room: ROOM, arrived: arrived, open: open, leave: leave };
+
     addEventListener('DOMContentLoaded', function () {
-        plan();
-        // The room's own "playground" link leaves the same way.
+        build();
+        // The page's own way back to the house leaves the same way.
         document.querySelectorAll('a[href="../"]').forEach(function (a) { a.addEventListener('click', leave); });
     });
-    addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('leaving-room'); });
+    addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('leaving-room', 'eyes-shut'); });
 })();

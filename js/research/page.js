@@ -1,9 +1,9 @@
 // The research page: reads the record, paints the plum branch, and writes the list of
 // papers under it as plain linked text.
 
-import { ME, shown, shortList } from '../record.js?v=20261128-1602';
-import { layout } from './branch.js?v=20261128-1602';
-import { paint } from './paint.js?v=20261128-1602';
+import { ME, shown, shortList } from '../record.js?v=20261128-1617';
+import { layout } from './branch.js?v=20261128-1617';
+import { paint } from './paint.js?v=20261128-1617';
 
 const svg = document.getElementById('branch'), caption = document.getElementById('caption'), list = document.getElementById('papers');
 const legend = caption.innerHTML;
@@ -43,12 +43,18 @@ function writeList(record) {
 let record;
 function draw(animate) { paint(svg, layout(record, { hang: tall.matches ? 'tall' : 'wide' }), { onPoint: show, animate }); }
 
-fetch('../data/record.json')
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(data => {
+// ?poster: the scroll alone, finished, for the picture the house shows through the door.
+const posterView = new URLSearchParams(location.search).has('poster');
+if (posterView) document.documentElement.classList.add('poster');
+// Coming in from the house you sat down before the scroll with your eyes shut:
+// they open on blank paper, and then the brush paints.
+const eyes = window.Wayfinding ? window.Wayfinding.open() : Promise.resolve();
+
+Promise.all([fetch('../data/record.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), eyes])
+    .then(([data]) => {
         record = data;
         writeList(record);
-        draw(true);
+        draw(!posterView);
         // Turning the phone re-hangs the scroll, finished, without painting it again.
         tall.addEventListener('change', () => draw(false));
     })

@@ -11,5 +11,15 @@ export const WORKS = [
         href: 'room/',
         poster: 'works/tatami-room/poster.png',
         posterTall: 'works/tatami-room/poster-tall.png'   // what the room looks like on a phone
+    },
+    {
+        id: 'research',
+        title: 'Research',
+        line: 'My papers as one plum branch, painted from 2018 to today: a blossom for each, red where I led.',
+        tags: ['ink', 'svg', 'kept on real time'],
+        year: 2026,
+        href: 'research/',
+        poster: 'works/research/poster.png',              // the scroll, as you see it when the door opens
+        posterTall: 'works/research/poster-tall.png'
     }
 ];

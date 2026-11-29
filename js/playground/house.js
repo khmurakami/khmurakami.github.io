@@ -25,7 +25,15 @@ export const HOUSE = {
     w: 10, h: 6, // the house, without the garden
     rooms: [
         {
-            id: 'west', name: 'Room B', mats: 6, x: 0, y: 1, w: 3, h: 4, rev: 'B'
+            id: 'research', name: 'Research', mats: 6, x: 0, y: 1, w: 3, h: 4, work: 'research', rev: 'B',
+            // A quiet room: the alcove (tokonoma) with the scroll of my research hanging
+            // in it and a plum branch in a vase, and a cushion facing it, where you sit.
+            things: [
+                { kind: 'tokonoma', x: 0.06, y: 2.9, w: 0.62, h: 1.8 },
+                { kind: 'scroll', x: 0.1, y: 3.3, w: 0.1, h: 0.85 },
+                { kind: 'vase', x: 0.46, y: 4.35, r: 0.11 },
+                { kind: 'cushion', x: 1.45, y: 3.5, w: 0.55, h: 0.55 }
+            ]
         },
         {
             id: 'tatami-room', name: 'Tatami Room', mats: 8, x: 3, y: 1, w: 4, h: 4, work: 'tatami-room', rev: 'A',

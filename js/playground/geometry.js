@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=20261128-1602';
+import { HOUSE, U, matsOf } from './house.js?v=20261128-1617';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -73,11 +73,25 @@ export function buildDrawing() {
         }
     });
 
-    // What's in the Tatami Room, as plan symbols.
-    const lived = rooms.find(r => r.work && r.things);
-    (lived ? lived.things : []).forEach((o, i) => {
+    // What's in each lived-in room, as plan symbols.
+    rooms.filter(r => r.work && r.things).forEach(lived => lived.things.forEach((o, i) => {
         const t = 1.55 + i * 0.07, m = { room: lived.id };
-        if (o.kind === 'futon') {
+        if (o.kind === 'tokonoma') {
+            // The alcove, a step up from the mats: its outline, and the edge board along its front.
+            loop(rect(o.x, o.y, o.w, o.h), 'thing', t, 0.3, m);
+            path([[o.x + o.w - 0.06, o.y], [o.x + o.w - 0.06, o.y + o.h]], 'thing-fine', t + 0.2, 0.2, m);
+        } else if (o.kind === 'scroll') {
+            // The hanging scroll against the alcove's back wall, with its rod at each end.
+            loop(rect(o.x, o.y, o.w, o.h), 'thing', t, 0.2, m);
+            path([[o.x - 0.04, o.y], [o.x + o.w + 0.04, o.y]], 'thing', t + 0.1, 0.05, m);
+            path([[o.x - 0.04, o.y + o.h], [o.x + o.w + 0.04, o.y + o.h]], 'thing', t + 0.12, 0.05, m);
+        } else if (o.kind === 'vase') {
+            loop(circle(o.x, o.y, o.r, 18), 'thing', t, 0.15, m);
+            path([[o.x, o.y], [o.x + o.r * 1.6, o.y - o.r * 2.2]], 'thing-fine', t + 0.1, 0.1, m);   // a plum branch in it
+        } else if (o.kind === 'cushion') {
+            loop(rect(o.x, o.y, o.w, o.h), 'thing', t, 0.2, m);
+            loop(rect(o.x + o.w * 0.2, o.y + o.h * 0.2, o.w * 0.6, o.h * 0.6), 'thing-fine', t + 0.15, 0.15, m);
+        } else if (o.kind === 'futon') {
             loop(rect(o.x, o.y, o.w, o.h), 'thing', t, 0.3, m);
             path([[o.x, o.y + 0.45], [o.x + o.w, o.y + 0.45]], 'thing-fine', t + 0.2, 0.15, m);           // the pillow
             path([[o.x + 0.15, o.y + o.h * 0.62], [o.x + o.w - 0.1, o.y + o.h * 0.55]], 'thing-fine', t + 0.25, 0.15, m); // the fold
@@ -100,7 +114,7 @@ export function buildDrawing() {
             const pts = Array.from({ length: 40 }, (_, k) => { const a = k * 0.32, rr = o.r * (1 - k / 52); return [o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr * 0.8]; });
             path(pts, 'cat', t, 0.5, { ...m, cat: true });
         }
-    });
+    }));
 
     // The garden: stepping stones, a stone lantern, trees.
     HOUSE.garden.forEach((g, i) => {

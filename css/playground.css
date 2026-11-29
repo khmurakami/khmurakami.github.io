@@ -31,8 +31,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 .tb-foot { display: flex; justify-content: space-between; color: var(--soft); }
 .tb-foot a { color: inherit; text-decoration: none; }
 .tb-foot a:hover { color: var(--ink); }
-.tb-links { display: flex; gap: 12px; }
-
 /* Where you are: a line in the title block that changes as you move. */
 .tb-here { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .tb-here .mono { color: var(--soft); }
