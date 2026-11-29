@@ -3,7 +3,7 @@
 // second sheet, the specification (js/playground/spec.js), are the same words and can never disagree.
 // Contact details are only ever handed in by scripts/resume.mjs, from a file git ignores.
 
-import { ME, shown, shortList } from './record.js?v=20261129-0127';
+import { ME, shown, shortList } from './record.js?v=20261129-0216';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -48,4 +48,34 @@ export function resumeSections(record) {
         { title: 'Skills', html: skills && `<ul class="plain">${skills}</ul>` },
         { title: 'Education', html: school }
     ].filter(s => s.html);
+}
+
+/**
+ * The overview at a glance, for the house's second sheet: what each tile of its card counts,
+ * worked out from the record so it never goes stale. `now` is a Date (today, unless a test says).
+ */
+export function overview(record, now = new Date()) {
+    const r = shown(record), p = r.profile;
+    // Papers, oldest first, as they stack: where the one I led sits in the pile.
+    const papers = [...r.publications].sort((a, b) => a.year - b.year);
+    const years = papers.map(x => x.year);
+    const starts = r.experience.map(e => e.start).sort();
+    const first = starts[0] || `${now.getFullYear()}-01`;
+    const [fy, fm] = first.split('-').map(Number);
+    const since = Math.floor((now.getFullYear() * 12 + now.getMonth() - (fy * 12 + fm - 1)) / 12);
+    const current = r.experience.find(e => e.end === 'present') || r.experience[0];
+    return {
+        name: p.name,
+        papers: { count: papers.length, from: Math.min(...years), to: Math.max(...years), led: papers.map((x, i) => (x.role === 'first author' ? i : -1)).filter(i => i >= 0) },
+        years: { count: since, from: fy },
+        roles: { count: r.experience.length },
+        patents: { count: r.patents.length },
+        facts: [
+            ['role', p.title],
+            p.field && ['field', p.field],
+            current && ['at', current.org],
+            ['based', `${p.location} · since ${fy}`]
+        ].filter(Boolean),
+        email: p.email || ''
+    };
 }

@@ -1,10 +1,10 @@
 // The room and the things in it, each painted as its own pixel sprite.
 
-import { Pixel, R, clamp, lerp } from './base.js?v=20261129-0127';
-import { sprite } from './camera.js?v=20261129-0127';
-import { px } from './frame.js?v=20261129-0127';
-import { PAL } from './palette.js?v=20261129-0127';
-import { A, S, cam } from './state.js?v=20261129-0127';
+import { Pixel, R, clamp, lerp } from './base.js?v=20261129-0216';
+import { sprite } from './camera.js?v=20261129-0216';
+import { px } from './frame.js?v=20261129-0216';
+import { PAL } from './palette.js?v=20261129-0216';
+import { A, S, cam } from './state.js?v=20261129-0216';
 
 // ── The room ─────────────────────────────────────────────────────────
 

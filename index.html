@@ -23,9 +23,9 @@
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<script src="js/playground/early.js?v=20261129-0127"></script>
-<link rel="stylesheet" href="css/paper.css?v=20261129-0127">
-<link rel="stylesheet" href="css/playground.css?v=20261129-0127">
+<script src="js/playground/early.js?v=20261129-0216"></script>
+<link rel="stylesheet" href="css/paper.css?v=20261129-0216">
+<link rel="stylesheet" href="css/playground.css?v=20261129-0216">
 </head>
 <body>
     <!-- Sheet 01, the plan. Sheet 02, the specification, lies under it: turn this one aside to read it. -->
@@ -80,8 +80,8 @@
             </tbody>
         </table></div>
         <div class="tb-foot mono">
-            <span id="how">Hover a room · drag</span>
-            <a href="#specification" class="turn" data-to="2">Sheet 02 · Spec <span aria-hidden="true">→</span></a>
+            <span id="how">Hover · drag</span>
+            <a href="#overview" class="turn" data-to="2">Sheet 02 · Overview <span aria-hidden="true">→</span></a>
         </div>
     </aside>
 
@@ -105,15 +105,42 @@
             <div class="zones across top"></div><div class="zones across bottom"></div>
             <div class="zones down left"></div><div class="zones down right"></div>
         </div>
-        <article id="specification" class="spec" tabindex="-1" aria-label="Specification: the resume of Kalani Murakami">
-            <header class="spec-head">
-                <p class="mono spec-kicker">Specification · Sheet 02</p>
-                <h2 class="spec-name"></h2>
-                <p class="spec-title"></p>
-                <p class="spec-links"></p>
-                <p class="spec-summary"></p>
-            </header>
-            <div class="spec-body"></div>
+        <!-- The overview at a glance: one card cut into tiles, each a material that counts something
+             (js/playground/spec.js draws it from the record). Behind it, for printing, the resume. -->
+        <article id="specification" class="spec" tabindex="-1" aria-labelledby="ov-name">
+            <div class="ov" id="ov">
+                <div class="ov-tile ov-name">
+                    <span class="ov-label">residence of</span>
+                    <h2 id="ov-name"><span>Kalani</span> <span>Murakami</span></h2>
+                </div>
+                <div class="ov-tile ov-seal ov-end"><canvas data-tile="washi" aria-hidden="true"></canvas><div class="ov-stamp" aria-hidden="true">村上</div></div>
+                <div class="ov-tile ov-papers"><canvas data-tile="sheets" aria-hidden="true"></canvas>
+                    <div class="ov-count"><span class="ov-big" data-n="papers">0</span><span class="ov-label" data-l="papers">papers</span></div></div>
+                <div class="ov-tile ov-profile ov-end">
+                    <div class="ov-pager"><button type="button" data-page="-1" aria-label="Previous fact">←</button><span class="ov-label" data-l="page">profile</span><button type="button" data-page="1" aria-label="Next fact">→</button></div>
+                    <div class="ov-fact" aria-live="polite"><span class="ov-label" data-l="fact">role</span><span class="ov-value"></span></div>
+                </div>
+                <div class="ov-row">
+                    <div class="ov-tile ov-rings"><canvas data-tile="rings" aria-hidden="true"></canvas><div class="ov-count"><span class="ov-big" data-n="years">0</span><span class="ov-label" data-l="years">years</span></div></div>
+                    <div class="ov-tile ov-steps"><canvas data-tile="steps" aria-hidden="true"></canvas><div class="ov-count"><span class="ov-big" data-n="roles">0</span><span class="ov-label">roles</span></div></div>
+                    <div class="ov-tile ov-fig ov-end"><canvas data-tile="fig" aria-hidden="true"></canvas><div class="ov-count"><span class="ov-big" data-n="patents">0</span><span class="ov-label">patent</span></div></div>
+                </div>
+                <nav class="ov-index" aria-label="The rooms">
+                    <a href="room/" data-room="engawa"><span class="ov-key">A</span><span class="ov-room">Engawa</span><span class="ov-what">projects</span><span class="ov-arr" aria-hidden="true">→</span></a>
+                    <a href="research/" data-room="research"><span class="ov-key">B</span><span class="ov-room">Research</span><span class="ov-what">papers</span><span class="ov-arr" aria-hidden="true">→</span></a>
+                    <a href="experience/" data-room="experience"><span class="ov-key">C</span><span class="ov-room">Experience</span><span class="ov-what">jobs</span><span class="ov-arr" aria-hidden="true">→</span></a>
+                </nav>
+                <a class="ov-write" href="mailto:kalanimurakami1218@gmail.com"><span class="ov-label">write to</span><b>kalanimurakami1218@gmail.com</b></a>
+            </div>
+            <div class="spec-print">
+                <header class="spec-head">
+                    <h2 class="spec-name"></h2>
+                    <p class="spec-title"></p>
+                    <p class="spec-links"></p>
+                    <p class="spec-summary"></p>
+                </header>
+                <div class="spec-body"></div>
+            </div>
         </article>
         <aside class="titleblock tb-2">
             <div class="tb-head">
@@ -121,7 +148,7 @@
                 <div>
                     <p class="tb-of mono">Residence of</p>
                     <p class="tb-name">Kalani Murakami</p>
-                    <p class="tb-role">Specification · the resume</p>
+                    <p class="tb-role">Overview · at a glance</p>
                 </div>
             </div>
             <dl class="tb-grid">
@@ -129,13 +156,10 @@
                 <div><dt class="mono">Sheet</dt><dd>02 / 02</dd></div>
                 <div><dt class="mono">Drawn</dt><dd><time class="drawn"></time></dd></div>
             </dl>
-            <nav class="tb-contents" aria-label="Sections">
-                <p class="mono tb-label">Sections</p>
-                <ol></ol>
-            </nav>
+            <div class="tb-here"><span class="mono">Play</span><button type="button" class="replay mono">Again ↺</button></div>
             <div class="tb-foot mono">
                 <a href="./" class="turn" data-to="1"><span aria-hidden="true">←</span> Sheet 01 · Plan</a>
-                <button type="button" class="print">Print</button>
+                <button type="button" class="print">Print resume</button>
             </div>
         </aside>
     </div>
@@ -147,8 +171,8 @@
         <ul><li><a href="room/">01 · Engawa: my projects as things on a pixel-art veranda</a></li><li><a href="research/">02 · Research: my papers, as the plum tree in the garden</a></li><li><a href="experience/">03 · Experience: where I have worked, as a house built in phases</a></li></ul>
     </nav>
 
-    <script type="module" src="js/playground/plan.js?v=20261129-0127"></script>
-    <script type="module" src="js/playground/today.js?v=20261129-0127"></script>
-    <script type="module" src="js/playground/spec.js?v=20261129-0127"></script>
+    <script type="module" src="js/playground/plan.js?v=20261129-0216"></script>
+    <script type="module" src="js/playground/today.js?v=20261129-0216"></script>
+    <script type="module" src="js/playground/spec.js?v=20261129-0216"></script>
 </body>
 </html>

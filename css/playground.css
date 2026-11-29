@@ -80,6 +80,8 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .tb-foot { display: flex; justify-content: space-between; color: var(--soft); }
 .tb-foot a { color: inherit; text-decoration: none; }
 .tb-foot a:hover { color: var(--ink); }
+/* With a room open, its panel takes the column above: the notes, references and contact fold away to make room for it. */
+body[data-place="room"] :is(.tb-notes, .tb-refs, .tb-contact, .tb-grid), body[data-place="leaving"] :is(.tb-notes, .tb-refs, .tb-contact, .tb-grid) { display: none; }
 /* Where to write: the contact line. */
 .tb-contact { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .tb-contact a { color: var(--ink); font-size: 12px; text-decoration: none; overflow-wrap: anywhere; text-align: right; }
@@ -124,37 +126,73 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 #sheet-2[hidden] { display: none; }
 #sheet-2 .titleblock, #sheet-2 .sheet-frame { animation: none; }   /* it was there all along, under the plan */
 
-/* The specification: the resume, on the sheet's paper, left of its title block. */
+/* Sheet 02: the overview, one card lying on the sheet, left of its title block. */
 .spec {
     position: absolute; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; outline: none;
     scrollbar-width: thin; scrollbar-color: var(--faint) transparent;
     top: calc(var(--inner) + 1.5px); left: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px); right: calc(var(--inner) + 1.5px + 300px);
-    padding: 34px clamp(20px, 4vw, 56px) 48px;
+    padding: 28px 20px; display: grid; place-items: center; perspective: 1200px;
 }
-.spec > * { max-width: 760px; }
-.spec-kicker { margin: 0; color: var(--accent); }
-.spec-name { margin: 6px 0 0; font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
-.spec-title { margin: 2px 0 0; color: var(--soft); }
-.spec-summary { margin: 12px 0 0; font-size: 14px; line-height: 1.55; }
-.spec-links { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
-.spec section { margin-top: 30px; }
-.spec h3 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--ink); font-size: 15px; font-weight: 500; }
-.spec h3 .num { color: var(--accent); font-size: 11px; }
-.spec .item { margin-bottom: 14px; }
-.spec .row { display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px; }
-.spec .when { color: var(--soft); white-space: nowrap; font: 400 11px/1.8 var(--mono); }
-.spec ul, .spec ol { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
-.spec li { margin: 3px 0; }
-.spec li::marker { color: var(--soft); }
-.spec ul.plain { list-style: none; padding-left: 0; }
-.spec a { color: inherit; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
-.spec a:hover { text-decoration-color: var(--accent); }
-.spec .tag { font: 400 9px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; padding: 1px 4px; white-space: nowrap; }
-/* The specification's title block: what's in it, and the way back to the plan. */
-.tb-contents ol { margin: 5px 0 0; padding: 0; list-style: none; }
-.tb-contents a { display: flex; gap: 10px; padding: 2px 0; color: var(--ink); text-decoration: none; font-size: 12px; }
-.tb-contents a .mono { color: var(--soft); line-height: 1.7; }
-.tb-contents a:hover, .tb-contents a:focus-visible { color: var(--accent); outline: none; }
+/* The card is an object on the table: it keeps its own colours in either theme, so it reads as a thing. */
+.ov {
+    --ov-ink: #151412; --ov-card: #f6f4ef; --ov-red: #c63a1f; --ov-indigo: #1f3360; --ov-hinoki: #e8cf9f; --ov-lacquer: #1f1816; --ov-washi: #f2ecdf; --ov-soft: #6b665c;
+    width: min(100%, 440px); background: var(--ov-card); color: var(--ov-ink);
+    border: 2.5px solid var(--ov-ink); border-radius: 12px; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 22px 40px -18px rgba(30, 22, 12, 0.45);
+    transition: transform 0.5s var(--ease);
+}
+.ov-tile { position: relative; border-right: 2.5px solid var(--ov-ink); border-bottom: 2.5px solid var(--ov-ink); min-width: 0; overflow: hidden; }
+.ov-tile.ov-end { border-right: 0; }
+.ov-tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ov-label { font: 500 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: lowercase; }
+.ov-big { font: 700 clamp(40px, 12vw, 52px)/0.9 var(--sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.ov-count { position: absolute; left: 14px; top: 12px; z-index: 1; display: flex; flex-direction: column; gap: 4px; }
+.ov-name { padding: 18px 18px 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 128px; }
+.ov-name h2 { margin: 0; font: 700 clamp(30px, 8.4vw, 38px)/0.92 var(--sans); letter-spacing: -0.045em; }
+.ov-name h2 span { display: block; }
+.ov-name .ov-label, .ov-fact .ov-label, .ov-what { color: var(--ov-soft); }
+.ov-seal { background: var(--ov-washi); display: grid; place-items: center; }
+.ov-stamp { position: relative; width: 58%; aspect-ratio: 1; background: var(--ov-red); color: var(--ov-washi); display: grid; place-items: center; border-radius: 3px;
+    font: 700 clamp(20px, 6vw, 26px)/1 "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif; writing-mode: vertical-rl; letter-spacing: 0.08em;
+    opacity: 0; transform: scale(1.45) rotate(-6deg); }
+.ov-stamp.on { animation: ov-stamp 0.55s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+.ov-stamp.done { opacity: 1; transform: rotate(-2.5deg); animation: none; }
+@keyframes ov-stamp { 0% { opacity: 0; transform: scale(1.45) rotate(-6deg); } 62% { opacity: 1; transform: scale(0.94) rotate(-2deg); } 80% { transform: scale(1.02) rotate(-2.5deg); } 100% { opacity: 1; transform: scale(1) rotate(-2.5deg); } }
+.ov-papers { background: var(--ov-indigo); color: #f3f0e8; min-height: 214px; }
+.ov-profile { display: flex; flex-direction: column; }
+.ov-pager { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1.5px dashed rgba(21, 20, 18, 0.35); }
+.ov-pager button { flex: none; font: 500 13px/1 var(--mono); background: none; border: 0; color: var(--ov-ink); cursor: pointer; padding: 4px 6px; }
+.ov-pager button:focus-visible, .ov-index a:focus-visible, .ov-write:focus-visible { outline: 2px solid var(--ov-red); outline-offset: -2px; }
+.ov-fact { padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: flex-end; }
+.ov-value { font: 600 clamp(14px, 4.2vw, 17px)/1.15 var(--sans); letter-spacing: -0.015em; min-height: 3.45em; overflow-wrap: anywhere; }
+.ov-caret { display: inline-block; width: 0.5em; height: 1em; background: var(--ov-red); vertical-align: -0.12em; margin-left: 2px; animation: ov-blink 0.9s steps(1) infinite; }
+@keyframes ov-blink { 50% { opacity: 0; } }
+.ov-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ov-row .ov-tile { min-height: 132px; }
+.ov-row .ov-count { left: 11px; top: 10px; }
+.ov-row .ov-big { font-size: clamp(30px, 9vw, 40px); }
+.ov-rings { background: var(--ov-hinoki); }
+.ov-steps { background: var(--ov-lacquer); color: #efe6d2; }
+.ov-fig { background: #fbfaf6; }
+.ov-index { grid-column: 1 / -1; display: flex; flex-direction: column; }
+.ov-index a { display: grid; grid-template-columns: 30px 1fr auto 18px; align-items: center; gap: 10px; padding: 11px 14px; color: var(--ov-ink); text-decoration: none; border-bottom: 1.5px solid rgba(21, 20, 18, 0.18); transition: background 0.2s; }
+.ov-index a:last-child { border-bottom: 0; }
+.ov-index a:hover { background: #ece8de; }
+.ov-key { width: 22px; height: 22px; border: 1.5px solid var(--ov-ink); border-radius: 50%; display: grid; place-items: center; font: 600 11px/1 var(--mono); }
+.ov-room { font: 600 15px/1 var(--sans); letter-spacing: -0.01em; }
+.ov-what { font: 400 11px/1 var(--mono); }
+.ov-arr { font: 400 14px/1 var(--mono); transition: transform 0.2s var(--ease); }
+.ov-index a:hover .ov-arr { transform: translateX(3px); }
+.ov-write { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; background: var(--ov-ink); color: #f6f4ef; text-decoration: none; border-top: 2.5px solid var(--ov-ink); }
+.ov-write .ov-label { color: #a8a397; }
+.ov-write b { font: 500 13.5px/1.2 var(--sans); word-break: break-all; }
+.ov-write:hover b { color: #f2b9a8; }
+/* The resume, for printing: not on the sheet, only on paper. */
+.spec-print { display: none; }
+.tb-here .replay { font-size: 10px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); }
+.tb-here .replay:hover { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .ov-stamp { opacity: 1; transform: rotate(-2.5deg); animation: none !important; } .ov-caret { animation: none; } .ov { transition: none; } }
 
 /* For screen readers and search engines: the works as a plain list. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -195,10 +233,9 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
     #room-panel button { flex: 1; justify-content: center; padding: 12px; }
     /* Along the bottom there's room for who and where, not the notes; the specification says the rest. */
     /* (and where you are: on a phone the block is only there in the house; a room's panel takes its place) */
-    .tb-notes, .tb-contents, .tb-here, .tb-field { display: none; }
+    .tb-notes, #sheet-1 .tb-here, .tb-field { display: none; }
     .titleblock > * { padding: 7px 12px; }
-    .spec { right: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px + var(--tb-h, 120px)); padding: 24px 18px 36px; }
-    .spec-name { font-size: 24px; }
+    .spec { right: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px + var(--tb-h, 120px)); padding: 18px 12px 24px; place-items: start center; }
 }
 
 /* Printed, the specification is the resume: just its words, on plain paper. */
@@ -206,6 +243,20 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
     html, body { height: auto; overflow: visible; background: #fff; color: #111; }
     #sheet-1, #sheet-2 .sheet-frame, #sheet-2 .titleblock, #lids, #wash, .visually-hidden { display: none !important; }
     #sheet-2, #sheet-2[hidden] { display: block !important; position: static; background: none; }
-    .spec { position: static; overflow: visible; padding: 0; }
-    .spec section { break-inside: avoid-page; }
+    .spec { position: static; overflow: visible; padding: 0; display: block; }
+    .ov { display: none !important; }
+    .spec-print { display: block; color: #111; font: 400 10pt/1.4 var(--sans); }
+    .spec-name { margin: 0; font-size: 20pt; font-weight: 600; }
+    .spec-title, .spec-links { margin: 2pt 0 0; color: #444; display: flex; flex-wrap: wrap; gap: 0 12pt; }
+    .spec-summary { margin: 8pt 0 0; }
+    .spec-print section { break-inside: avoid-page; margin-top: 12pt; }
+    .spec-print h3 { font-size: 9pt; letter-spacing: 0.12em; text-transform: uppercase; color: #b3342b; border-bottom: 0.75pt solid #ccc; padding-bottom: 2pt; margin: 0 0 5pt; }
+    .spec-print h3 .num { display: none; }
+    .spec-print .item { margin-bottom: 6pt; }
+    .spec-print .row { display: flex; justify-content: space-between; gap: 12pt; }
+    .spec-print .when { color: #555; white-space: nowrap; }
+    .spec-print ul, .spec-print ol { margin: 2pt 0 0; padding-left: 14pt; }
+    .spec-print ul.plain { list-style: none; padding-left: 0; }
+    .spec-print a { color: inherit; text-decoration: none; }
+    .spec-print .tag { font-size: 7pt; text-transform: uppercase; color: #b3342b; border: 0.6pt solid #e2b3ae; padding: 0 2pt; }
 }
