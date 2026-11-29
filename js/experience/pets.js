@@ -8,7 +8,7 @@
 // (a paw on the table, for a discard), wow (eyes wide, a little "!"), pout (ears down, a
 // puff of cloud), sleep (eyes shut, z z z) and cheer (a happy hop).
 
-import { add } from './tiles.js?v=20261128-2020';
+import { add } from './tiles.js?v=20261128-2039';
 
 const eyes = (g, y, open = 'eye', spread = 13) => {
     for (const x of [-spread, spread]) {

@@ -1,14 +1,14 @@
-// The Experience room: my jobs as a game of riichi mahjong, played at a table with three
-// plushes from the crane game. The seat draw is where I studied; then each job is a hand,
+// The Experience room: my jobs as a game of riichi mahjong, played first person at a table
+// with three plushes from the crane game: you walk in, sit down, and look around. The seat draw is where I studied; then each job is a hand,
 // oldest first, and the job I'm in now is still being played. The jobs are listed again
 // under the table as plain text.
 
-import { shown } from '../record.js?v=20261128-2020';
-import { game, doraFacts } from './hands.js?v=20261128-2020';
-import { Table } from './table.js?v=20261128-2020';
-import * as sound from './sound.js?v=20261128-2020';
+import { shown } from '../record.js?v=20261128-2039';
+import { game, doraFacts } from './hands.js?v=20261128-2039';
+import { Table } from './table.js?v=20261128-2039';
+import * as sound from './sound.js?v=20261128-2039';
 
-const svg = document.getElementById('table'), card = document.getElementById('card'), nav = document.getElementById('rounds');
+const stage = document.getElementById('stage'), card = document.getElementById('card'), nav = document.getElementById('rounds');
 const list = document.getElementById('jobs'), note = document.getElementById('dora-note'), soundBtn = document.getElementById('sound');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const month = m => (m === 'present' ? 'now' : m.replace('-', '.'));
@@ -111,10 +111,9 @@ async function turnDora() {
     await table.turnDora(t);
     note.textContent = fact;
     note.hidden = false;
-    const f = svg.getBoundingClientRect(), d = table.dora.getBoundingClientRect(), box = svg.parentElement.getBoundingClientRect();
+    const d = table.dora.getBoundingClientRect(), box = stage.parentElement.getBoundingClientRect();
     note.style.left = `${Math.min(box.width - 220, Math.max(0, d.left - box.left - 100))}px`;
-    note.style.top = `${d.bottom - box.top + 8}px`;
-    void f;
+    note.style.top = `${d.bottom - box.top + 10}px`;
     note.classList.remove('in'); void note.offsetWidth; note.classList.add('in');
     // It folds away again after a while, so the table can be seen.
     clearTimeout(turnDora.later);
@@ -139,17 +138,20 @@ if (posterView) document.documentElement.classList.add('poster');
 const eyes = window.Wayfinding ? window.Wayfinding.open() : Promise.resolve();
 
 Promise.all([fetch('../data/record.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), eyes])
-    .then(([record]) => {
+    .then(async ([record]) => {
         writeList(record);
         G = game(record);
         facts = doraFacts(record);
         factAt = Math.floor(Math.random() * facts.length);
-        table = new Table(svg, { onSkip: () => {} });
+        table = new Table(stage);
         table.done = () => writeCard(scenes()[at], true);
         table.dora.addEventListener('click', turnDora);
         table.dora.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turnDora(); } });
         writeNav();
-        if (posterView) { at = scenes().length - 2; table.play(scenes()[at], { instant: true }); return; }
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (posterView) { await table.walkIn({ instant: true }); at = scenes().length - 2; table.play(scenes()[at], { instant: true }); return; }
+        // In through the door, across the room, and down into your seat; then the seats are drawn.
+        await table.walkIn({ instant: calm });
         go(0);
     })
     .catch(e => { card.textContent = 'The table could not be set.'; console.error(e); });

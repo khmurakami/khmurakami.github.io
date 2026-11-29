@@ -1,297 +1,539 @@
-// The mahjong table in the Experience room, seen from my seat: the square table with its
-// wall and the round in the middle, the three plushes across and either side, the ponds
-// of discards, and my hand along the front.
+// The Experience room, first person: you walk in through the door, sit down at the
+// mahjong table, and play. It's built in CSS 3D, every surface a drawn element: the
+// tatami floor and shoji walls, a round window onto the plum tree in the garden, the
+// hanging scroll, the paper lantern over the table, the table itself, the three plushes
+// from the crane game in their seats, and the tiles, which have depth: your own stand
+// facing you, the others' show you their backs, discards lie face up, and when you win
+// your hand tips forward to lie open, as real players show a hand.
 //
-// A hand plays out step by step: the tiles come over from the wall in fours and turn up,
-// everyone discards in turn, riichi if the hand calls it, then the winning tile and the
-// call (ツモ or ロン), and the hand lays down as its four sets and a pair, each set
-// numbered for the thing I did there. The hand still being played stops at riichi, with
-// the tiles it's waiting on shown beside it. A click on the table skips to the end.
+// Move the pointer to turn your head a little; drag (or swipe) to look all the way round.
+//
+//   const t = new Table(stage); await t.walkIn(); await t.play(hand); t.look(0, 0)
 
-import { add, tile, move, glide, flip } from './tiles.js?v=20261128-2020';
-import { plush, mood } from './pets.js?v=20261128-2020';
-import * as sound from './sound.js?v=20261128-2020';
-import { plain } from './hands.js?v=20261128-2020';
+import { add, face } from './tiles.js?v=20261128-2039';
+import { plush, mood } from './pets.js?v=20261128-2039';
+import * as sound from './sound.js?v=20261128-2039';
+import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261128-2039';
 
-export const SIZE = { w: 760, h: 780 };
-const C = 380;                                  // the middle of the table
-const T = { x: 130, y: 140, s: 500 };           // the table
-const HAND = { y: 694, w: 48, h: 66, step: 50 };
-const POND = { w: 25, h: 33, step: 27, row: 36, per: 6 };
 const CANCEL = Symbol('cancel');
+const R = 1500, FLOOR = 470, CEIL = -1150;      // the room: half its width, the floor and ceiling heights
+const TABLE = 340;                              // half the table's width
+const TILE = { w: 40, h: 54, d: 28 };           // a tile in hand
+const LIE = { w: 30, h: 40, d: 20 };            // a discard, lying on the table
+const HAND_Z = 250;
 
-// Who sits where: me at the front, then round the table the way play goes.
-const SEATS = [
-    { kind: 'me' },
-    { kind: 'daruma', x: 696, y: 368, size: 0.92, rot: -90, pond: (i) => [494 + Math.floor(i / POND.per) * POND.row, 448 - (i % POND.per) * POND.step], row: { x: 612, y: 380, r: -90 } },
-    { kind: 'usagi', x: 380, y: 94, size: 0.95, rot: 180, pond: (i) => [448 - (i % POND.per) * POND.step, 266 - Math.floor(i / POND.per) * POND.row], row: { x: 380, y: 160, r: 0 } },
-    { kind: 'neko', x: 64, y: 368, size: 0.92, rot: 90, pond: (i) => [266 - Math.floor(i / POND.per) * POND.row, 312 + (i % POND.per) * POND.step], row: { x: 148, y: 380, r: 90 } }
-];
-const myPond = i => [312 + (i % POND.per) * POND.step, 494 + Math.floor(i / POND.per) * POND.row];
+// Where you are: at the door as you come in, then sitting at the table. Wide screens and tall ones frame it differently.
+const VIEWS = {
+    wide: { w: 1072, h: 640, p: 640, door: { x: 0, y: -560, z: 1380, yaw: 0, pitch: 9 }, seat: { x: 0, y: -380, z: 720, yaw: 0, pitch: 27 } },
+    tall: { w: 640, h: 760, p: 500, door: { x: 0, y: -560, z: 1380, yaw: 0, pitch: 12 }, seat: { x: 0, y: -470, z: 640, yaw: 0, pitch: 40 } }
+};
 
-// What everyone throws away before the hand is won: tiles no one here is collecting.
-const THROWS = [['z4', 'm9', 'p1'], ['z2', 'p9', 's9'], ['s1', 'z6', 'm1'], ['m1', 'z7', 'p9']];
+// ── Little helpers for the 3D scene ─────────────────────────────────────
+function div(parent, cls, w, h) {
+    const e = document.createElement('div');
+    e.className = cls;
+    if (w != null) { e.style.width = `${w}px`; e.style.height = `${h}px`; e._w = w; e._h = h; }
+    parent.appendChild(e);
+    return e;
+}
+/** Puts an element with its middle at x, y, z, turned ry about the vertical, then rx about its width, then rz. */
+function place(e, p) {
+    const q = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, o: 1, ...(e._p || {}), ...p };
+    e._p = q;
+    e.style.transform = `translate3d(${q.x - (e._w || 0) / 2}px, ${q.y - (e._h || 0) / 2}px, ${q.z}px) rotateY(${q.ry}deg) rotateX(${q.rx}deg) rotateZ(${q.rz}deg) scale(${q.s})`;
+    e.style.opacity = q.o;
+}
+const ease = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const outBack = k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
+/** Moves an element to `to` over `ms`, arcing up by `lift` on the way. */
+function tween(e, to, ms, { bounce = false, lift = 0 } = {}) {
+    const from = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, o: 1, ...(e._p || {}) }, end = { ...from, ...to };
+    if (ms <= 0 || tween.instant) { place(e, end); return Promise.resolve(); }
+    return new Promise(done => {
+        let t0;
+        const step = now => {
+            t0 ??= now;
+            const k = Math.min(1, (now - t0) / ms), f = bounce ? outBack(k) : ease(k);
+            const p = {};
+            for (const key in end) p[key] = from[key] + (end[key] - from[key]) * (key === 'o' ? ease(k) : f);
+            p.y -= lift * Math.sin(Math.PI * k);
+            place(e, p);
+            if (k < 1) requestAnimationFrame(step); else done();
+        };
+        requestAnimationFrame(step);
+    });
+}
+/** A box: its faces, each a drawn element, about its middle. */
+function box(parent, cls, w, h, d, { faces = ['front', 'back', 'top', 'left', 'right'] } = {}) {
+    const g = div(parent, `box ${cls}`, w, h);
+    const f = {};
+    const at = { front: [w, h, `translateZ(${d / 2}px)`], back: [w, h, `rotateY(180deg) translateZ(${d / 2}px)`],
+        top: [w, d, `rotateX(90deg) translateZ(${h / 2}px)`], bottom: [w, d, `rotateX(-90deg) translateZ(${h / 2}px)`],
+        left: [d, h, `rotateY(-90deg) translateZ(${w / 2}px)`], right: [d, h, `rotateY(90deg) translateZ(${w / 2}px)`] };
+    for (const name of faces) {
+        const [a, b, t] = at[name], e = div(g, `side ${name}`, a, b);
+        e.style.left = `${(w - a) / 2}px`; e.style.top = `${(h - b) / 2}px`; e.style.transform = t;
+        f[name] = e;
+    }
+    g.faces = f;
+    return g;
+}
+const NS = 'http://www.w3.org/2000/svg';
+function svgIn(parent, viewBox) {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', viewBox);
+    s.setAttribute('aria-hidden', 'true');
+    parent.appendChild(s);
+    return s;
+}
+
+/** A tile with depth: its face (or its back, face down) toward +z when standing. */
+function tile3(parent, t, size = TILE, { down = false, cls = '' } = {}) {
+    const g = box(parent, `tile3 ${cls}`, size.w, size.h, size.d);
+    const art = svgIn(g.faces.front, '-22 -29 44 58');
+    g.setFace = f => {
+        art.replaceChildren();
+        g.classList.toggle('down', !f);
+        g.dataset.t = f || '';
+        if (f) face(add(art, 'g'), f);
+    };
+    g.setFace(down ? null : t);
+    g.dataset.real = t;
+    return g;
+}
 
 export class Table {
-    constructor(svg, { onSkip = () => {} } = {}) {
-        this.svg = svg; this.token = 0; this.onSkip = onSkip;
-        svg.setAttribute('viewBox', `0 0 ${SIZE.w} ${SIZE.h}`);
-        svg.replaceChildren();
-        // The table: a square of mat, its edge drawn twice, as the house draws a room.
-        add(svg, 'rect', { x: T.x, y: T.y, width: T.s, height: T.s, rx: 14 }, 'mat');
-        add(svg, 'rect', { x: T.x + 8, y: T.y + 8, width: T.s - 16, height: T.s - 16, rx: 9 }, 'mat-line');
-        // The wall, round the middle, with the dora tile in it.
-        const wall = add(svg, 'g', {}, 'wall');
-        for (let k = 0; k < 9; k++) {
-            const d = -64 + k * 16;
-            add(wall, 'rect', { x: C + d - 7, y: C - 84, width: 14, height: 19, rx: 3 });
-            add(wall, 'rect', { x: C + d - 7, y: C + 65, width: 14, height: 19, rx: 3 });
-            add(wall, 'rect', { x: C - 84, y: C + d - 7, width: 19, height: 14, rx: 3 });
-            add(wall, 'rect', { x: C + 65, y: C + d - 7, width: 19, height: 14, rx: 3 });
-        }
-        // The middle: the round, the bonus sticks, the riichi sticks.
-        add(svg, 'rect', { x: C - 56, y: C - 56, width: 112, height: 112, rx: 10 }, 'centre');
-        this.roundJp = add(svg, 'text', { x: C, y: C - 4 }, 'round-jp');
-        this.roundEn = add(svg, 'text', { x: C, y: C + 18 }, 'round-en');
-        this.sticks = add(svg, 'g', {}, 'sticks');
-        // The others' hands, face down in front of them, and the plushes themselves.
-        this.pets = {};
-        for (const s of SEATS.slice(1)) {
-            const row = add(svg, 'g', { transform: `translate(${s.row.x} ${s.row.y}) rotate(${s.row.r})` }, 'their-hand');
-            for (let k = 0; k < 13; k++) add(row, 'rect', { x: -123 + k * 19, y: -9, width: 17, height: 18, rx: 3 });
-            this.pets[s.kind] = plush(svg, s.kind, s.x, s.y, s.size);
-        }
-        // The dora tile, face down in the wall: turn it over for a little bonus.
-        this.dora = tile(svg, 'z1', 22, 30, { back: true, cls: 'dora' });
-        move(this.dora, { x: C + 48, y: C - 75 });
-        this.dora.setAttribute('role', 'button'); this.dora.setAttribute('tabindex', '0');
-        this.dora.setAttribute('aria-label', 'The dora tile: turn it over');
-        add(this.dora, 'circle', { cx: 13, cy: -17, r: 3 }, 'sparkle');
-        this.layer = add(svg, 'g', {}, 'play');
-        this.stamp = add(svg, 'g', { transform: `translate(${C} ${C})` }, 'stamp');
-        this.stampText = add(this.stamp, 'text', { x: 0, y: 22 });
-        move(this.stamp, { x: C, y: C, s: 0.2, o: 0 });
-        svg.addEventListener('click', e => { if (this.playing && !e.target.closest('.dora')) this.skip(); });
+    constructor(stage) {
+        this.stage = stage; this.token = 0; this.playing = false;
+        this.kind = innerHeight > innerWidth * 1.05 ? 'tall' : 'wide';
+        this.view = div(stage, 'view');
+        this.world = div(this.view, 'world');
+        this.cam = { ...VIEWS[this.kind].seat };
+        this.lookAt = { yaw: 0, pitch: 0 };        // where you've turned your head, on top of where you sit
+        this.peek = { yaw: 0, pitch: 0 };          // and a little more, toward the pointer
+        this.fit();
+        addEventListener('resize', () => this.fit());
+        this.room();
+        this.furniture();
+        this.overlays();
+        this.controls();
+        this.render();
     }
 
-    // ── Pieces ────────────────────────────────────────────────────────────
-    clear() { this.layer.replaceChildren(); this.sticks.replaceChildren(); move(this.stamp, { x: C, y: C, s: 0.2, o: 0 }); this.mine = []; this.drawn = null; this.badges = []; }
+    // ── The camera ───────────────────────────────────────────────────────
+    fit() {
+        const v = VIEWS[this.kind], k = this.stage.clientWidth / v.w;
+        this.view.style.width = `${v.w}px`; this.view.style.height = `${v.h}px`;
+        this.view.style.perspective = `${v.p}px`;
+        this.view.style.transform = `scale(${k})`;
+        this.stage.style.height = `${v.h * k}px`;
+    }
+    render() {
+        const c = this.cam, v = VIEWS[this.kind];
+        const yaw = c.yaw + this.lookAt.yaw + this.peek.yaw, pitch = Math.max(-60, Math.min(70, c.pitch + this.lookAt.pitch + this.peek.pitch));
+        this.world.style.transform = `translateZ(${v.p}px) rotateX(${-pitch}deg) rotateY(${yaw}deg) translate3d(${-c.x}px, ${-c.y}px, ${-c.z}px)`;
+    }
+    /** Moves the camera to a pose over `ms`; `bob` makes it walk. */
+    move(to, ms, { bob = 0 } = {}) {
+        const from = { ...this.cam };
+        if (ms <= 0) { Object.assign(this.cam, to); this.render(); return Promise.resolve(); }
+        return new Promise(done => {
+            let t0;
+            const step = now => {
+                t0 ??= now;
+                const k = Math.min(1, (now - t0) / ms), e = ease(k);
+                for (const key in to) this.cam[key] = from[key] + (to[key] - from[key]) * e;
+                this.cam.y += bob * Math.abs(Math.sin(k * Math.PI * 4)) * (1 - k);
+                this.render();
+                if (k < 1) requestAnimationFrame(step); else done();
+            };
+            requestAnimationFrame(step);
+        });
+    }
+    /** Turns your head to look `yaw` right and `pitch` down, from facing the table. */
+    look(yaw, pitch, ms = 600) {
+        const from = { ...this.lookAt };
+        return new Promise(done => {
+            let t0;
+            const step = now => {
+                t0 ??= now;
+                const k = ms ? Math.min(1, (now - t0) / ms) : 1, e = ease(k);
+                this.lookAt.yaw = from.yaw + (yaw - from.yaw) * e; this.lookAt.pitch = from.pitch + (pitch - from.pitch) * e;
+                this.render(); this.turned();
+                if (k < 1) requestAnimationFrame(step); else done();
+            };
+            requestAnimationFrame(step);
+        });
+    }
+    /** Walking in: your eyes open at the door, you cross to the table, and sit down. */
+    async walkIn({ instant = false } = {}) {
+        const v = VIEWS[this.kind];
+        if (instant) { Object.assign(this.cam, v.seat); this.render(); return; }
+        Object.assign(this.cam, v.door); this.render();
+        await new Promise(r => setTimeout(r, 350));
+        await this.move({ z: v.seat.z + 140, y: v.door.y + 10, pitch: v.door.pitch + 6 }, 1900, { bob: 9 });
+        mood(this.pets.usagi, 'cheer', 900); sound.pop();
+        await this.move({ ...v.seat }, 900);
+    }
+
+    // ── The room ─────────────────────────────────────────────────────────
+    room() {
+        const W = this.world, S = 600, n = Math.ceil((2 * R) / S);
+        // Tatami, in mats; the floor is cut in pieces so the part behind you is never drawn in front.
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+            const m = div(W, `floor tatami ${(i + j) % 2 ? 'b' : 'a'}`, S, S);
+            place(m, { x: -R + S / 2 + i * S, y: FLOOR, z: -R + S / 2 + j * S, rx: 90 });
+        }
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+            const c = div(W, 'ceiling', S, S);
+            place(c, { x: -R + S / 2 + i * S, y: CEIL, z: -R + S / 2 + j * S, rx: -90 });
+        }
+        // The walls, in panels of shoji; one has the round window, one the alcove and its scroll, one the door you came in by.
+        const H = FLOOR - CEIL, y = (FLOOR + CEIL) / 2;
+        const walls = [{ ry: 0, at: (k) => ({ x: -R + S / 2 + k * S, z: -R }) }, { ry: 180, at: (k) => ({ x: R - S / 2 - k * S, z: R }) },
+            { ry: 90, at: (k) => ({ x: -R, z: R - S / 2 - k * S }) }, { ry: -90, at: (k) => ({ x: R, z: -R + S / 2 + k * S }) }];
+        walls.forEach((wall, wi) => {
+            for (let k = 0; k < n; k++) {
+                const middle = k === Math.floor(n / 2);
+                const kind = middle ? ['window', 'door', 'shoji lit', 'alcove'][wi] : 'shoji';
+                const p = div(W, `wall ${kind}`, S, H);
+                place(p, { ...wall.at(k), y, ry: wall.ry });
+                if (kind === 'window') this.windowOnto(p);
+                if (kind === 'alcove') this.scroll(p);
+                if (kind === 'door') div(p, 'doorway');
+            }
+        });
+        // The paper lantern over the table.
+        const lamp = div(W, 'lantern', 150, 190);
+        place(lamp, { x: 0, y: -720, z: 0 });
+        div(lamp, 'cord');
+        this.lamp = lamp;
+    }
+    /** The round window: the garden outside, and the plum tree in it. */
+    windowOnto(panel) {
+        const w = div(panel, 'marumado');
+        const s = svgIn(w, '-1.3 -2.5 2.6 2.7');
+        add(s, 'rect', { x: -1.3, y: -2.5, width: 2.6, height: 2.7 }, 'sky');
+        add(s, 'rect', { x: -1.3, y: -0.05, width: 2.6, height: 0.3 }, 'moss');
+        for (const run of RUNS) add(s, 'polyline', { points: run.map(([u, v]) => `${u},${-v}`).join(' '), 'stroke-width': run === RUNS[0] ? 0.05 : 0.025 }, 'wood');
+        for (const b of bloomsOf()) add(s, 'circle', { cx: b.u, cy: -b.v, r: 0.07 }, b.kind === 'red' ? 'bloom red' : 'bloom');
+    }
+    /** The alcove's hanging scroll: 和, harmony, and the word for a winning hand. */
+    scroll(panel) {
+        const s = div(panel, 'kakejiku');
+        div(s, 'ji').textContent = '和';
+        div(s, 'sub').textContent = 'harmony · a winning hand';
+    }
+
+    // ── The table and who's at it ───────────────────────────────────────
+    furniture() {
+        const W = this.world;
+        const top = div(W, 'tabletop', TABLE * 2, TABLE * 2);
+        place(top, { y: 0, rx: 90 });
+        div(top, 'mat-line');
+        div(top, 'lamplight');
+        const skirtH = 80;
+        for (const [x, z, ry] of [[0, TABLE, 0], [0, -TABLE, 180], [-TABLE, 0, -90], [TABLE, 0, 90]]) {
+            const s = div(W, 'skirt', TABLE * 2, skirtH);
+            place(s, { x, y: skirtH / 2, z, ry });
+        }
+        for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (const ry of [0, 90]) {
+            const leg = div(W, 'leg', 34, FLOOR - skirtH);
+            place(leg, { x: x * (TABLE - 30), y: skirtH + (FLOOR - skirtH) / 2, z: z * (TABLE - 30), ry });
+        }
+        // The middle: the round, the bonus and riichi sticks.
+        this.centre = div(W, 'centre', 150, 150);
+        place(this.centre, { y: -1, rx: 90 });
+        this.roundJp = div(this.centre, 'round-jp');
+        this.roundEn = div(this.centre, 'round-en');
+        this.sticks = div(this.centre, 'sticks');
+        // The wall of tiles round the middle, two high.
+        for (const [x, z, ry] of [[0, -112, 0], [0, 112, 0], [-112, 0, 90], [112, 0, 90]]) {
+            const b = box(W, 'wall-tiles', 290, 24, 34);
+            place(b, { x, y: -12, z, ry });
+        }
+        // The dora tile, face down on top of the wall: turn it over for a little bonus.
+        this.dora = tile3(W, 'z1', { w: 26, h: 34, d: 14 }, { down: true, cls: 'dora' });
+        place(this.dora, { x: 70, y: -31, z: -112, rx: -90 });
+        this.dora.setAttribute('role', 'button'); this.dora.tabIndex = 0;
+        this.dora.setAttribute('aria-label', 'The dora tile: turn it over');
+        div(this.dora, 'sparkle');
+        // The others: their hands, face down toward you, and the plushes themselves.
+        this.pets = {};
+        const seats = [{ kind: 'usagi', x: 0, z: -450, hand: { x: 0, z: -265, ry: 180 } },
+            { kind: 'daruma', x: 430, z: -20, hand: { x: 265, z: 0, ry: 90 } },
+            { kind: 'neko', x: -430, z: -20, hand: { x: -265, z: 0, ry: -90 } }];
+        this.seats = {};
+        for (const s of seats) {
+            for (let k = 0; k < 13; k++) {
+                const t = tile3(W, 'z1', { w: 30, h: 40, d: 20 }, { down: true, cls: 'theirs' });
+                const off = (k - 6) * 32, rad = s.hand.ry * Math.PI / 180;
+                place(t, { x: s.hand.x + off * Math.cos(rad), y: -20, z: s.hand.z - off * Math.sin(rad), ry: s.hand.ry });
+            }
+            const v = VIEWS[this.kind].seat, ry = Math.atan2(v.x - s.x, v.z - s.z) * 180 / Math.PI;
+            const b = div(W, `billboard ${s.kind}`, 190, 210);
+            place(b, { x: s.x, y: -95, z: s.z, ry });
+            const svg = svgIn(b, '-62 -74 124 136');
+            this.pets[s.kind] = plush(svg, s.kind, 0, 0, 1);
+            this.seats[s.kind] = s;
+        }
+        this.layer = div(W, 'play');
+    }
+
+    overlays() {
+        this.stamp = div(this.stage, 'stamp');
+        this.bubble = div(this.stage, 'bubble');
+        this.back = document.createElement('button');
+        this.back.type = 'button'; this.back.className = 'face-table'; this.back.textContent = '↺ Back to the table';
+        this.back.hidden = true;
+        this.back.addEventListener('click', () => this.look(0, 0, 700));
+        this.stage.appendChild(this.back);
+        this.hint = div(this.stage, 'look-hint');
+        this.hint.textContent = 'drag to look around';
+    }
+    turned() { this.back.hidden = Math.abs(this.lookAt.yaw) < 25 && Math.abs(this.lookAt.pitch) < 20; }
+
+    /** The pointer turns your head a little; a drag turns it as far as you like. A click (no drag) skips ahead. */
+    controls() {
+        const st = this.stage;
+        let drag = null;
+        st.addEventListener('pointermove', e => {
+            const r = st.getBoundingClientRect();
+            if (drag) {
+                const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+                if (Math.hypot(dx, dy) > 6) drag.moved = true;
+                if (drag.moved) {
+                    this.lookAt.yaw = drag.yaw - dx * 0.28;
+                    this.lookAt.pitch = Math.max(-45, Math.min(35, drag.pitch - dy * 0.22));
+                    this.render(); this.turned();
+                    this.hint.classList.add('gone');
+                }
+                return;
+            }
+            if (e.pointerType !== 'mouse') return;
+            this.peek.yaw = ((e.clientX - r.left) / r.width - 0.5) * 10;
+            this.peek.pitch = ((e.clientY - r.top) / r.height - 0.5) * 6;
+            this.render();
+        });
+        st.addEventListener('pointerleave', () => { this.peek = { yaw: 0, pitch: 0 }; this.render(); });
+        st.addEventListener('pointerdown', e => {
+            if (e.target.closest('button, .dora, a')) return;
+            drag = { x: e.clientX, y: e.clientY, yaw: this.lookAt.yaw, pitch: this.lookAt.pitch, moved: false };
+            st.setPointerCapture(e.pointerId);
+        });
+        const end = e => {
+            if (!drag) return;
+            const was = drag; drag = null;
+            if (!was.moved && this.playing && !e.target.closest('button, .dora')) this.skip();
+        };
+        st.addEventListener('pointerup', end);
+        st.addEventListener('pointercancel', () => { drag = null; });
+        st.style.touchAction = 'pan-y';
+    }
+
+    // ── Pieces of play ──────────────────────────────────────────────────
+    clear() {
+        this.layer.replaceChildren(); this.sticks.replaceChildren();
+        this.stamp.classList.remove('on'); this.bubble.classList.remove('on');
+        this.mine = []; this.badges = [];
+    }
     setRound(round, sticks = {}) {
         this.roundJp.textContent = round.jp.replace(/ .*/, '');
         this.roundEn.textContent = round.honba ? `${round.honba}本場` : round.en;
         this.sticks.replaceChildren();
         const n = (sticks.honba || 0) + (sticks.riichi ? 1 : 0);
-        for (let k = 0; k < n; k++) {
-            const riichi = sticks.riichi && k === n - 1, y = C + 34 + k * 7 - (n - 1) * 3.5;
-            const g = add(this.sticks, 'g', {}, `stick${riichi ? ' riichi' : ''}`);
-            add(g, 'rect', { x: C - 30, y: y - 2, width: 60, height: 4, rx: 2 });
-            if (riichi) add(g, 'circle', { cx: C, cy: y, r: 1.6 }, 'dot');
-            else for (const d of [-20, -14, 14, 20]) add(g, 'circle', { cx: C + d, cy: y, r: 0.9 }, 'dot');
-        }
+        for (let k = 0; k < n; k++) div(this.sticks, `bar${sticks.riichi && k === n - 1 ? ' riichi' : ''}`);
     }
-    handSlot(i, n = 13) { return { x: C - ((n - 1) * HAND.step) / 2 - 8 + i * HAND.step, y: HAND.y }; }
     async wait(ms, token) { await new Promise(r => setTimeout(r, this.instant ? 0 : ms)); if (token !== this.token) throw CANCEL; }
-
-    /** Puts a discard into a pond: from the seat, set down with a clack. */
+    slot(i, n = 13) { return { x: -((n - 1) * 42) / 2 - 10 + i * 42, y: -TILE.h / 2, z: HAND_Z }; }
+    pondAt(seat, i) {
+        const k = i % 6, row = Math.floor(i / 6), off = -80 + k * 32, depth = 160 + row * 44;
+        if (seat === 'me') return { x: off, z: depth, ry: 0 };
+        if (seat === 'usagi') return { x: -off, z: -depth, ry: 180 };
+        if (seat === 'daruma') return { x: depth, z: -off, ry: 90 };
+        return { x: -depth, z: off, ry: -90 };
+    }
+    /** A discard: from the seat to its pond, laid down face up with a clack. */
     async discard(seat, t, i, token, { sideways = false } = {}) {
-        const s = SEATS[seat], [x, y] = seat ? s.pond(i) : myPond(i);
-        const g = tile(this.layer, t, POND.w, POND.h, { cls: 'pond' });
-        const from = seat ? { x: s.x, y: s.y, s: 0.6, o: 0, r: s.rot } : { x: C, y: HAND.y - 20, s: 1.4, o: 0 };
-        move(g, from);
-        if (seat) mood(this.pets[s.kind], 'tap', 500);
-        await glide(g, { x, y, s: 1, o: 1, r: (seat ? s.rot : 0) + (sideways ? 90 : 0) }, this.instant ? 0 : 260);
-        sound.clack(seat > 0);
-        await this.wait(120, token);
+        const g = tile3(this.layer, t, LIE, { cls: 'pond' });
+        const p = this.pondAt(seat, i), s = this.seats[seat];
+        place(g, seat === 'me' ? { x: 0, y: -60, z: HAND_Z, rx: 20, ry: 0, o: 0 } : { x: s.x * 0.7, y: -60, z: s.z * 0.7, rx: 20, ry: p.ry, o: 0 });
+        if (seat !== 'me') mood(this.pets[seat], 'tap', 500);
+        await tween(g, { x: p.x, y: -LIE.d / 2, z: p.z, rx: 90, ry: p.ry, rz: sideways ? 90 : 0, o: 1 }, this.instant ? 0 : 300, { lift: 40 });
+        sound.clack(seat !== 'me');
+        await this.wait(110, token);
         return g;
     }
 
-    // ── A hand ────────────────────────────────────────────────────────────
-    /** Plays hand `h` from the deal to the end; resolves when it's done (or when skipped). */
+    // ── A hand ──────────────────────────────────────────────────────────
     async play(h, { instant = false } = {}) {
         const token = ++this.token;
         this.instant = instant; this.playing = !instant; this.hand = h;
-        glide.instant = instant;
+        tween.instant = instant;
         try { await this.run(h, token); } catch (e) { if (e !== CANCEL) throw e; return; }
-        finally { if (token === this.token) { this.playing = false; glide.instant = false; } }
+        finally { if (token === this.token) { this.playing = false; tween.instant = false; } }
     }
-    /** Skips whatever is playing to its end. */
-    skip() { if (!this.playing || !this.hand) return; this.onSkip(); this.play(this.hand, { instant: true }).then(() => this.done && this.done(this.hand)); }
+    skip() { if (!this.playing || !this.hand) return; this.play(this.hand, { instant: true }).then(() => this.done && this.done(this.hand)); }
 
-    async run(h, token) {
-        this.clear();
-        for (const p of Object.values(this.pets)) mood(p, 'idle');
-        this.setRound(h.round, { honba: h.round.honba });
-        const hand13 = this.thirteen(h);
-        // The deal: tiles come over from the wall in fours, face down, then turn up.
-        hand13.forEach((t, i) => {
-            const g = tile(this.layer, t, HAND.w, HAND.h, { back: true, cls: 'mine' });
-            move(g, { x: C, y: C + 74, s: 0.35, o: 0 });
-            this.mine.push(g);
-        });
-        for (const [a, b] of [[0, 4], [4, 8], [8, 12], [12, 13]]) {
-            await Promise.all(this.mine.slice(a, b).map((g, k) => glide(g, { ...this.handSlot(a + k), s: 1, o: 1 }, this.instant ? 0 : 300)));
-            sound.clack();
-            await this.wait(90, token);
-        }
-        await Promise.all(this.mine.map((g, i) => new Promise(r => setTimeout(r, this.instant ? 0 : i * 28)).then(() => (this.instant ? g.setFace(g.dataset.real) : flip(g, g.dataset.real, 180)))));
-        await this.wait(250, token);
-        // Two goes round the table.
-        const n = [0, 0, 0, 0];
-        for (let round = 0; round < 2; round++) for (let seat = 0; seat < 4; seat++) {
-            const riichiNow = h.yaku.riichi && seat === 0 && round === 1;
-            const g = await this.discard(seat, THROWS[seat][round], n[seat]++, token, { sideways: riichiNow });
-            if (riichiNow) await this.riichi(h, token);
-            else if (seat === 0) await this.wait(60, token);
-            if (round === 0 && seat === 3 && h.kind === 'ittsu') mood(this.pets.neko, 'sleep');   // a long hand: someone nods off
-            void g;
-        }
-        if (h.present) return this.waiting(h, token);
-        // The winning tile: drawn from the wall, or thrown by Usagi.
-        const ron = h.yaku.call === 'ron';
-        let g;
-        if (ron) {
-            const thrown = await this.discard(2, h.win, n[2]++, token);
-            thrown.classList.add('glow');
-            await this.wait(380, token);
-            g = thrown; g.classList.remove('pond');
-            await glide(g, { ...this.handSlot(13), r: 0, s: HAND.w / POND.w * 0.999 }, this.instant ? 0 : 420);
-            this.swapToHandTile(g, h.win);
-        } else {
-            g = tile(this.layer, h.win, HAND.w, HAND.h, { back: true, cls: 'mine glow' });
-            move(g, { x: C, y: C + 74, s: 0.35, o: 0 });
-            await glide(g, { ...this.handSlot(13), s: 1, o: 1 }, this.instant ? 0 : 380);
-            sound.clack();
-            this.instant ? g.setFace(h.win) : await flip(g, h.win, 200);
-        }
-        this.drawn = this.layer.lastChild;
-        await this.wait(220, token);
-        // The call.
-        this.stampText.textContent = ron ? 'ロン!' : 'ツモ!';
-        sound.call();
-        glide(this.stamp, { x: C, y: C, s: 1, o: 1 }, this.instant ? 0 : 420, { bounce: true });
-        mood(this.pets.usagi, ron ? 'pout' : 'wow', ron ? 2600 : 1400);
-        mood(this.pets.neko, 'wow', 1400);
-        mood(this.pets.daruma, 'cheer', 1600);
-        sound.pop();
-        await this.wait(900, token);
-        await glide(this.stamp, { x: C, y: C, s: 1.15, o: 0 }, this.instant ? 0 : 300);
-        await this.layDown(h, token);
-    }
-
-    /** The thirteen tiles in hand before the last one comes: the fourteen less the winning tile. */
     thirteen(h) {
         const all = [...h.sets.flat(), ...h.pair];
         if (h.present) return all;
         const k = all.indexOf(h.win);
         return all.filter((_, i) => i !== k);
     }
-    swapToHandTile(g, t) {
-        const at = g._at; g.remove();
-        const n = tile(this.layer, t, HAND.w, HAND.h, { cls: 'mine glow' });
-        move(n, { ...at, s: 1 });
-        return n;
-    }
 
+    async run(h, token) {
+        this.clear();
+        for (const p of Object.values(this.pets)) mood(p, 'idle');
+        this.setRound(h.round, { honba: h.round.honba });
+        // The deal: tiles come over from the wall in fours, their backs to you, then turn to face you.
+        this.thirteen(h).forEach(t => {
+            const g = tile3(this.layer, t, TILE, { cls: 'mine' });
+            place(g, { x: 0, y: -40, z: 112, ry: 180, s: 0.5, o: 0 });
+            this.mine.push(g);
+        });
+        for (const [a, b] of [[0, 4], [4, 8], [8, 12], [12, 13]]) {
+            await Promise.all(this.mine.slice(a, b).map((g, k) => tween(g, { ...this.slot(a + k), s: 1, o: 1 }, this.instant ? 0 : 320, { lift: 50 })));
+            sound.clack();
+            await this.wait(80, token);
+        }
+        await Promise.all(this.mine.map((g, i) => new Promise(r => setTimeout(r, this.instant ? 0 : i * 30)).then(() => tween(g, { ry: 0 }, this.instant ? 0 : 260))));
+        await this.wait(250, token);
+        // Two goes round the table.
+        const throws = { me: ['z4', 'm9'], daruma: ['z2', 'p9'], usagi: ['s1', 'z6'], neko: ['m1', 'z7'] }, n = { me: 0, daruma: 0, usagi: 0, neko: 0 };
+        for (let round = 0; round < 2; round++) for (const seat of ['me', 'daruma', 'usagi', 'neko']) {
+            const riichiNow = h.yaku.riichi && seat === 'me' && round === 1;
+            await this.discard(seat, throws[seat][round], n[seat]++, token, { sideways: riichiNow });
+            if (riichiNow) await this.riichi(h, token);
+            if (round === 0 && seat === 'neko' && h.kind === 'ittsu') mood(this.pets.neko, 'sleep');
+        }
+        if (h.present) return this.waiting(h, token);
+        const ron = h.yaku.call === 'ron';
+        let g;
+        if (ron) {
+            const thrown = await this.discard('usagi', h.win, n.usagi++, token);
+            thrown.classList.add('glow');
+            await this.wait(420, token);
+            g = thrown; g.classList.remove('pond');
+            await tween(g, { ...this.slot(13), rx: 0, ry: 0, rz: 0, s: TILE.w / LIE.w }, this.instant ? 0 : 480, { lift: 70 });
+        } else {
+            g = tile3(this.layer, h.win, TILE, { cls: 'mine glow' });
+            place(g, { x: 0, y: -40, z: 112, ry: 180, s: 0.5, o: 0 });
+            await tween(g, { ...this.slot(13), s: 1, o: 1 }, this.instant ? 0 : 420, { lift: 60 });
+            sound.clack();
+            await tween(g, { ry: 0 }, this.instant ? 0 : 260);
+        }
+        g.classList.add('mine');
+        await this.wait(200, token);
+        this.call(ron ? 'ロン!' : 'ツモ!');
+        mood(this.pets.usagi, ron ? 'pout' : 'wow', ron ? 2600 : 1400);
+        mood(this.pets.neko, 'wow', 1400);
+        mood(this.pets.daruma, 'cheer', 1600);
+        await this.wait(1000, token);
+        this.stamp.classList.remove('on');
+        await this.layDown(h, token);
+    }
+    call(text) {
+        this.stamp.textContent = text;
+        this.stamp.classList.remove('on'); void this.stamp.offsetWidth; this.stamp.classList.add('on');
+        sound.call(); sound.pop();
+    }
     async riichi(h, token) {
-        this.say('リーチ!');
+        this.bubble.textContent = 'リーチ!';
+        this.bubble.classList.remove('on'); void this.bubble.offsetWidth; this.bubble.classList.add('on');
         sound.knock();
         mood(this.pets.daruma, 'wow', 1300);
         mood(this.pets.usagi, 'wow', 1300);
         this.setRound(h.round, { honba: h.round.honba, riichi: true });
-        await this.wait(650, token);
-    }
-    /** A small call from my side of the table (リーチ!). */
-    say(text) {
-        const g = add(this.layer, 'g', {}, 'bubble');
-        add(g, 'rect', { x: -44, y: -20, width: 88, height: 34, rx: 17 });
-        add(g, 'text', { x: 0, y: 4 }).textContent = text;
-        move(g, { x: C + 150, y: HAND.y - 70, s: 0.4, o: 0 });
-        glide(g, { s: 1, o: 1 }, this.instant ? 0 : 260, { bounce: true });
-        setTimeout(() => glide(g, { o: 0, y: HAND.y - 86 }, this.instant ? 0 : 400), this.instant ? 0 : 1100);
+        await this.wait(700, token);
     }
 
-    /** The hand lays down as its sets and a pair, each set numbered for what I did there. */
+    /** The hand tips forward to lie open (propped back a little, so you can read it), as its four sets and a pair, each set numbered for what I did there. */
     async layDown(h, token) {
-        const tiles = [...this.layer.querySelectorAll('.mine')];
-        const groups = [...h.sets, h.pair];
-        // Match each tile in hand to its place in a set (the winning tile included).
-        const pool = tiles.map(g => ({ g, t: g.dataset.t || g.dataset.real }));
-        const gap = 10, width = 14 * HAND.step + 4 * gap;
-        let x = C - width / 2 + HAND.w / 2;
+        const pool = [...this.layer.querySelectorAll('.mine')].map(g => ({ g, t: g.dataset.t }));
+        const groups = [...h.sets, h.pair], gap = 12, step = 42;
+        let x = -(14 * step + 4 * gap) / 2 + step / 2;
         const moves = [];
         groups.forEach((grp, gi) => {
             const xs = [];
             for (const t of grp) {
-                const k = pool.findIndex(p => p.t === t || plain(p.t) === plain(t));
-                const p = pool.splice(k, 1)[0];
-                if (p) moves.push(glide(p.g, { x, y: HAND.y, r: 0, s: 1 }, this.instant ? 0 : 420));
-                xs.push(x); x += HAND.step;
+                const k = pool.findIndex(p => p.t === t);
+                const p = pool.splice(k < 0 ? 0 : k, 1)[0];
+                if (p) {
+                    p.g.dataset.set = gi;
+                    const at = { x, y: -24, z: HAND_Z + 14, rx: 64, ry: 0, rz: 0, s: 1 }, delay = xs.length * 40 + gi * 60;
+                    moves.push(new Promise(r => setTimeout(r, this.instant ? 0 : delay)).then(() => tween(p.g, at, this.instant ? 0 : 360)));
+                }
+                xs.push(x); x += step;
             }
             x += gap;
             if (gi < 4 && h.did.some(d => d.set === gi)) this.badge(gi, (xs[0] + xs.at(-1)) / 2);
         });
-        sound.clack();
         await Promise.all(moves);
+        sound.clack();
         await this.wait(150, token);
     }
     badge(i, x) {
-        const g = add(this.layer, 'g', { 'data-set': i }, 'badge');
-        add(g, 'circle', { cx: 0, cy: 0, r: 11 });
-        add(g, 'text', { x: 0, y: 4 }).textContent = String(i + 1);
-        move(g, { x, y: HAND.y + 50, s: 0.3, o: 0 });
-        glide(g, { s: 1, o: 1 }, this.instant ? 0 : 300, { bounce: true });
-        this.badges.push(g);
+        const b = div(this.layer, 'badge', 26, 26);
+        b.dataset.set = i; b.textContent = String(i + 1);
+        place(b, { x, y: -1, z: HAND_Z + 62, rx: 90, s: 0.3, o: 0 });
+        tween(b, { s: 1, o: 1 }, this.instant ? 0 : 300, { bounce: true });
+        this.badges.push(b);
     }
     /** Lights the tiles of set `i` (or none). */
     light(i) {
+        for (const g of this.layer.querySelectorAll('.mine')) g.classList.toggle('lit', Number(g.dataset.set) === i);
         for (const b of this.badges) b.classList.toggle('on', Number(b.dataset.set) === i);
     }
 
-    /** The hand still being played: riichi declared, the tiles it waits on shown beside it, faint. */
+    /** The hand still being played: riichi declared, the tiles it waits on shown faintly over it. */
     async waiting(h, token) {
         mood(this.pets.neko, 'sleep');
         const n = h.waits.length;
         h.waits.forEach((t, i) => {
-            const g = tile(this.layer, t, HAND.w * 0.8, HAND.h * 0.8, { cls: 'ghost' });
-            move(g, { x: C + 140 - (n - 1) * 22 + i * 44, y: HAND.y - 92, s: 0.6, o: 0 });
-            glide(g, { s: 1, o: 1 }, this.instant ? 0 : 400, { bounce: true });
+            const g = tile3(this.layer, t, TILE, { cls: 'ghost' });
+            place(g, { x: 190 + (i - (n - 1) / 2) * 50, y: -150, z: HAND_Z - 30, s: 0.4, o: 0 });
+            tween(g, { s: 0.9, o: 1 }, this.instant ? 0 : 420, { bounce: true });
         });
-        const label = add(this.layer, 'text', { x: C + 140, y: HAND.y - 132 }, 'waits-label');
+        const label = div(this.layer, 'waits-label', 220, 24);
         label.textContent = 'TODAY · 待ち · waiting on';
+        place(label, { x: 190, y: -205, z: HAND_Z - 30 });
         await this.wait(300, token);
     }
 
-    // ── The seat draw ─────────────────────────────────────────────────────
-    /** Before the first hand: the four winds, face down; mine turns up 東, and the others take theirs. */
-    async seat(token = ++this.token) {
+    // ── The seat draw ───────────────────────────────────────────────────
+    async seat() {
+        const token = ++this.token;
         this.clear(); this.playing = true; this.hand = null;
         this.setRound({ jp: '席', en: 'the seat draw', honba: 0 });
-        const winds = ['z1', 'z2', 'z3', 'z4'], to = [[C, 520], [570, C], [C, 220], [190, C]];
+        const winds = ['z1', 'z2', 'z3', 'z4'], to = [{ x: 0, z: 200, ry: 0 }, { x: 200, z: 0, ry: 90 }, { x: 0, z: -200, ry: 180 }, { x: -200, z: 0, ry: -90 }];
         const gs = winds.map((t, i) => {
-            const g = tile(this.layer, t, 34, 46, { back: true, cls: 'wind' });
-            move(g, { x: C - 60 + i * 40, y: C - 110, s: 0.9 });
+            const g = tile3(this.layer, t, TILE, { down: true, cls: 'wind' });
+            place(g, { x: -66 + i * 44, y: -TILE.d / 2, z: 40, rx: -90 });
             return g;
         });
         try {
-            await this.wait(500, token);
+            await this.wait(400, token);
             for (let i = 0; i < 4; i++) {
-                await glide(gs[i], { x: to[i][0], y: to[i][1], s: 1 }, 320);
+                await tween(gs[i], { ...to[i], y: -TILE.d / 2, rx: -90 }, 340, { lift: 30 });
                 sound.clack(i > 0);
-                await flip(gs[i], winds[i], 220);
-                if (i) mood(this.pets[SEATS[i].kind], 'cheer', 900);
+                gs[i].setFace(winds[i]);
+                await tween(gs[i], { rx: 90 }, 300, { lift: 20 });
+                if (i) mood(this.pets[['', 'daruma', 'usagi', 'neko'][i]], 'cheer', 900);
                 await this.wait(120, token);
             }
             gs[0].classList.add('glow');
         } catch (e) { if (e !== CANCEL) throw e; }
-        this.playing = false;
+        if (token === this.token) this.playing = false;
     }
 
-    // ── The dora tile ─────────────────────────────────────────────────────
-    /** Turns the dora tile over: a different tile each time, and a little fact to go with it. */
+    /** Turns the dora tile over: a different tile each time. */
     async turnDora(t) {
         sound.clack();
         mood(this.pets.usagi, 'wow', 900);
-        await flip(this.dora, t, 260);
+        await tween(this.dora, { rx: 0, y: -55 }, 160);
+        this.dora.setFace(t);
+        await tween(this.dora, { rx: 90, y: -31 }, 200);
         this.dora.classList.add('up');
     }
 }

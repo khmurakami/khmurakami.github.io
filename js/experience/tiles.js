@@ -39,7 +39,7 @@ const SOU = {
 const SOU_RED = { 5: [2], 7: [0], 9: [1, 4, 7] };
 
 /** Draws the face of tile `t` into `g`, in the 40 × 54 box. */
-function face(g, t) {
+export function face(g, t) {
     const suit = t[0], n = t[1] === '0' ? 5 : Number(t[1]), red = t[1] === '0';
     if (suit === 'm') {
         add(g, 'text', { x: 0, y: -4 }, `glyph num${red ? ' red' : ''}`).textContent = NUM[n];
