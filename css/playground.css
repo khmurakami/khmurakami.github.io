@@ -157,6 +157,16 @@ body[data-place="room"] :is(.tb-notes, .tb-refs, .tb-contact, .tb-grid), body[da
 #sheet-1 { z-index: 1; overflow: hidden; transform-origin: 0 100%; transition: transform 0.8s var(--ease), box-shadow 0.8s var(--ease); }
 #sheet-1.aside { transform: translateX(-106%) rotate(-4deg); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22); }
 #sheet-1.quick { transition: none; }
+/* The desk under the sheet, seen only while the sheet is being set down (desk.js). */
+html.on-desk, html.on-desk body { background: color-mix(in oklab, var(--paper), var(--ink) 9%); }
+html.on-desk body { perspective: 2200px; }
+/* Where the sheet starts, before it settles (desk.js holds the measures it settles from). */
+html[data-desk="first"].on-desk #sheet-1 { scale: 0.93; rotate: 1 0 0 7deg; translate: 0 2.5%; transform: rotateZ(-1.4deg); box-shadow: 0 40px 90px -20px rgba(20, 14, 6, 0.35); }
+html[data-desk="again"].on-desk #sheet-1 { scale: 0.985; rotate: 1 0 0 2deg; translate: 0 0.6%; transform: rotateZ(-0.3deg); box-shadow: 0 20px 50px -20px rgba(20, 14, 6, 0.25); }
+/* The lamp's sheen on the paper, following the hand: light by day, a warm glow at night. */
+#sheen { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: soft-light;
+    background: radial-gradient(circle at var(--lx, 50%) var(--ly, 40%), light-dark(rgba(255, 252, 240, 0.55), rgba(255, 200, 140, 0.16)) 0, transparent 46%),
+        radial-gradient(circle at calc(100% - var(--lx, 50%)) calc(100% - var(--ly, 40%)), light-dark(rgba(60, 48, 30, 0.12), rgba(0, 0, 0, 0.18)) 0, transparent 60%); }
 #sheet-2 { z-index: 0; }
 #sheet-2[hidden] { display: none; }
 #sheet-2 .titleblock, #sheet-2 .sheet-frame { animation: none; }   /* it was there all along, under the plan */

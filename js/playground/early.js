@@ -7,4 +7,13 @@
     var by = '';
     try { by = sessionStorage.getItem('leaving-by') || ''; sessionStorage.removeItem('leaving-by'); } catch (e) { /* fine */ }
     if (from && /^[a-z0-9-]+$/.test(from)) document.documentElement.classList.add(by === 'paper' ? 'from-garden' : 'from-room');
+    // Arriving at the house (not coming back out of a work), the sheet is being set down on the desk:
+    // it starts lifted and tilted, before anything is painted, and desk.js settles it (in full the
+    // first time, briefly after).
+    if (!from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var seen = false;
+        try { seen = !!localStorage.getItem('plan-drawn'); } catch (e) { /* fine */ }
+        document.documentElement.classList.add('on-desk');
+        document.documentElement.dataset.desk = seen ? 'again' : 'first';
+    }
 })();

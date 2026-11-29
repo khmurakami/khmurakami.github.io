@@ -13,18 +13,19 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-1232';
-import { buildDrawing } from './geometry.js?v=20261129-1232';
-import { Camera, Spring, Glide } from './camera.js?v=20261129-1232';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-1232';
-import { palette } from './style.js?v=20261129-1232';
-import { drawLabels } from './labels.js?v=20261129-1232';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-1232';
-import { posesFor } from './poses.js?v=20261129-1232';
-import { storiesFor } from './story.js?v=20261129-1232';
-import { handsOn } from './input.js?v=20261129-1232';
-import { WORKS } from './works.js?v=20261129-1232';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-1232';
+import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-1256';
+import { buildDrawing } from './geometry.js?v=20261129-1256';
+import { Camera, Spring, Glide } from './camera.js?v=20261129-1256';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-1256';
+import { palette } from './style.js?v=20261129-1256';
+import { drawLabels } from './labels.js?v=20261129-1256';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-1256';
+import { posesFor } from './poses.js?v=20261129-1256';
+import { storiesFor } from './story.js?v=20261129-1256';
+import { handsOn } from './input.js?v=20261129-1256';
+import { brushwork, drawBrush } from './brush.js?v=20261129-1256';
+import { WORKS } from './works.js?v=20261129-1256';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-1256';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -57,6 +58,12 @@ const hotK = new Spring(0, 160, 22), dim = new Spring(0, 50, 14);
 let raf = 0, last = 0, sun = sunNow();
 let drawnBefore = false;
 try { drawnBefore = !!localStorage.getItem('plan-drawn'); localStorage.setItem('plan-drawn', '1'); } catch { /* fine */ }
+// The first visit plays everything in full (desk.js reads this too).
+if (!drawnBefore) document.documentElement.classList.add('first-visit');
+// The first time, the name is painted and becomes the house before the rest draws in (brush.js);
+// the rest of the drawing waits for it, starting as the walls take over.
+const brush = !drawnBefore && !calm.matches && !query.has('at') && !query.has('from') ? brushwork(art, innerHeight > innerWidth * 1.1) : null;
+const LATER = brush ? brush.end - 0.9 : 0;
 // The house draws itself in on the first visit; after that it's simply there.
 state.T0 = performance.now() + (drawnBefore ? -99000 : 250);
 
@@ -240,7 +247,7 @@ function frame(now) {
     // ?at=1.2 holds the drawing at that moment of drawing itself in, for looking at the motion frame by frame.
     const T = query.has('at') ? Number(query.get('at')) : calm.matches ? 99 : (now - state.T0) / 1000;
     render(T);
-    raf = moving || T < 3.2 || state.story ? requestAnimationFrame(frame) : 0;
+    raf = moving || T - LATER < 3.2 || state.story ? requestAnimationFrame(frame) : 0;
 }
 
 function settleAll() {
@@ -249,11 +256,13 @@ function settleAll() {
     for (const part of Object.values(cam.parts())) part.set(part.to);
 }
 
-function render(T) {
+function render(clock) {
+    // The drawing's own clock, and the rest of the drawing's, which waits for the brushwork.
+    const T = clock - LATER;
     const { w: W, h: H } = cam;
     g.clearRect(0, 0, W, H);
     // A dot every 91 cm, the mat module, faint, under everything.
-    g.fillStyle = col.faint; g.globalAlpha = Math.min(1, T * 3) * 0.55;
+    g.fillStyle = col.faint; g.globalAlpha = Math.min(1, clock * 3) * 0.55;
     const step = cam.ppu * cam.zoom.v;
     if (step > 9 && cam.pitch.v < 0.05) {
         const [ox, oy] = cam.project(0, 0), x0 = ((ox % step) + step) % step, y0 = ((oy % step) + step) % step;
@@ -271,8 +280,9 @@ function render(T) {
     }
     drawSun(g, cam, sun, col, fade * (1 - 0.6 * dim.v));
     drawHot(g, cam, roomById(state.hot), hotK.v, col);
-    drawPlan(g, cam, art, T, col, presence);
+    drawPlan(g, cam, art, T, col, presence, brush && { done: clock >= brush.end });
     drawLabels(g, cam, art, T, col, presence);
+    drawBrush(g, cam, brush, clock, col);
     drawCompass(g, cam, sun, col, fade * (1 - dim.v));
     if (state.story || routeK.v > 0) drawRoute(g, cam, routeOf(state.story ? state.story.r : roomById(state.active) || rooms[1]), routeK.v, col);
     const pv = popView();

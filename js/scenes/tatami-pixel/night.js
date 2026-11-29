@@ -1,14 +1,14 @@
 // Night: the stars and moon, the lantern, fireflies, Tanabata, the moon rabbit, and napping.
 
-import { relight } from './bake.js?v=20261129-1232';
-import { R, Stage, TAU, clamp, lerp, rng } from './base.js?v=20261129-1232';
-import { sprite } from './camera.js?v=20261129-1232';
-import { frame, px } from './frame.js?v=20261129-1232';
-import { since } from './motion.js?v=20261129-1232';
-import { PAL } from './palette.js?v=20261129-1232';
-import { A, S, cam } from './state.js?v=20261129-1232';
-import { down, glyph, showTip } from './things.js?v=20261129-1232';
-import { glow, gustAt } from './world.js?v=20261129-1232';
+import { relight } from './bake.js?v=20261129-1256';
+import { R, Stage, TAU, clamp, lerp, rng } from './base.js?v=20261129-1256';
+import { sprite } from './camera.js?v=20261129-1256';
+import { frame, px } from './frame.js?v=20261129-1256';
+import { since } from './motion.js?v=20261129-1256';
+import { PAL } from './palette.js?v=20261129-1256';
+import { A, S, cam } from './state.js?v=20261129-1256';
+import { down, glyph, showTip } from './things.js?v=20261129-1256';
+import { glow, gustAt } from './world.js?v=20261129-1256';
 
 // ── Tanabata ─────────────────────────────────────────────────────────
 // In the first week of July a cut bamboo stands in the garden past the

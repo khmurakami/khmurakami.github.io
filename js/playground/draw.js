@@ -1,10 +1,10 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=20261129-1232';
-import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-1232';
-import { wallsOf } from './geometry.js?v=20261129-1232';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-1232';
+import { WALL_H, HOUSE } from './house.js?v=20261129-1256';
+import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-1256';
+import { wallsOf } from './geometry.js?v=20261129-1256';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-1256';
 
 /** Draw part of a path: the first fraction f of its length. */
 function partial(g, cam, p, f, z = 0) {
@@ -33,12 +33,17 @@ function floor(g, cam, pts) {
     return true;
 }
 
-/** The whole plan. `room(id)` says how present a room's own lines are (dimmed when another stands up). */
-export function drawPlan(g, cam, art, T, col, room) {
+/**
+ * The whole plan. `room(id)` says how present a room's own lines are (dimmed when another stands up).
+ * `handover`, during the first visit's brushwork (brush.js): the walls the brush becomes are left
+ * to it until it's done (`handover.done`), and then drawn whole.
+ */
+export function drawPlan(g, cam, art, T, col, room, handover = null) {
     const z = cam.zoom.v;
     g.lineCap = 'square'; g.lineJoin = 'miter';
     for (const p of art.paths) {
-        const f = ease((T - p.t) / p.d);
+        if (p.morph && handover && !handover.done) continue;
+        const f = p.morph && handover ? 1 : ease((T - p.t) / p.d);
         if (f <= 0) continue;
         const st = STYLE[p.kind];
         g.globalAlpha = (st.alpha ?? 1) * (p.room ? room(p.room) : room(null));
