@@ -20,8 +20,8 @@ const version = process.argv[2] || `${now.getFullYear()}${pad(now.getMonth() + 1
 if (!/^[\w.-]+$/.test(version)) throw new Error(`not a version: ${version}`);
 
 const inDir = d => readdirSync(join(root, d)).filter(f => f.endsWith('.js')).map(f => join(d, f));
-const files = ['index.html', join('room', 'index.html'), join('research', 'index.html'), join('studio', 'pixel.html'),
-    ...inDir(join('js', 'scenes', 'tatami-pixel')), ...inDir(join('js', 'playground')), ...inDir(join('js', 'research'))];
+const files = ['index.html', join('room', 'index.html'), join('research', 'index.html'), join('experience', 'index.html'), join('studio', 'pixel.html'),
+    ...inDir(join('js', 'scenes', 'tatami-pixel')), ...inDir(join('js', 'playground')), ...inDir(join('js', 'research')), ...inDir(join('js', 'experience'))];
 let changed = 0;
 for (const f of files) {
     const path = join(root, f), before = readFileSync(path, 'utf8');

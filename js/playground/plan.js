@@ -9,11 +9,11 @@
 //               and the work develops inside the room's outline before it fills
 //               the screen. Coming back out plays the same path in reverse.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H } from './house.js?v=20261128-1617';
-import { buildDrawing } from './geometry.js?v=20261128-1617';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1617';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1617';
-import { WORKS } from './works.js?v=20261128-1617';
+import { HOUSE, U, WALL_H } from './house.js?v=20261128-1637';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1637';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1637';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1637';
+import { WORKS } from './works.js?v=20261128-1637';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -166,21 +166,32 @@ if (document.documentElement.classList.contains('from-room')) { lids.classList.a
 const posters = {};
 // The work's picture as it'll look on this screen: wide, or tall on a phone.
 const poster = w => posters[w.id] || (posters[w.id] = Object.assign(new Image(), { src: tall() && w.posterTall ? w.posterTall : w.poster, decoding: 'async' }));
-const doorOf = r => ({ x: r.x + r.w / 2, y: r.y, half: 0.92, h: WALL_H });
-const routeOf = r => [[HOUSE.entry.x - 0.6, HOUSE.entry.y], [r.x + r.w / 2, HOUSE.entry.y], [r.x + r.w / 2, r.y - 0.05]];
-const south = () => { let a = Math.PI - cam.base; while (a > Math.PI) a -= Math.PI * 2; while (a <= -Math.PI) a += Math.PI * 2; return a; };
+const doorOf = r => ({ ...doorAt(r), half: 0.92, h: WALL_H });
+/**
+ * The way to a room's door, as you'd walk it: in at the entry and along the corridor.
+ * A room whose door opens off a neighbour is reached through the neighbour: in by its
+ * door, along its north side and down its far side, clear of what's on its floor.
+ */
+function routeOf(r) {
+    const d = doorAt(r), start = [HOUSE.entry.x - 0.6, HOUSE.entry.y];
+    if (d.side === 'n') return [start, [d.x, HOUSE.entry.y], [d.x, r.y - 0.05]];
+    const via = rooms.find(o => o !== r && o.x + o.w === r.x && o.y <= d.y && o.y + o.h >= d.y), n = doorAt(via), lane = n.y + 0.6;
+    return [start, [n.x, HOUSE.entry.y], [n.x, lane], [r.x - 0.45, lane], [r.x - 0.45, d.y], [r.x - 0.05, d.y]];
+}
+/** The camera's heading to face along `dir` on the plan (a north door is faced looking south). */
+const facing = ([dx, dy]) => { let a = Math.atan2(-dx, -dy) - cam.base; while (a > Math.PI) a -= Math.PI * 2; while (a <= -Math.PI) a += Math.PI * 2; return a; };
 const focal = () => 0.62 * Math.min(cam.w, cam.h * 1.45);
 
-/** Standing (or sitting) at a room's door in the corridor, looking south through it; `ahead` moves the eye forward. */
+/** Standing (or sitting) before a room's door, looking in through it; `ahead` moves the eye forward. */
 function eyePose(r, ahead = 0, eye = EYE) {
-    const el = 0.1, D = BACK, x = r.x + r.w / 2, y = r.y - BACK + ahead;
-    return { cy: 0.5, x, y: y + Math.cos(el) * D, z: eye - Math.sin(el) * D, pitch: Math.PI / 2 - el, yaw: south(), dist: Math.log(D), zoom: focal() / (cam.ppu * D) };
+    const el = 0.1, D = BACK, d = doorAt(r), [dx, dy] = d.dir, x = d.x - dx * (BACK - ahead), y = d.y - dy * (BACK - ahead);
+    return { cy: 0.5, x: x + dx * Math.cos(el) * D, y: y + dy * Math.cos(el) * D, z: eye - Math.sin(el) * D, pitch: Math.PI / 2 - el, yaw: facing(d.dir), dist: Math.log(D), zoom: focal() / (cam.ppu * D) };
 }
-/** High over the corridor, part way round toward the door: on the way from the room view to standing at the door. */
+/** High over the house, part way round toward the door: on the way from the room view to standing at the door. */
 function cranePose(r, from) {
     const p = roomPose(r), e = eyePose(r);
     // Most of the turn happens up here, so the way down to the door is a calm, nearly straight approach.
-    return { x: r.x + r.w / 2, y: (p.y + e.y * 2) / 3, z: e.z * 0.45, pitch: (p.pitch * 2 + e.pitch) / 3, dist: Math.log(16),
+    return { x: (p.x + e.x * 2) / 3, y: (p.y + e.y * 2) / 3, z: e.z * 0.45, pitch: (p.pitch * 2 + e.pitch) / 3, dist: Math.log(16),
         zoom: Math.sqrt(p.zoom * e.zoom), yaw: from + (around(from, e.yaw) - from) * 0.88, cy: 0.5 };
 }
 /** Every camera value, so a pose can be a keyframe. */

@@ -12,7 +12,7 @@ and leaving walks the same way back out.
 
 **[khmurakami.github.io](https://khmurakami.github.io)**
 
-![The playground: the floor plan of a Japanese house, with the Research room on the left, the Tatami Room in the middle and one planned room on the right](docs/images/playground.png)
+![The playground: the floor plan of a Japanese house, with the Research room on the left, the Tatami Room in the middle and the Experience room on the right, behind the cupboard](docs/images/playground.png)
 
 ![The Tatami Room standing up off the plan: its walls folded up, the front one laid flat on the veranda](docs/images/playground-room.png)
 
@@ -20,14 +20,19 @@ and leaving walks the same way back out.
 |---|---|---|
 | Tatami Room | [/room/](https://khmurakami.github.io/room/) | my projects as things in a pixel-art room, kept on real time |
 | Research | [/research/](https://khmurakami.github.io/research/) | my papers as one plum branch in ink, painted from 2018 to today: a blossom for each, red where I led |
+| Experience | [/experience/](https://khmurakami.github.io/experience/) | where I have worked, drawn as a house built in phases, each with its revision mark; the roof, the job I'm in now, still going up |
 
-The research room reads `data/record.json`, my record of work, which is also
-where the resume comes from (`node scripts/resume.mjs --pdf`). Add a paper there
-and a blossom opens on the branch.
+The Research and Experience rooms read `data/record.json`, my record of work,
+which is also where the resume comes from (`node scripts/resume.mjs --pdf`). Add a
+paper there and a blossom opens on the branch; add a job, with the part of the
+house it is, and a phase is drawn.
 
 A new work is a folder of its own, an entry in `js/playground/works.js`, and a
 room in `js/playground/house.js` (give a planned room its `work`), plus a row in
-the title block's revisions.
+the title block's revisions. A room's door is in its north wall, on the corridor,
+unless the room says otherwise: the Experience room sits behind the cupboard, so its
+door is in its west wall and the walk to it goes through the Tatami Room.
+`node scripts/test.mjs house` checks that a room has everything it needs.
 
 ## The Tatami Room
 

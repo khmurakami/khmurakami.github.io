@@ -31,6 +31,7 @@ const FAST = {
     sizes: ['no source file over 1,400 lines', node('test-sizes.mjs'), 30],
     record: ['the record (data/record.json) holds together', node('test-record.mjs'), 30],
     house: ['every room of the house is fully built', node('test-house.mjs'), 30],
+    experience: ['the house built in phases in the Experience room', node('test-experience.mjs'), 30],
     research: ['the plum branch on the research page', node('test-research.mjs'), 30],
     resume: ['the resume built from the record', node('test-resume.mjs'), 30],
     labels: ['front page room labels fit their rooms', node('test-labels.mjs'), 30],

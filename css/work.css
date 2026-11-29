@@ -1,0 +1,64 @@
+/* Every work's page: a sheet of the house's paper, its heading, the small plan of the house
+   in the corner (js/wayfinding.js), the eyes, and the picture the door shows from the house.
+   Paper, ink, vermilion and the seal come from paper.css. */
+
+html { background: var(--paper); color: var(--ink); }
+body { margin: 0 auto; max-width: 1120px; padding: max(28px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+a { color: inherit; }
+
+/* The heading, like the title block's head on the house; the corner is left for the small plan. */
+.head { display: flex; gap: 14px; align-items: center; padding-right: 170px; }
+.head h1 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+.head p { margin: 2px 0 0; color: var(--soft); font-size: 13px; }
+
+/* You are here: the house in miniature, in the corner, as in every room. Click it to walk back out. */
+.wayfinding {
+    position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+    width: 150px; padding: 8px 9px 7px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink);
+    display: flex; flex-direction: column; gap: 5px; text-decoration: none;
+    font: 400 9.5px/1.3 'Geist Mono', ui-monospace, Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase;
+    opacity: 0.92; transition: opacity 0.3s, transform 0.3s;
+}
+.wayfinding:hover, .wayfinding:focus-visible { opacity: 1; transform: translateY(-1px); outline: none; }
+.wayfinding:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.wayfinding .where { color: var(--soft); }
+.wayfinding svg { width: 100%; height: auto; display: block; }
+.wayfinding .wall { fill: none; stroke: var(--ink); stroke-width: 0.16; }
+.wayfinding .part, .wayfinding .edge { stroke: var(--soft); stroke-width: 0.07; }
+.wayfinding .planned { fill: none; stroke: var(--faint); stroke-width: 0.07; stroke-dasharray: 0.25 0.2; }
+.wayfinding .lived { fill: none; stroke: var(--soft); stroke-width: 0.07; }
+.wayfinding .here { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--ink); stroke-width: 0.1; }
+.wayfinding .dot { fill: var(--accent); animation: here 2.4s ease-in-out infinite; }
+@keyframes here { 50% { opacity: 0.35; } }
+
+/* The eyes: shut as you arrive from the house, opening before the drawing starts; shut again as you leave. */
+.lids { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.lids i { position: absolute; left: 0; right: 0; height: 51%; background: #07070c; transition: transform 0.35s cubic-bezier(0.55, 0, 0.45, 1); }
+.lids i:first-child { top: 0; transform: translateY(-101%); }
+.lids i:last-child { bottom: 0; transform: translateY(101%); }
+html.eyes-shut .lids i, html.leaving-room .lids i { transform: none; }
+/* Before the lids are in the page, it's simply dark, so nothing shows before the eyes open. */
+html.eyes-shut { background: #07070c; }
+html.eyes-shut body > :not(.lids) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .wayfinding .dot { animation: none; } }
+
+/* The picture seen through the door from the house (works/<id>/poster*.png): the drawing alone. */
+html.poster .head, html.poster figcaption, html.poster main > section, html.poster .foot, html.poster .wayfinding { display: none; }
+html.poster body { max-width: none; padding: 4vh 4vw; }
+html.poster main > figure { margin: 0; }
+
+/* The caption under the drawing: what's pointed at, or the key. */
+figcaption { margin-top: 12px; min-height: 2.9em; color: var(--soft); font-size: 13px; line-height: 1.55; }
+figcaption strong { color: var(--ink); font-weight: 500; }
+figcaption .led { color: var(--accent); }
+
+/* Ways out of the house, at the foot of the sheet. */
+.foot { display: flex; gap: 20px; margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.foot a { text-decoration: none; color: var(--soft); }
+.foot a:hover, .foot a:focus-visible { color: var(--ink); }
+
+@media (max-width: 560px) {
+    .head { padding-right: 118px; }
+    .wayfinding { width: 108px; padding: 6px 7px 5px; font-size: 8.5px; }
+    .head p { font-size: 12px; }
+}

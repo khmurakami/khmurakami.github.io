@@ -1,7 +1,7 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1617';
-import { wallsOf } from './geometry.js?v=20261128-1617';
+import { WALL_H } from './house.js?v=20261128-1637';
+import { wallsOf } from './geometry.js?v=20261128-1637';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -338,14 +338,17 @@ export function drawRoute(g, cam, route, k, col) {
 export function drawDoorway(g, cam, door, img, open, col) {
     if (open <= 0.01 || !img || !img.complete || !img.naturalWidth) return;
     const { x, y, half, h } = door, w = half * open;
-    // Light on the corridor floor, in front of the door.
+    // `dir` is the way you face going in; along the wall is across it. A north door faces south.
+    const [dx, dy] = door.dir || [0, 1], ax = -dy, ay = dx;
+    const at = (u, back) => [x + ax * u - dx * back, y + ay * u - dy * back];
+    // Light on the floor in front of the door, on the side you come from.
     g.save();
-    if (floor(g, cam, [[x - w, y], [x + w, y], [x + w * 1.6, y - 0.9], [x - w * 1.6, y - 0.9]])) { g.globalAlpha = 0.16 * open; g.fillStyle = col.wash; g.fill(); }
+    if (floor(g, cam, [at(-w, 0), at(w, 0), at(w * 1.6, 0.9), at(-w * 1.6, 0.9)])) { g.globalAlpha = 0.16 * open; g.fillStyle = col.wash; g.fill(); }
     g.restore();
-    const q = [[x - w, y, 0], [x + w, y, 0], [x + w, y, h], [x - w, y, h]].map(p => cam.project(...p));
+    const q = [[...at(-w, 0), 0], [...at(w, 0), 0], [...at(w, 0), h], [...at(-w, 0), h]].map(p => cam.project(...p));
     // What's beyond the door is the work as you'll see it once inside, at full size: the gap only reveals it.
     // In the doorway or through it, it's all there is.
-    const through = cam.C[1] > y - 0.15 || !ok(...q);
+    const through = (cam.C[0] - x) * dx + (cam.C[1] - y) * dy > -0.15 || !ok(...q);
     g.save();
     if (!through) { g.beginPath(); q.forEach(([px, py]) => g.lineTo(px, py)); g.closePath(); g.clip(); }
     g.drawImage(img, ...cover(img, 0, 0, cam.w, cam.h));

@@ -49,7 +49,14 @@ export const HOUSE = {
             ]
         },
         {
-            id: 'east', name: 'Room C', mats: 4.5, x: 7, y: 2, w: 3, h: 3, rev: 'C'
+            // Behind the cupboard, so its door is in its west wall: you reach it through the Tatami Room.
+            id: 'experience', name: 'Experience', mats: 4.5, x: 7, y: 2, w: 3, h: 3, work: 'experience', rev: 'C', door: 'w',
+            // A drafting room: the table against the east wall, a stool at it, the drawings rolled in a box.
+            things: [
+                { kind: 'drafting', x: 9.05, y: 3.15, w: 0.8, h: 1.5 },
+                { kind: 'stool', x: 8.62, y: 3.9, r: 0.17 },
+                { kind: 'rolls', x: 7.25, y: 4.38, w: 0.55, h: 0.42 }
+            ]
         }
     ],
     closet: { x: 7, y: 1, w: 3, h: 1 },     // oshiire: a cupboard for futons

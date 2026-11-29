@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=20261128-1617';
+import { HOUSE, U, matsOf } from './house.js?v=20261128-1637';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -39,7 +39,14 @@ export function buildDrawing() {
             // A room behind the cupboard is reached from its neighbour, through a door in its west wall.
             path([[r.x, r.y], [r.x + r.w, r.y]], 'inner', t, 0.3, { room: r.id });
         }
-        if (r.x > 0) path([[r.x, r.y], [r.x, r.y + r.h]], 'inner', t + 0.05, 0.3, { room: r.id });
+        if (r.x > 0 && doorOf(r).side === 'w') {
+            // The west wall with a door in it, its two panels on their tracks, as on the corridor side.
+            const d = doorOf(r), y0 = d.y - 0.75, y1 = d.y + 0.75;
+            path([[r.x, r.y], [r.x, y0]], 'inner', t + 0.05, 0.15, { room: r.id });
+            path([[r.x, y1], [r.x, r.y + r.h]], 'inner', t + 0.12, 0.15, { room: r.id });
+            path([[r.x - 0.04, y0], [r.x - 0.04, d.y + 0.05]], 'door', t + 0.25, 0.2, { room: r.id, door: true });
+            path([[r.x + 0.04, d.y - 0.05], [r.x + 0.04, y1]], 'door', t + 0.3, 0.2, { room: r.id, door: true });
+        } else if (r.x > 0) path([[r.x, r.y], [r.x, r.y + r.h]], 'inner', t + 0.05, 0.3, { room: r.id });
     });
     const c = HOUSE.closet;
     path([[c.x, c.y], [c.x, c.y + c.h]], 'inner', 0.75, 0.15);
@@ -91,6 +98,17 @@ export function buildDrawing() {
         } else if (o.kind === 'cushion') {
             loop(rect(o.x, o.y, o.w, o.h), 'thing', t, 0.2, m);
             loop(rect(o.x + o.w * 0.2, o.y + o.h * 0.2, o.w * 0.6, o.h * 0.6), 'thing-fine', t + 0.15, 0.15, m);
+        } else if (o.kind === 'drafting') {
+            // The drafting table: its board, tilted toward you (a second line along its low edge), and the T-square across it.
+            loop(rect(o.x, o.y, o.w, o.h), 'thing', t, 0.3, m);
+            path([[o.x + 0.1, o.y], [o.x + 0.1, o.y + o.h]], 'thing-fine', t + 0.15, 0.15, m);
+            path([[o.x - 0.06, o.y + o.h * 0.58], [o.x + o.w * 0.85, o.y + o.h * 0.58]], 'thing', t + 0.25, 0.15, m);
+        } else if (o.kind === 'stool') {
+            loop(circle(o.x, o.y, o.r, 18), 'thing', t, 0.15, m);
+        } else if (o.kind === 'rolls') {
+            // A box of drawings, rolled: their ends, seen from above.
+            loop(rect(o.x, o.y, o.w, o.h), 'thing', t, 0.15, m);
+            for (let k = 0; k < 3; k++) loop(circle(o.x + o.w * (0.2 + k * 0.3), o.y + o.h / 2, 0.07, 12), 'thing-fine', t + 0.1 + k * 0.04, 0.08, m);
         } else if (o.kind === 'futon') {
             loop(rect(o.x, o.y, o.w, o.h), 'thing', t, 0.3, m);
             path([[o.x, o.y + 0.45], [o.x + o.w, o.y + 0.45]], 'thing-fine', t + 0.2, 0.15, m);           // the pillow
@@ -163,13 +181,27 @@ function lengthOf(p) {
     return L;
 }
 
+/**
+ * A room's door: which wall it's in (`r.door`, north unless the room says otherwise),
+ * the middle of its opening, and `dir`, the way you face going in.
+ */
+export function doorOf(r) {
+    const side = r.door || 'n';
+    return {
+        n: { side, x: r.x + r.w / 2, y: r.y, dir: [0, 1] },
+        s: { side, x: r.x + r.w / 2, y: r.y + r.h, dir: [0, -1] },
+        w: { side, x: r.x, y: r.y + r.h / 2, dir: [1, 0] },
+        e: { side, x: r.x + r.w, y: r.y + r.h / 2, dir: [-1, 0] }
+    }[side];
+}
+
 /** The four sides of a room, as walls that can stand up: base line, outward normal, and what they're made of. */
 export function wallsOf(r) {
-    const outer = s => (s === 'w' && r.x === 0) || (s === 'e' && r.x + r.w === HOUSE.w);
+    const outer = s => (s === 'w' && r.x === 0) || (s === 'e' && r.x + r.w === HOUSE.w), door = doorOf(r).side;
     return [
-        { side: 'n', a: [r.x, r.y], b: [r.x + r.w, r.y], n: [0, -1], type: 'fusuma', door: true },
+        { side: 'n', a: [r.x, r.y], b: [r.x + r.w, r.y], n: [0, -1], type: 'fusuma' },
         { side: 'e', a: [r.x + r.w, r.y], b: [r.x + r.w, r.y + r.h], n: [1, 0], type: outer('e') ? 'wall' : 'fusuma' },
         { side: 's', a: [r.x + r.w, r.y + r.h], b: [r.x, r.y + r.h], n: [0, 1], type: 'shoji' },
         { side: 'w', a: [r.x, r.y + r.h], b: [r.x, r.y], n: [-1, 0], type: outer('w') ? 'wall' : 'fusuma' }
-    ];
+    ].map(w => ({ ...w, door: w.side === door }));
 }

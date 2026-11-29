@@ -20,6 +20,7 @@
       "org": "Toyota Research Institute",
       "start": "2025-04",
       "end": "present",
+      "part": "roof",
       "highlights": [
         "Built Model Garden, a platform for running and comparing open-source LLMs side by side, to speed up research prototyping and evaluation.",
         "Designed and built a reinforcement learning system that models user creativity, used across several research teams."
@@ -30,6 +31,7 @@
       "org": "Toyota Research Institute",
       "start": "2021-08",
       "end": "2025-04",
+      "part": "frame",
       "highlights": [
         "Founding engineer of the Human-Centered AI (HCAI) team: built the tooling and infrastructure its research runs on.",
         "Built annotation pipelines for computer-vision training data, making labeling faster and more consistent.",
@@ -42,6 +44,7 @@
       "org": "Insightflo",
       "start": "2019-11",
       "end": "2021-02",
+      "part": "wing",
       "highlights": [
         "Founded Insightflo and built its Flutter app for iOS, Android and the web, which turns a person's preferences into a custom fitness and diet plan.",
         "Designed and deployed its REST APIs in Python and FastAPI on AWS, shipped through Docker-based CI/CD."
@@ -52,6 +55,7 @@
       "org": "Xmotors.ai",
       "start": "2018-06",
       "end": "2018-12",
+      "part": "post",
       "highlights": [
         "Built perception infrastructure and simulation software in Python for L2 autonomous driving.",
         "Packaged TensorFlow perception models in Docker so they could be dropped into the car's software stack."

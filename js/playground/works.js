@@ -21,5 +21,15 @@ export const WORKS = [
         href: 'research/',
         poster: 'works/research/poster.png',              // the scroll, as you see it when the door opens
         posterTall: 'works/research/poster-tall.png'
+    },
+    {
+        id: 'experience',
+        title: 'Experience',
+        line: 'Where I have worked, drawn as a house built in phases, with its roof still going up.',
+        tags: ['drafting', 'svg', 'kept on real time'],
+        year: 2026,
+        href: 'experience/',
+        poster: 'works/experience/poster.png',            // the drawing on the table, as you see it when the door opens
+        posterTall: 'works/experience/poster-tall.png'
     }
 ];

@@ -43,6 +43,10 @@
           "org": { "type": "string" },
           "start": { "$ref": "#/$defs/month" },
           "end": { "description": "A month, or \"present\".", "anyOf": [{ "$ref": "#/$defs/month" }, { "const": "present" }] },
+          "part": {
+            "description": "Which part of the house this job is in the Experience room, built in phases: a first post, a wing of its own (something you founded), the main frame, or the roof (the job you're in now, still going up).",
+            "enum": ["post", "wing", "frame", "roof"]
+          },
           "highlights": { "description": "What you did there, one line each. Papers go in publications, not here. A line with a [blank] in it is kept off the site until it is filled.", "type": "array", "items": { "type": "string" } },
           "draft": { "$ref": "#/$defs/draft" }
         }
