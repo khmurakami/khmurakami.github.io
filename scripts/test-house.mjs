@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/*
+ * Tests that every room of the house is fully built: a room with a work has the work,
+ * both posters for the door, a page whose small plan knows which room it is, a row in
+ * the title block's revisions, a link for screen readers, and a place in the stamp.
+ * A planned room has none of that, and says it's planned. No browser: files only.
+ *
+ *   node --test scripts/test-house.mjs
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { HOUSE } from '../js/playground/house.js';
+import { WORKS } from '../js/playground/works.js';
+
+const file = path => new URL(`../${path}`, import.meta.url);
+const read = path => readFileSync(file(path), 'utf8');
+const index = read('index.html');
+const lived = HOUSE.rooms.filter(r => r.work), planned = HOUSE.rooms.filter(r => !r.work);
+const pngSize = path => { const b = readFileSync(file(path)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+
+test('every work has one room, and every lived-in room has its work', () => {
+    for (const r of lived) assert.ok(WORKS.some(w => w.id === r.work), `room ${r.id} names work "${r.work}", which isn't in works.js`);
+    for (const w of WORKS) assert.equal(lived.filter(r => r.work === w.id).length, 1, `work ${w.id} should have exactly one room`);
+});
+
+for (const w of WORKS) {
+    const r = lived.find(r => r.work === w.id);
+
+    test(`${w.title}: both posters for the door are there, at the sizes the door shows`, () => {
+        assert.ok(existsSync(file(w.poster)), `missing ${w.poster}`);
+        assert.ok(existsSync(file(w.posterTall)), `missing ${w.posterTall}`);
+        assert.deepEqual(pngSize(w.poster), [1440, 900], `${w.poster} should be 1440x900`);
+        assert.deepEqual(pngSize(w.posterTall), [390, 844], `${w.posterTall} should be 390x844`);
+    });
+
+    test(`${w.title}: its page knows which room it is, so the way back out leads to it`, () => {
+        const page = `${w.href}index.html`;
+        assert.ok(existsSync(file(page)), `missing ${page}`);
+        const tag = read(page).match(/<script[^>]*wayfinding\.js[^>]*>/);
+        assert.ok(tag, `${page} has no small plan (wayfinding.js)`);
+        assert.match(tag[0], new RegExp(`data-room="${r.id}"`), `${page}: data-room should be "${r.id}"`);
+        assert.match(tag[0], new RegExp(`data-name="${w.title}"`), `${page}: data-name should be "${w.title}"`);
+    });
+
+    test(`${w.title}: the title block's revisions record it, with a link`, () => {
+        const row = index.match(new RegExp(`<tr><td>${r.rev}</td><td>([^<]+)</td><td><a href="${w.href}">${w.title}</a></td></tr>`));
+        assert.ok(row, `no revisions row "${r.rev} · ${w.title}" linking to ${w.href}`);
+        assert.match(row[1], /^\d{4}\.\d{2}$/, 'a revision needs its date, as 2026.11');
+    });
+
+    test(`${w.title}: screen readers can reach it, and the stamp keeps its code fresh`, () => {
+        assert.match(index, new RegExp(`<nav class="visually-hidden"[\\s\\S]*href="${w.href}"`), `the hidden nav doesn't list ${w.href}`);
+        assert.ok(read('scripts/stamp.mjs').includes(`'${w.href.replace(/\/$/, '')}', 'index.html'`), `scripts/stamp.mjs doesn't stamp ${w.href}index.html`);
+    });
+}
+
+test('a planned room has no work, and the revisions say it is planned', () => {
+    for (const r of planned) assert.match(index, new RegExp(`<tr class="planned"><td>${r.rev}</td><td>—</td><td>Room ${r.rev}, planned</td></tr>`), `room ${r.rev} isn't listed as planned`);
+});
+
+test("each room's furniture is something the plan can draw, and sits inside the room", () => {
+    const geometry = read('js/playground/geometry.js');
+    const known = new Set([...geometry.matchAll(/o\.kind === '([a-z]+)'/g)].map(m => m[1]));
+    for (const r of lived) for (const o of r.things || []) {
+        assert.ok(known.has(o.kind), `${r.id}: the plan can't draw a "${o.kind}"`);
+        if (o.kind === 'cat') continue;   // the cat sleeps out on the veranda
+        const [x0, y0, x1, y1] = o.r ? [o.x - o.r, o.y - o.r, o.x + o.r, o.y + o.r] : [o.x, o.y, o.x + o.w, o.y + o.h];
+        assert.ok(x0 >= r.x && y0 >= r.y && x1 <= r.x + r.w && y1 <= r.y + r.h, `${r.id}: the ${o.kind} is outside the room`);
+    }
+});
