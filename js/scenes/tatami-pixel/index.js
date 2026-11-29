@@ -14,19 +14,19 @@
  * tilt), near things shifting more than far ones.
  */
 
-import { bake, lanternLit } from './bake.js?v=20261129-1115';
-import { R, Stage, chime, clamp } from './base.js?v=20261129-1115';
-import { frame } from './frame.js?v=20261129-1115';
-import { RT, nap } from './night.js?v=20261129-1115';
-import { A, S } from './state.js?v=20261129-1115';
-import { FINGER, phoneish, pick } from './things.js?v=20261129-1115';
-import { aim, stepView, view } from './view.js?v=20261129-1115';
-import { changeSeason, glow, gust, gustAt } from './world.js?v=20261129-1115';
-import './palette.js?v=20261129-1115';
-import './camera.js?v=20261129-1115';
-import './objects.js?v=20261129-1115';
-import './draw.js?v=20261129-1115';
-import './motion.js?v=20261129-1115';
+import { bake, lanternLit } from './bake.js?v=20261129-1129';
+import { R, Stage, chime, clamp } from './base.js?v=20261129-1129';
+import { frame } from './frame.js?v=20261129-1129';
+import { RT, nap } from './night.js?v=20261129-1129';
+import { A, S } from './state.js?v=20261129-1129';
+import { FINGER, phoneish, pick } from './things.js?v=20261129-1129';
+import { aim, stepView, view } from './view.js?v=20261129-1129';
+import { changeSeason, glow, gust, gustAt } from './world.js?v=20261129-1129';
+import './palette.js?v=20261129-1129';
+import './camera.js?v=20261129-1129';
+import './objects.js?v=20261129-1129';
+import './draw.js?v=20261129-1129';
+import './motion.js?v=20261129-1129';
 
 // For checks (scripts and the console): where each thing is on screen, and what state it is in.
 window.TatamiPixel = {

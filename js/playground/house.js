@@ -74,9 +74,10 @@ export const HOUSE = {
         // sitting between two of its posts: `view` is the middle of that opening, at the veranda's edge.
         { kind: 'plum', id: 'research', name: 'Research', work: 'research', rev: 'B', x: 6.1, y: 7.45, r: 0.62, view: { x: 6.25, y: 6 } }
     ],
-    // The north point, off the house's north-east corner: its ring's radius, and how far out
-    // (as a share of that radius) its letter and the sun's path reach.
-    compass: { x: 11.25, y: -0.55, r: 0.42, reach: 1.8 }
+    // The north point, beside the house's east wall near its north end (clear of the dimensions
+    // above): its ring's radius, and how far out (as a share of that radius) its letter and the
+    // sun's path reach.
+    compass: { x: 11.25, y: 0.95, r: 0.42, reach: 1.8 }
 };
 
 /** The works that grow in the garden rather than live in a room. */

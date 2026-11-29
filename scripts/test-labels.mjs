@@ -9,6 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fitLabel, drawLabels, upright } from '../js/playground/labels.js';
+import { textUp } from '../js/playground/style.js';
 import { buildDrawing } from '../js/playground/geometry.js';
 import { HOUSE } from '../js/playground/house.js';
 
@@ -57,7 +58,7 @@ function insideRooms({ g, rooms }, cam) {
     for (const w of g.written) {
         // Which room's label this is: the one whose anchor shares its line on screen (labels may slide across, not up).
         // Two rooms side by side can say the same word ("Planned") on the same line: it's the nearer one's.
-        const l = rooms.filter(l => (l.text === w.text || (l.fits || []).includes(w.text)) && Math.abs(cam.project(l.x, l.y)[1] + l.dy - w.y) < 0.5)
+        const l = rooms.filter(l => (l.text === w.text || (l.fits || []).includes(w.text)) && Math.abs(cam.project(l.x, l.y)[1] + l.dy * textUp(cam.ppu) - w.y) < 0.5)
             .sort((a, b) => Math.abs(cam.project(a.x, a.y)[0] - w.x) - Math.abs(cam.project(b.x, b.y)[0] - w.x))[0];
         if (!l) { assert.ok(!rooms.some(r => r.text === w.text || (r.fits || []).includes(w.text)), `"${w.text}" is not under its room`); continue; }
         const xs = [[l.box.x, l.box.y], [l.box.x + l.box.w, l.box.y + l.box.h]].map(([u, v]) => cam.project(u, v)[0]);

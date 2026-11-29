@@ -9,11 +9,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
    room's panel sit in its corners, inside the inner line. --edge is the outer margin,
    --strip the band the zone references are written in. */
 :root { --edge: 10px; --strip: 14px; --inner: calc(var(--edge) + var(--strip)); }
-/* The title block's measures, in one place: a larger screen sets them larger (below). */
+/* The title block's measures, in one place. One text size, set from the window (by its width,
+   or its height if that's shorter, so the block always fits on the sheet), and every other
+   measure in proportion to it. */
 :root {
-    --tb-w: 300px; --tb-pad-y: 9px; --tb-pad-x: 12px;
-    --tb-name: 16px; --tb-text: 12px; --tb-note: 11.5px; --tb-small: 11px; --tb-mono: 10px; --tb-of: 9px;
-    --tb-seal: 34px; --tb-seal-font: 13px; --tb-ref: 19px; --tb-date: 62px; --tb-key: 28px; --tb-panel-title: 18px; --tb-panel-text: 13px;
+    --tb-text: clamp(12px, min(0.76vw, 1.48vh), 17px);
+    --tb-w: clamp(300px, calc(var(--tb-text) * 26), 460px);
+    --tb-pad-y: calc(var(--tb-text) * 0.75); --tb-pad-x: calc(var(--tb-text) * 1.05);
+    --tb-name: calc(var(--tb-text) * 1.42); --tb-note: calc(var(--tb-text) * 0.96); --tb-small: calc(var(--tb-text) * 0.9);
+    --tb-mono: calc(var(--tb-text) * 0.82); --tb-of: calc(var(--tb-text) * 0.75);
+    --tb-seal: calc(var(--tb-text) * 2.85); --tb-seal-font: calc(var(--tb-text) * 1.1); --tb-ref: calc(var(--tb-text) * 1.6);
+    --tb-date: calc(var(--tb-text) * 5.3); --tb-key: calc(var(--tb-text) * 2.35);
+    --tb-panel-title: calc(var(--tb-text) * 1.5); --tb-panel-text: calc(var(--tb-text) * 1.08);
 }
 .sheet-frame {
     position: fixed; z-index: 2; pointer-events: none;
@@ -52,8 +59,25 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .tb-head p { margin: 1px 0 0; color: var(--soft); font-size: var(--tb-text); }
 .tb-head .tb-of { margin: 0 0 1px; color: var(--soft); font-size: var(--tb-of); }
 .tb-head .tb-role { margin-top: 2px; color: var(--ink); font-size: var(--tb-text); }
+.tb-field { white-space: nowrap; }   /* "human-centered AI" wraps as one, never at its hyphen */
 .tb-head .tb-name { color: var(--ink); }
 .tb-label { margin: 0; color: var(--soft); }
+/* The light switch on the wall, beside the owner's name: a rocker in a plate, drawn as the
+   rest of the sheet is. The half pressed in is shaded; its pilot lamp glows when the lights are
+   off, so it can be found in the dark (js/playground/lights.js). */
+.lights { flex: none; margin-left: auto; align-self: center; padding: 3px; background: none; border: 0; cursor: pointer; color: var(--ink); }
+.lights .plate { display: grid; place-items: center; width: calc(var(--tb-text) * 1.9); height: calc(var(--tb-text) * 2.8); border: 1px solid var(--ink); border-radius: 3px; perspective: 80px; transition: border-color 0.2s; }
+.lights .rocker { position: relative; width: 58%; height: 70%; border: 1px solid var(--ink); border-radius: 2px; transition: transform 0.12s var(--ease), background 0.12s;
+    background: linear-gradient(var(--paper) 50%, var(--rule) 50%); transform: rotateX(-18deg); }
+.lights[aria-checked="true"] .rocker { background: linear-gradient(var(--rule) 50%, var(--paper) 50%); transform: rotateX(18deg); }
+.lights .rocker::after { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; border-top: 1px solid var(--ink); opacity: 0.45; }
+.lights .lamp { position: absolute; left: 50%; bottom: 14%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--faint); transition: background 0.3s, box-shadow 0.3s; }
+.lights[aria-checked="false"] .lamp { background: var(--accent); box-shadow: 0 0 4px 1px var(--accent); }
+.lights:hover .plate, .lights:focus-visible .plate { border-color: var(--accent); }
+.lights:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* The dark that comes over the sheet as the lights change. */
+#veil { position: fixed; inset: 0; z-index: 40; pointer-events: none; background: #07070c; opacity: 0; }
+
 /* General notes, numbered, as a drawing's are. */
 .tb-notes ol { margin: 5px 0 0; padding: 0; list-style: none; counter-reset: note; }
 .tb-notes li { counter-increment: note; display: grid; grid-template-columns: calc(var(--tb-mono) * 1.8) 1fr; font-size: var(--tb-note); line-height: 1.4; color: var(--ink); }
@@ -230,26 +254,6 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
 @keyframes settle { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .titleblock, .sheet-frame { animation: none; } }
 
-/* A large wide screen: the title block is set larger, to be read at a glance from the chair,
-   and the drawing (sheet.js) takes the rest of the sheet. */
-@media (min-width: 1500px) and (min-height: 760px) and (min-aspect-ratio: 10 / 11) {
-    :root {
-        --tb-w: 360px; --tb-pad-y: 11px; --tb-pad-x: 15px;
-        --tb-name: 20px; --tb-text: 13.5px; --tb-note: 13px; --tb-small: 12px; --tb-mono: 11px; --tb-of: 10px;
-        --tb-seal: 40px; --tb-seal-font: 15px; --tb-ref: 21px; --tb-date: 70px; --tb-key: 30px; --tb-panel-title: 21px; --tb-panel-text: 14px;
-    }
-}
-/* A very large screen (a big monitor): one step larger again. */
-@media (min-width: 2200px) and (min-height: 1100px) and (min-aspect-ratio: 10 / 11) {
-    :root {
-        --strip: 16px;
-        --tb-w: 440px; --tb-pad-y: 13px; --tb-pad-x: 18px;
-        --tb-name: 24px; --tb-text: 15.5px; --tb-note: 15px; --tb-small: 13.5px; --tb-mono: 12px; --tb-of: 11px;
-        --tb-seal: 46px; --tb-seal-font: 17px; --tb-ref: 23px; --tb-date: 84px; --tb-key: 34px; --tb-panel-title: 24px; --tb-panel-text: 15.5px;
-    }
-    .zones { font-size: 12px; }
-}
-
 /* A tall screen: the title block runs along the bottom. */
 @media (max-aspect-ratio: 10 / 11) {
     /* A narrower margin and strip; the title block runs along the bottom, inside the border. */
@@ -265,7 +269,7 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
     /* Along the bottom there's room for who and where, not the notes; the specification says the rest. */
     /* (and where you are: on a phone the block is only there in the house; a room's panel takes its place) */
     .tb-notes, #sheet-1 .tb-here, .tb-field { display: none; }
-    :root { --tb-pad-y: 7px; }
+    :root { --tb-text: 12px; --tb-pad-y: 7px; }
     .spec { right: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px + var(--tb-h, 120px)); padding: 18px 12px 24px; place-items: start center; }
 }
 

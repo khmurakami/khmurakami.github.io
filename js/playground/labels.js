@@ -2,7 +2,7 @@
 // paper, said in the shortest way needed to fit inside its room, and kept off the sheet's edge.
 // A work's name is set in full ink with its revision letter in a red circle (its key, as in the
 // title block); everything else steps back. Measures are in style.js (LABEL).
-import { LABEL, textUp, ease, font, MONO } from './style.js?v=20261129-1115';
+import { LABEL, textUp, ease, font, MONO } from './style.js?v=20261129-1129';
 
 /**
  * The way to say a label that fits in `room` pixels: the full text at its own size first,

@@ -1,33 +1,25 @@
 /* The paper every page is drawn on: warm paper, one ink, one vermilion accent.
-   Shared by the house (playground.css) and the research page (research.css). */
+   Shared by the house (playground.css), the research page (research.css) and the experience page. */
 
 :root {
     /* The reader's own fonts: nothing is downloaded, so there's no font licence to keep. */
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
-    --paper: #f1efe9;
-    --ink: #1a1917;
-    --soft: #77736b;
-    --faint: #b9b4aa;
-    --accent: #d9462b;  /* vermilion: the seal, the sun, the lit room, the red plum */
-    --wash: #f0a46c;
-    --rule: rgba(26, 25, 23, 0.14);
+    /* Each ink by day, then at night (pale lines on charcoal). Which one shows follows the
+       reader's system, unless the light switch on the house's wall says otherwise (js/theme.js). */
+    color-scheme: light dark;
+    --paper: light-dark(#f1efe9, #141413);
+    --ink: light-dark(#1a1917, #e9e6de);
+    --soft: light-dark(#77736b, #8e8a81);
+    --faint: light-dark(#b9b4aa, #4a4843);
+    --accent: light-dark(#d9462b, #f0623f);  /* vermilion: the seal, the sun, the lit room, the red plum */
+    --wash: light-dark(#f0a46c, #f08a4a);
+    --rule: light-dark(rgba(26, 25, 23, 0.14), rgba(233, 230, 222, 0.14));
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-    /* At night: pale lines on charcoal. */
-    :root {
-        --paper: #141413;
-        --ink: #e9e6de;
-        --soft: #8e8a81;
-        --faint: #4a4843;
-        --accent: #f0623f;
-        --wash: #f08a4a;
-        --rule: rgba(233, 230, 222, 0.14);
-        color-scheme: dark;
-    }
-}
+/* The lights, switched on or off by hand: the choice holds on every page. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 body { font: 400 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }

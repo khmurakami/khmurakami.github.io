@@ -32,7 +32,9 @@ test('on a wide screen the drawing fits beside the title block, with room for it
         // It's as large as the room allows one way or the other: no more than the words' room left over.
         const spareX = (tb - inset) - (px(e.x1) - px(e.x0)), spareY = (h - 2 * inset) - (py(e.y1) - py(e.y0));
         assert.ok(Math.min(spareX, spareY) < 120, `${w}x${h}: room left over ${spareX}, ${spareY}`);
-        assert.ok(Math.abs((px(e.x0) + px(e.x1)) / 2 - (inset + tb) / 2) < 3, 'centred across the space');
+        // Centred, give or take the room kept for words on one side (ENTRY, set to the left of its arrow).
+        const lean = (px(e.x0) - inset) - (tb - px(e.x1));
+        assert.ok(lean >= -3 && lean < 90, `centred across the space, leaning ${lean}`);
     }
 });
 

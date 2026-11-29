@@ -5,7 +5,7 @@
 // takes the sheet inside its border and left of the title block, as large as fits with room
 // for its words, centred there. On a tall screen (a phone) the plan is laid on its side above
 // the title block, which runs along the bottom. Plain geometry: no page, so it can be tested.
-import { LABEL, textUp } from './style.js?v=20261129-1115';
+import { LABEL, textUp } from './style.js?v=20261129-1129';
 
 export const SHEET = {
     tall: 1.1,                       // a screen is tall when it's more than this times as high as wide
@@ -14,21 +14,31 @@ export const SHEET = {
     phone: { fill: [0.92, 0.66], middle: { cx: 0.5, cy: 0.38 }, lift: 0.3 },
     gap: 12,                         // clear paper (px) between the drawing and the sheet's border
     titleGap: 10,                    // and between the drawing and the title block
-    // Room for a word beyond its anchor, in the small words' size: across (a note set to one
-    // side of its point, like ENTRY) and down (a name with a line under it).
-    wordRoom: { x: 4.5, y: 2.2 },
+    // Room for a word beyond its anchor, in the small words' size, kept only on a side where a
+    // word is the drawing's furthest thing: across (a note set to one side of its point, like
+    // ENTRY), up (a name over its anchor) and down (the line under a name).
+    wordRoom: { across: 4.5, up: 1.9, down: 1.7 },
+    near: 0.3,                       // how near (u) a word's anchor is to the edge to count as there
     zones: { wide: { cols: 8, rows: 6 }, tall: { cols: 4, rows: 8 } }
 };
 
 export const isTall = (w, h) => h > w * SHEET.tall;
 
-/** How far the drawing reaches, in u: its lines, its words' anchors, and the north point's ring. */
+/**
+ * How far the drawing reaches, in u: its lines, its words' anchors, and the north point's ring.
+ * `words` says on which sides a word is (or is about) the furthest thing, so room is kept
+ * there for the word itself.
+ */
 export function extentOf(art, compass) {
-    const e = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
-    const take = (x, y) => { e.x0 = Math.min(e.x0, x); e.x1 = Math.max(e.x1, x); e.y0 = Math.min(e.y0, y); e.y1 = Math.max(e.y1, y); };
-    for (const p of art.paths) for (const [x, y] of p.pts) take(x, y);
-    for (const l of art.labels) take(l.x, l.y);
-    if (compass) { const R = compass.r * compass.reach; take(compass.x - R, compass.y - R); take(compass.x + R, compass.y + R); }
+    const box = () => ({ x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
+    const take = (e, x, y) => { e.x0 = Math.min(e.x0, x); e.x1 = Math.max(e.x1, x); e.y0 = Math.min(e.y0, y); e.y1 = Math.max(e.y1, y); };
+    const lines = box(), words = box();
+    for (const p of art.paths) for (const [x, y] of p.pts) take(lines, x, y);
+    if (compass) { const R = compass.r * compass.reach; take(lines, compass.x - R, compass.y - R); take(lines, compass.x + R, compass.y + R); }
+    for (const l of art.labels) take(words, l.x, l.y);
+    const e = { x0: Math.min(lines.x0, words.x0), x1: Math.max(lines.x1, words.x1), y0: Math.min(lines.y0, words.y0), y1: Math.max(lines.y1, words.y1) };
+    const n = SHEET.near;
+    e.words = { left: words.x0 < lines.x0 + n, right: words.x1 > lines.x1 - n, top: words.y0 < lines.y0 + n, bottom: words.y1 > lines.y1 - n };
     return e;
 }
 
@@ -47,11 +57,17 @@ export function layOut(e, w, h, { inset = 0, titleLeft = null } = {}) {
     }
     const left = inset + SHEET.gap, top = inset + SHEET.gap, bottom = h - inset - SHEET.gap;
     const right = (titleLeft ?? w - inset) - SHEET.titleGap;
-    // Room for the words beyond their anchors, at the size they'll be set at this scale.
-    const room = ppu => { const px = LABEL.sizes.small[0] * textUp(ppu); return { x: px * SHEET.wordRoom.x, y: px * SHEET.wordRoom.y }; };
-    let ppu = Math.min((right - left) / bw, (bottom - top) / bh);
-    for (let i = 0; i < 3; i++) { const r = room(ppu); ppu = Math.min((right - left - 2 * r.x) / bw, (bottom - top - 2 * r.y) / bh); }
-    return { ppu, middle: { cx: (left + right) / 2 / w, cy: (top + bottom) / 2 / h }, view: { x: cx, y: cy, zoom: 1 } };
+    // Room for the words beyond their anchors, on the sides they're on, at the size they'll be set at this scale.
+    const on = e.words || { left: true, right: true, top: true, bottom: true };
+    const room = ppu => {
+        const px = LABEL.sizes.small[0] * textUp(ppu), R = SHEET.wordRoom;
+        return { l: on.left ? px * R.across : 0, r: on.right ? px * R.across : 0, t: on.top ? px * R.up : 0, b: on.bottom ? px * R.down : 0 };
+    };
+    let ppu = Math.min((right - left) / bw, (bottom - top) / bh), r = room(ppu);
+    for (let i = 0; i < 4; i++) { r = room(ppu); ppu = Math.min((right - left - r.l - r.r) / bw, (bottom - top - r.t - r.b) / bh); }
+    // Centred in what's left once the words have their room.
+    const mx = (left + r.l + right - r.r) / 2, my = (top + r.t + bottom - r.b) / 2;
+    return { ppu, middle: { cx: mx / w, cy: my / h }, view: { x: cx, y: cy, zoom: 1 } };
 }
 
 /** The sheet's zone grid: more columns across a wide screen, more rows down a tall one. */

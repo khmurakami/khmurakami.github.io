@@ -25,8 +25,9 @@ export const LABEL = {
     edge: 30,                     // nearest a label comes to the screen's edge, if the sheet doesn't say
     // At a small scale a drawing keeps only its main words: below these scales (px per u), drop the rest.
     keep: { notes: 46, other: 38 },
-    // Drawn large, the words are set larger, as on a bigger print: from this scale, up to this much.
-    grow: { from: 82, most: 1.32 },
+    // Drawn large, the words are set larger, as on a bigger print: from this scale (a phone's is
+    // below it, so a phone keeps the sizes above), up to this much.
+    grow: { from: 60, most: 1.5 },
     // A work's name carries its revision letter in a red circle: its width and the letter, as shares of the name's size.
     key: { width: 1.3, gap: 5, radius: 0.62, letter: 0.68 },
     planned: 0.72,                // how present a planned room's words are
@@ -39,10 +40,17 @@ export const textUp = s => Math.min(LABEL.grow.most, Math.max(1, s / LABEL.grow.
 /** Eases a fraction in, quickly then slowly. */
 export const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 
-/** The inks, read from the page (paper.css), so the drawing follows the light or dark theme. */
+/**
+ * The inks, read from the page (paper.css), so the drawing follows the lights. Each ink is a
+ * pair (day, night) there, so it's read through a probe that the page resolves to one colour.
+ */
 export function palette() {
-    const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-    return { paper: v('--paper'), ink: v('--ink'), soft: v('--soft'), faint: v('--faint'), accent: v('--accent'), wash: v('--wash') };
+    const probe = document.createElement('i');
+    probe.hidden = true; document.body.append(probe);
+    const v = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+    const col = { paper: v('--paper'), ink: v('--ink'), soft: v('--soft'), faint: v('--faint'), accent: v('--accent'), wash: v('--wash') };
+    probe.remove();
+    return col;
 }
 
 // The page's own font stacks (--sans, --mono in paper.css): the reader's fonts, nothing downloaded.

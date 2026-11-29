@@ -23,9 +23,10 @@
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<script src="js/playground/early.js?v=20261129-1115"></script>
-<link rel="stylesheet" href="css/paper.css?v=20261129-1115">
-<link rel="stylesheet" href="css/playground.css?v=20261129-1115">
+<script src="js/playground/early.js?v=20261129-1129"></script>
+<script src="js/theme.js?v=20261129-1129"></script>
+<link rel="stylesheet" href="css/paper.css?v=20261129-1129">
+<link rel="stylesheet" href="css/playground.css?v=20261129-1129">
 </head>
 <body>
     <!-- Sheet 01, the plan. Sheet 02, the specification, lies under it: turn this one aside to read it. -->
@@ -47,6 +48,8 @@
                 <h1>Kalani Murakami</h1>
                 <p class="tb-role">Senior Research Software Engineer<span class="tb-field"> · human-centered AI</span></p>
             </div>
+            <!-- The light switch on the wall: day's inks or night's (js/playground/lights.js). -->
+            <button type="button" class="lights" role="switch" aria-checked="true" aria-label="Lights"><span class="plate" aria-hidden="true"><span class="rocker"><i class="lamp"></i></span></span></button>
         </div>
         <div class="tb-notes">
             <p class="mono tb-label">General notes</p>
@@ -150,6 +153,7 @@
                     <p class="tb-name">Kalani Murakami</p>
                     <p class="tb-role">Overview · at a glance</p>
                 </div>
+                <button type="button" class="lights" role="switch" aria-checked="true" aria-label="Lights"><span class="plate" aria-hidden="true"><span class="rocker"><i class="lamp"></i></span></span></button>
             </div>
             <dl class="tb-grid">
                 <div><dt class="mono">Scale</dt><dd>—</dd></div>
@@ -171,8 +175,9 @@
         <ul><li><a href="room/">01 · Engawa: my projects as things on a pixel-art veranda</a></li><li><a href="research/">02 · Research: my papers, as the plum tree in the garden</a></li><li><a href="experience/">03 · Experience: where I have worked, as a house built in phases</a></li></ul>
     </nav>
 
-    <script type="module" src="js/playground/plan.js?v=20261129-1115"></script>
-    <script type="module" src="js/playground/today.js?v=20261129-1115"></script>
-    <script type="module" src="js/playground/spec.js?v=20261129-1115"></script>
+    <script type="module" src="js/playground/plan.js?v=20261129-1129"></script>
+    <script type="module" src="js/playground/today.js?v=20261129-1129"></script>
+    <script type="module" src="js/playground/spec.js?v=20261129-1129"></script>
+    <script type="module" src="js/playground/lights.js?v=20261129-1129"></script>
 </body>
 </html>
