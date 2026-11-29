@@ -137,10 +137,7 @@ test('a line is shown as written, unless it still has a [blank]', () => {
     assert.equal(lineFor('Built it for [N] teams.'), null);
 });
 
-test('each job is one part of the house in the Experience room, and only the current job is the roof', () => {
+test('only one job is the one I am in now: the hand still being played in the Experience room', () => {
     const jobs = record.experience.filter(e => !e.draft);
-    for (const e of jobs) assert.ok(e.part, `${e.title} at ${e.org} has no part of the house`);
-    const parts = jobs.map(e => e.part);
-    assert.equal(new Set(parts).size, parts.length, 'two jobs are the same part of the house');
-    for (const e of jobs) assert.equal(e.part === 'roof', e.end === 'present', `${e.title} at ${e.org}: the roof is the job you're in now`);
+    assert.equal(jobs.filter(e => e.end === 'present').length, 1);
 });

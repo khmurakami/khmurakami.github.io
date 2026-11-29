@@ -1,38 +1,172 @@
-/* The Experience room: a construction drawing of a house built in phases, and the same
-   jobs as text. The page frame, the small plan and the eyes are in work.css. */
+/* The Experience room: a mahjong table seen from my seat, the scoring card beside it, and
+   the same jobs as text. The page frame, the small plan and the eyes are in work.css. */
 
-.sheet { margin: 28px 0 0; }
-#sheet { display: block; width: 100%; height: auto; }
+.game { margin: 22px 0 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); grid-template-areas: 'rounds rounds' 'board card' 'sound card'; gap: 12px 28px; align-items: start; }
+.rounds { grid-area: rounds; display: flex; flex-wrap: wrap; gap: 6px; }
+.board { grid-area: board; position: relative; }
+.card { grid-area: card; }
+.sound { grid-area: sound; justify-self: start; }
+#table { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
 
-/* The drawing: members in ink, finer lines soft, work still to come dashed. */
-#sheet line { stroke-linecap: round; }
-#sheet .ink { stroke: var(--ink); }
-#sheet .soft { stroke: var(--soft); }
-#sheet .planned { stroke: var(--soft); stroke-dasharray: 7 6; }
-#sheet .scaffold { stroke: var(--faint); stroke-dasharray: 4 5; }
-#sheet .stone { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
-#sheet .mark { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; fill: var(--soft); }
+/* The chips: one per hand. The one being played is inked in; the hand still going has a red dot. */
+.chip { font: 500 13px var(--sans); min-width: 44px; padding: 6px 10px; background: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 999px; cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--ink); outline: none; }
+.chip[aria-current="step"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip.live::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: 2px; animation: live 1.6s ease-in-out infinite; }
+@keyframes live { 50% { opacity: 0.3; } }
 
-/* Revision marks and the cloud around what's changing now. */
-#sheet .tag path { fill: var(--paper); stroke: var(--accent); stroke-width: 1.4; }
-#sheet .tag text { fill: var(--accent); font: 500 11px var(--mono); text-anchor: middle; }
-#sheet .cloud { fill: none; stroke: var(--accent); stroke-width: 1.3; }
+/* The table: a mat with its edge drawn twice, the wall round the middle. */
+#table .mat { fill: color-mix(in srgb, var(--wash) 10%, var(--paper)); stroke: var(--ink); stroke-width: 1.5; }
+#table .mat-line { fill: none; stroke: var(--rule); stroke-width: 1; }
+#table .wall rect, #table .their-hand rect { fill: color-mix(in srgb, var(--accent) 22%, #f6efe2); stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 0.8; }
+#table .centre { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+#table .round-jp { font: 600 30px 'Yu Mincho', 'Hiragino Mincho ProN', serif; fill: var(--ink); text-anchor: middle; }
+#table .round-en { font: 400 11px var(--mono); letter-spacing: 0.06em; fill: var(--soft); text-anchor: middle; }
+#table .stick rect { fill: #fbf7ee; stroke: var(--ink); stroke-width: 0.8; }
+#table .stick .dot { fill: var(--ink); }
+#table .stick.riichi .dot { fill: var(--accent); }
+#table .today { font: 500 12px var(--mono); letter-spacing: 0.14em; fill: var(--accent); text-anchor: middle; }
 
-/* The revision schedule: one note per phase, newest at the top. */
-#sheet .note-box { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
-#sheet .title { fill: var(--ink); font: 500 15px var(--sans); }
-#sheet .org { fill: var(--soft); font: 400 13px var(--sans); }
+/* The tiles: ivory with a coloured back, the same day and night, like real ones. */
+#table .tile-face { fill: #fbf7ee; stroke: #4a4238; stroke-width: 0.9; }
+#table .tile-side { fill: color-mix(in srgb, var(--accent) 55%, #f3d9b8); stroke: #4a4238; stroke-width: 0.9; }
+#table .down .tile-face { fill: color-mix(in srgb, var(--accent) 22%, #f6efe2); }
+#table .glyph { font-family: 'Yu Mincho', 'Hiragino Mincho ProN', serif; text-anchor: middle; fill: #26221d; }
+#table .num { font-size: 20px; font-weight: 600; }
+#table .man { font-size: 19px; }
+#table .honour { font-size: 30px; font-weight: 600; }
+#table .red { fill: #c8321e; }
+#table .pin { fill: none; stroke: #26221d; stroke-width: 2.2; }
+#table .pin.red { stroke: #c8321e; }
+#table .pin-in { fill: #26221d; }
+#table .pin-in.red { fill: #c8321e; }
+#table .stick, #table .node { fill: #2e4a3a; stroke: none; }
+#table .node { stroke: #fbf7ee; stroke-width: 1.2; }
+#table rect.stick.red { fill: #c8321e; }
+#table .haku { fill: none; stroke: #6a8fb0; stroke-width: 2; }
+#table .bird { fill: #fbf7ee; stroke: #2e4a3a; stroke-width: 2; }
+#table .beak { fill: #e8a43a; }
+#table .eye { fill: #26221d; }
+#table .feather { fill: none; stroke: #2e4a3a; stroke-width: 2; stroke-linecap: round; }
+#table .feather.red { stroke: #c8321e; }
+#table .glow .tile-face { stroke: var(--accent); stroke-width: 2.2; }
+#table .ghost { opacity: 0.55; }
+#table .ghost .tile-face { stroke-dasharray: 3 3; }
+#table .waits-label { font: 500 11px var(--mono); letter-spacing: 0.06em; fill: var(--accent); text-anchor: middle; }
 
-/* A phase pointed at: its part of the house, its note and its mark in vermilion. */
-#sheet .phase { cursor: pointer; outline: none; }
-#sheet .phase.on .ink, #sheet .phase:focus-visible .ink { stroke: var(--accent); }
-#sheet .phase.on .note-box, #sheet .phase:focus-visible .note-box { stroke: var(--accent); }
+/* The dora tile: face down in the wall, with a twinkle, until it's turned over. */
+#table .dora { cursor: pointer; outline: none; }
+#table .dora .sparkle { fill: var(--accent); animation: twinkle 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+#table .dora.up .sparkle { display: none; }
+#table .dora:hover .tile-face, #table .dora:focus-visible .tile-face { stroke: var(--accent); stroke-width: 2; }
+@keyframes twinkle { 50% { opacity: 0.2; transform: scale(0.5); } }
+.dora-note {
+    position: absolute; z-index: 3; width: 200px; margin: 0; padding: 9px 11px; font-size: 13px; line-height: 1.4;
+    background: var(--paper); border: 1px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.dora-note::before { content: 'ドラ · bonus'; display: block; margin-bottom: 3px; font: 500 10px var(--mono); letter-spacing: 0.08em; color: var(--accent); }
+.dora-note.in { animation: pop-in 0.3s var(--ease) both; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.96); } }
 
-/* The key, and what a phase did once it's pointed at. */
-figcaption p { margin: 0; }
-figcaption ul { margin: 4px 0 0; padding-left: 16px; }
-figcaption li { margin: 1px 0; }
-.dash { display: inline-block; width: 22px; border-top: 1.5px dashed var(--soft); vertical-align: middle; margin-right: 4px; }
+/* My calls, and the big one. */
+#table .bubble rect { fill: var(--accent); }
+#table .bubble text { font: 700 17px 'Yu Mincho', 'Hiragino Mincho ProN', serif; fill: #fff; text-anchor: middle; }
+#table .stamp text { font: 800 72px 'Yu Mincho', 'Hiragino Mincho ProN', serif; fill: var(--accent); text-anchor: middle; stroke: var(--paper); stroke-width: 6px; paint-order: stroke; }
+#table .badge circle { fill: var(--ink); transition: fill 0.2s; }
+#table .badge text { font: 600 12px var(--sans); fill: var(--paper); text-anchor: middle; }
+#table .badge.on circle { fill: var(--accent); }
+
+/* ── The plushes ─────────────────────────────────────────────────────────
+   Soft and round, outlined gently, with blush. Their moods are classes on .plush. */
+#table .plush { transform-box: fill-box; transform-origin: 50% 90%; }
+#table .plush .fur, #table .plush .face { stroke: #5a4a3e; stroke-width: 1.6; stroke-linejoin: round; }
+#table .orange { fill: #f4ac64; }
+#table .white { fill: #fffaf2; }
+#table .fur.red { fill: #d9462b; }
+#table .face { fill: #fff6ea; }
+#table .inner { fill: #f6b3bd; }
+#table .stripe { fill: none; stroke: #d98a3e; stroke-width: 2.4; stroke-linecap: round; }
+#table .plush .eye { fill: #2e2620; }
+#table .plush .eye.pink { fill: #d9466a; }
+#table .shine { fill: #fff; }
+#table .lid { fill: none; stroke: #2e2620; stroke-width: 2; stroke-linecap: round; }
+#table .mouth, #table .whisker { fill: none; stroke: #5a4a3e; stroke-width: 1.5; stroke-linecap: round; }
+#table .whisker { stroke-width: 1; opacity: 0.6; }
+#table .nose { fill: #e87a8a; }
+#table .blush { fill: #f58a9a; opacity: 0.5; }
+#table .paw { stroke: #5a4a3e; stroke-width: 1.4; }
+#table .paw.orange { fill: #f8c08a; }
+#table .paw.white { fill: #fffaf2; }
+#table .brow { fill: none; stroke: #2e2620; stroke-width: 2.2; stroke-linecap: round; }
+#table .wish { fill: #fff; stroke: #2e2620; stroke-width: 1.3; }
+#table .gold { fill: none; stroke: #f2c14e; stroke-width: 2.4; stroke-linecap: round; }
+#table .fuku { font: 700 12px 'Yu Mincho', 'Hiragino Mincho ProN', serif; fill: #f2c14e; text-anchor: middle; }
+#table .mark { stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; }
+#table .mark-dot { fill: var(--accent); }
+#table .puff circle { fill: #fff; stroke: #9a8f84; stroke-width: 1.2; }
+#table .zzz text { font: 600 11px var(--sans); fill: #8a9ac0; animation: zzz 2.2s ease-in-out infinite; animation-delay: calc(var(--i) * 0.4s); }
+#table .shut, #table .bang, #table .puff, #table .zzz { display: none; }
+
+/* Idle: a slow breath. A blink now and then. */
+#table .plush.idle { animation: breathe 3.4s ease-in-out infinite; }
+#table .plush.blink .open { display: none; }
+#table .plush.blink .shut { display: inline; }
+@keyframes breathe { 50% { transform: translateY(1.5px) scale(1.012, 0.988); } }
+/* Tap: a paw on the table, for a discard. */
+#table .plush.tap { animation: hop 0.45s var(--ease); }
+#table .plush.tap .paw.right { animation: tap 0.45s ease; transform-box: fill-box; transform-origin: center; }
+@keyframes tap { 40% { transform: translateY(5px); } }
+@keyframes hop { 40% { transform: translateY(-3px); } }
+/* Wow: eyes wide, a "!". */
+#table .plush.wow .bang { display: inline; animation: pop-in 0.3s var(--ease) both; }
+#table .plush.wow .open { transform-box: fill-box; transform-origin: center; transform: scale(1.35); }
+#table .plush.wow { animation: hop 0.5s var(--ease); }
+/* Pout: a puff of cloud, ears flopped (the rabbit's), cheeks pinker. */
+#table .plush.pout .puff { display: inline; animation: puff 1.4s ease-in-out infinite; }
+#table .plush.pout .blush { opacity: 0.85; }
+#table .plush.pout .ear.left { transform: rotate(-52deg); transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.4s var(--ease); }
+#table .plush.pout .ear.right { transform: rotate(46deg); transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.4s var(--ease); }
+#table .plush .ear { transition: transform 0.4s var(--ease); }
+@keyframes puff { 50% { transform: translate(-3px, -3px); } }
+/* Sleep: eyes shut, z z z, a slow nod. */
+#table .plush.sleep .open { display: none; }
+#table .plush.sleep .shut, #table .plush.sleep .zzz { display: inline; }
+#table .plush.sleep { animation: nod 2.6s ease-in-out infinite; }
+@keyframes nod { 50% { transform: rotate(-4deg) translateY(2px); } }
+@keyframes zzz { 0% { opacity: 0; transform: translateY(4px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+/* Cheer: a happy hop, twice. */
+#table .plush.cheer { animation: cheer 0.8s var(--ease) 2; }
+@keyframes cheer { 30% { transform: translateY(-9px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } }
+
+/* ── The card: what the hand was ─────────────────────────────────────────── */
+.card { padding: 16px 18px 16px; border: 1px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 color-mix(in srgb, var(--ink) 8%, transparent); min-height: 120px; }
+.card.in { animation: card-in 0.45s var(--ease) both; }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px); } }
+.card-round { margin: 0; color: var(--accent); font-size: 12px; letter-spacing: 0.04em; }
+.card h2 { margin: 6px 0 0; font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.card-org { margin: 3px 0 0; color: var(--soft); font-size: 13px; }
+.card-hint { margin: 14px 0 0; color: var(--soft); font-size: 12px; }
+.card.pending h2, .card.pending .card-org { opacity: 0.65; }
+.yaku { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.yaku li { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--rule); }
+.yaku .kanji { grid-row: span 2; font: 600 22px 'Yu Mincho', 'Hiragino Mincho ProN', serif; color: var(--accent); }
+.yaku .romaji { font-weight: 500; font-size: 14px; }
+.yaku .gloss { color: var(--soft); font-size: 12px; }
+.story { margin: 10px 0 0; font-size: 14px; line-height: 1.5; }
+.renchan { margin: 8px 0 0; color: var(--soft); font-size: 13px; }
+.card h3 { margin: 16px 0 6px; color: var(--soft); font-size: 11px; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }
+.did { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.did li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 13px; line-height: 1.45; cursor: default; }
+.did .num { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 600; }
+.did li:hover .num { background: var(--accent); }
+.card-nav { display: flex; gap: 8px; margin-top: 16px; }
+.card-nav button { font: inherit; font-size: 13px; padding: 9px 12px; cursor: pointer; border: 1px solid var(--ink); background: none; color: var(--ink); }
+.card-nav .next { flex: 1; background: var(--ink); color: var(--paper); text-align: left; }
+.card-nav .next:hover, .card-nav .next:focus-visible { background: var(--accent); border-color: var(--accent); outline: none; }
+.card-nav .again { color: var(--soft); border-color: var(--rule); }
+.card-nav .again:hover, .card-nav .again:focus-visible { color: var(--ink); border-color: var(--ink); outline: none; }
+.sound { font-size: 11px; padding: 5px 9px; background: none; color: var(--soft); border: 1px solid var(--rule); border-radius: 999px; cursor: pointer; }
+.sound:hover, .sound:focus-visible { color: var(--ink); border-color: var(--ink); outline: none; }
 
 /* The work, as text. */
 .jobs { margin-top: 40px; }
@@ -46,8 +180,16 @@ figcaption li { margin: 1px 0; }
 .jobs ul { margin: 6px 0 0; padding-left: 16px; color: var(--soft); font-size: 13px; }
 .jobs ul li { margin: 2px 0; }
 
-/* On a phone the whole sheet is shown small, so the schedule's type is set larger to read the same. */
-#sheet.tall .mark { font-size: 21px; }
-#sheet.tall .title { font-size: 31px; }
-#sheet.tall .org { font-size: 25px; }
-#sheet.tall .tag text { font-size: 13px; }
+/* A narrow screen: the table, then the card under it. */
+@media (max-width: 760px) {
+    .game { grid-template-columns: 1fr; grid-template-areas: 'rounds' 'board' 'card' 'sound'; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #table .plush, #table .plush * { animation: none !important; }
+    .card.in, .dora-note.in { animation: none; }
+}
+
+/* The picture the house shows through the door: the table alone. */
+html.poster .game { grid-template-columns: 1fr; grid-template-areas: 'board'; }
+html.poster .rounds, html.poster .card, html.poster .sound { display: none; }
+html.poster .board { width: min(100%, calc(88vh * 760 / 780)); margin: 0 auto; }

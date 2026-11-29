@@ -25,11 +25,11 @@ export const WORKS = [
     {
         id: 'experience',
         title: 'Experience',
-        line: 'Where I have worked, drawn as a house built in phases, with its roof still going up.',
-        tags: ['drafting', 'svg', 'kept on real time'],
+        line: 'Where I have worked, played as a game of riichi mahjong with three plushes: each job a hand, the one I am in now still being played.',
+        tags: ['mahjong', 'svg', 'web audio'],
         year: 2026,
         href: 'experience/',
-        poster: 'works/experience/poster.png',            // the drawing on the table, as you see it when the door opens
+        poster: 'works/experience/poster.png',            // the table, as you see it when the door opens
         posterTall: 'works/experience/poster-tall.png'
     }
 ];

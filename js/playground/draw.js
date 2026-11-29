@@ -1,8 +1,8 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1954';
-import { wallsOf } from './geometry.js?v=20261128-1954';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261128-1954';
+import { WALL_H } from './house.js?v=20261128-2020';
+import { wallsOf } from './geometry.js?v=20261128-2020';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261128-2020';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.

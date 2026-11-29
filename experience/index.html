@@ -7,11 +7,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Experience · khmurakami</title>
-<meta name="description" content="Where Kalani Murakami has worked, drawn as a house built in phases: a foundation, a first post, a wing of my own, the main frame, and a roof still going up.">
+<meta name="description" content="Kalani Murakami's work, played as a game of riichi mahjong with three plushes: each job a hand, the one now still being played.">
 <meta name="theme-color" content="#f1efe9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Experience · khmurakami">
-<meta property="og:description" content="Where I have worked, drawn as a house built in phases.">
+<meta property="og:description" content="Where I have worked, played as a game of riichi mahjong: each job a hand.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://khmurakami.github.io/experience/">
 <!-- The red seal, 村上: the site's mark (scripts/icons.py draws every size). -->
@@ -22,26 +22,29 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <!-- Which room of the house this is: the way back out, and the eyes. -->
-<script src="../js/wayfinding.js?v=20261128-1954" data-room="experience" data-name="Experience" data-wake="lids"></script>
-<link rel="stylesheet" href="../css/paper.css?v=20261128-1954">
-<link rel="stylesheet" href="../css/work.css?v=20261128-1954">
-<link rel="stylesheet" href="../css/experience.css?v=20261128-1954">
+<script src="../js/wayfinding.js?v=20261128-2020" data-room="experience" data-name="Experience" data-wake="lids"></script>
+<link rel="stylesheet" href="../css/paper.css?v=20261128-2020">
+<link rel="stylesheet" href="../css/work.css?v=20261128-2020">
+<link rel="stylesheet" href="../css/experience.css?v=20261128-2020">
 </head>
 <body>
     <header class="head">
         <span class="seal" aria-hidden="true">村上</span>
         <div>
             <h1>Experience</h1>
-            <p>Where I have worked, drawn as a house built in phases, each with its revision mark.</p>
+            <p>Where I have worked, played as a game of riichi mahjong: each job a hand, and the one I'm in now still being played.</p>
         </div>
     </header>
 
     <main>
-        <figure class="sheet">
-            <svg id="sheet" role="img" aria-label="A construction drawing of a house built in phases: school is the foundation, a first job the first post, a company I founded a wing of its own, the main job the frame, and the job I'm in now the roof, still going up. The same jobs are listed below."></svg>
-            <figcaption id="caption" aria-live="polite">
-                <span class="mono">Δ</span> a revision: one phase of the work · <span class="dash" aria-hidden="true"></span> still to be built · point at a part, or its note, to read it
-            </figcaption>
+        <figure class="game">
+            <nav id="rounds" class="rounds" aria-label="The hands"></nav>
+            <div class="board">
+                <svg id="table" role="img" aria-label="A mahjong table seen from my seat, with three plushes from the crane game playing: a cat, a moon rabbit and a daruma. Each job is a hand, played from the deal to the win; the job I'm in now is still being played. The same jobs are listed below."></svg>
+                <p id="dora-note" class="dora-note" role="status" hidden></p>
+            </div>
+            <section id="card" class="card" aria-live="polite"></section>
+            <button type="button" id="sound" class="sound mono" aria-pressed="true">♪ sound on</button>
         </figure>
 
         <section class="jobs" aria-labelledby="jobs-title">
@@ -55,6 +58,6 @@
         <a href="https://github.com/khmurakami" rel="noopener noreferrer">GitHub ↗</a>
     </footer>
 
-    <script type="module" src="../js/experience/page.js?v=20261128-1954"></script>
+    <script type="module" src="../js/experience/page.js?v=20261128-2020"></script>
 </body>
 </html>

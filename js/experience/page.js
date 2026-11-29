@@ -1,29 +1,21 @@
-// The Experience room: reads the record, draws the house built in phases, and lists the
-// same jobs under it as plain text.
+// The Experience room: my jobs as a game of riichi mahjong, played at a table with three
+// plushes from the crane game. The seat draw is where I studied; then each job is a hand,
+// oldest first, and the job I'm in now is still being played. The jobs are listed again
+// under the table as plain text.
 
-import { shown } from '../record.js?v=20261128-1954';
-import { layout } from './build.js?v=20261128-1954';
-import { paint } from './paint.js?v=20261128-1954';
+import { shown } from '../record.js?v=20261128-2020';
+import { game, doraFacts } from './hands.js?v=20261128-2020';
+import { Table } from './table.js?v=20261128-2020';
+import * as sound from './sound.js?v=20261128-2020';
 
-const svg = document.getElementById('sheet'), caption = document.getElementById('caption'), list = document.getElementById('jobs');
-const key = caption.innerHTML;
-// A tall screen puts the notes under the building; a wide one beside it.
-const tall = matchMedia('(max-aspect-ratio: 4/5)');
+const svg = document.getElementById('table'), card = document.getElementById('card'), nav = document.getElementById('rounds');
+const list = document.getElementById('jobs'), note = document.getElementById('dora-note'), soundBtn = document.getElementById('sound');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const month = m => (m === 'present' ? 'now' : m.replace('-', '.'));
 
-/** The caption under the drawing: the phase pointed at, with what I did there, or the key. */
-function show(p) {
-    if (!p) { caption.innerHTML = key; return; }
-    const head = el('p');
-    head.append(el('strong', p.title), ` · ${p.org} · ${p.when}`);
-    const did = el('ul');
-    for (const h of p.highlights || []) did.append(el('li', h));
-    caption.replaceChildren(head, did);
-}
-
-/** The jobs and the school, newest first, as text: what the drawing shows, readably. */
+/** The jobs and the school, newest first, as text: what the table shows, readably. */
 function writeList(record) {
-    const r = shown(record), month = m => (m === 'present' ? 'now' : m.replace('-', '.'));
+    const r = shown(record);
     const items = [
         ...r.experience.map(e => ({ title: e.title, org: e.org, when: `${month(e.start)} – ${month(e.end)}`, highlights: e.highlights })),
         ...r.education.map(e => ({ title: e.degree, org: e.school, when: String(e.year), highlights: [] }))
@@ -38,21 +30,126 @@ function writeList(record) {
     }));
 }
 
-let record;
-function draw(animate) { paint(svg, layout(record, { hang: tall.matches ? 'tall' : 'wide' }), { onPoint: show, animate }); }
+let G, table, at = -1, facts = [], factAt = 0;
+const scenes = () => [G.seat ? { seat: true, ...G.seat } : null, ...G.hands].filter(Boolean);
 
-// ?poster: the drawing alone, finished, for the picture the house shows through the door.
+/** The chips along the top: one per hand, to jump to it. */
+function writeNav() {
+    nav.replaceChildren(...scenes().map((s, i) => {
+        const b = el('button', s.round.short, 'chip');
+        b.type = 'button';
+        b.setAttribute('aria-label', s.seat ? 'The seat draw' : `${s.round.en}: ${s.job.title}, ${s.job.org}`);
+        if (s.present) b.classList.add('live');
+        b.addEventListener('click', () => go(i));
+        return b;
+    }));
+}
+
+/** The card beside the table: while a hand plays, just its round and the job; once it's done, the rest. */
+function writeCard(s, done) {
+    const head = [el('p', s.seat ? `${s.round.jp} · ${s.round.en}` : `${s.round.jp} · ${s.round.en}`, 'card-round mono')];
+    if (s.seat) {
+        head.push(el('h2', s.school.degree), el('p', `${s.school.school} · ${s.school.year}`, 'card-org'));
+    } else {
+        head.push(el('h2', s.job.title), el('p', `${s.job.org} · ${month(s.job.start)} – ${month(s.job.end)}`, 'card-org'));
+    }
+    card.replaceChildren(...head);
+    card.classList.toggle('pending', !done);
+    if (!done) { card.append(el('p', 'Tap the table to skip ahead.', 'card-hint')); return; }
+    if (s.seat) {
+        card.append(el('p', 'Where I sat down at the table. I drew 東, east, so I deal first.', 'story'));
+    } else {
+        const yaku = el('ul', '', 'yaku');
+        for (const [jp, ro, en] of s.yaku.names) {
+            const li = el('li');
+            li.append(el('span', jp, 'kanji'), el('span', ro, 'romaji'), el('span', en, 'gloss'));
+            yaku.append(li);
+        }
+        card.append(yaku, el('p', s.yaku.story, 'story'));
+        if (s.round.honba) card.append(el('p', `Same seat, one more stick: a renchan. Promoted at ${s.job.org}.`, 'renchan'));
+        card.append(el('h3', s.present ? 'What I’m doing' : 'What I did', 'mono'));
+        const did = el('ol', '', 'did');
+        for (const d of s.did) {
+            const li = el('li');
+            li.dataset.set = d.set;
+            li.append(el('span', String(d.set + 1), 'num'), el('span', d.text));
+            li.addEventListener('pointerenter', () => table.light(d.set));
+            li.addEventListener('pointerleave', () => table.light(-1));
+            did.append(li);
+        }
+        card.append(did);
+    }
+    const row = el('div', '', 'card-nav');
+    const again = el('button', '↺ Again', 'again'); again.type = 'button'; again.addEventListener('click', () => go(at));
+    row.append(again);
+    if (at < scenes().length - 1) {
+        const next = el('button', at === 0 && G.seat ? 'First hand →' : 'Next hand →', 'next'); next.type = 'button';
+        next.addEventListener('click', () => go(at + 1));
+        row.append(next);
+    }
+    card.append(row);
+    card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+}
+
+/** Plays scene `i`: the seat draw or a hand. */
+async function go(i) {
+    const all = scenes();
+    at = Math.max(0, Math.min(all.length - 1, i));
+    [...nav.children].forEach((b, k) => b.setAttribute('aria-current', k === at ? 'step' : 'false'));
+    const s = all[at], mine = at;
+    writeCard(s, false);
+    const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (s.seat) await table.seat(); else await table.play(s, { instant });
+    if (mine === at) writeCard(s, true);
+}
+
+// ── The dora tile: turn it over for a little fact ────────────────────────
+const DORA = ['z5', 'z6', 'z7', 'p0', 's0', 'm0', 's1', 'z1'];
+async function turnDora() {
+    const fact = facts[factAt % facts.length], t = DORA[factAt % DORA.length];
+    factAt++;
+    await table.turnDora(t);
+    note.textContent = fact;
+    note.hidden = false;
+    const f = svg.getBoundingClientRect(), d = table.dora.getBoundingClientRect(), box = svg.parentElement.getBoundingClientRect();
+    note.style.left = `${Math.min(box.width - 220, Math.max(0, d.left - box.left - 100))}px`;
+    note.style.top = `${d.bottom - box.top + 8}px`;
+    void f;
+    note.classList.remove('in'); void note.offsetWidth; note.classList.add('in');
+    // It folds away again after a while, so the table can be seen.
+    clearTimeout(turnDora.later);
+    turnDora.later = setTimeout(() => { note.hidden = true; }, 5000);
+}
+
+// ── Sound on and off ─────────────────────────────────────────────────────
+const showSound = () => { soundBtn.textContent = sound.isOn() ? '♪ sound on' : '♪ sound off'; soundBtn.setAttribute('aria-pressed', String(sound.isOn())); };
+soundBtn.addEventListener('click', () => { sound.setOn(!sound.isOn()); showSound(); });
+showSound();
+
+addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowRight') go(at + 1);
+    else if (e.key === 'ArrowLeft') go(at - 1);
+});
+
+// ?poster: the table alone, a hand finished, for the picture the house shows through the door.
 const posterView = new URLSearchParams(location.search).has('poster');
 if (posterView) document.documentElement.classList.add('poster');
-// Coming in from the house you sat down at the drafting table with your eyes shut:
-// they open on the blank sheet, and then the house is drawn.
+// Coming in from the house you sat down at the table with your eyes shut: they open, and the seats are drawn.
 const eyes = window.Wayfinding ? window.Wayfinding.open() : Promise.resolve();
 
 Promise.all([fetch('../data/record.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), eyes])
-    .then(([data]) => {
-        record = data;
+    .then(([record]) => {
         writeList(record);
-        draw(!posterView);
-        tall.addEventListener('change', () => draw(false));
+        G = game(record);
+        facts = doraFacts(record);
+        factAt = Math.floor(Math.random() * facts.length);
+        table = new Table(svg, { onSkip: () => {} });
+        table.done = () => writeCard(scenes()[at], true);
+        table.dora.addEventListener('click', turnDora);
+        table.dora.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turnDora(); } });
+        writeNav();
+        if (posterView) { at = scenes().length - 2; table.play(scenes()[at], { instant: true }); return; }
+        go(0);
     })
-    .catch(() => { caption.textContent = 'The drawing could not be loaded.'; });
+    .catch(e => { card.textContent = 'The table could not be set.'; console.error(e); });
