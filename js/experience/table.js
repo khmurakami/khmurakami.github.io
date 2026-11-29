@@ -10,10 +10,10 @@
 //
 //   const t = new Table(stage); await t.walkIn(); await t.play(hand); t.look(0, 0)
 
-import { add, face } from './tiles.js?v=20261128-2045';
-import { plush, mood } from './pets.js?v=20261128-2045';
-import * as sound from './sound.js?v=20261128-2045';
-import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261128-2045';
+import { add, face } from './tiles.js?v=20261129-0110';
+import { plush, mood } from './pets.js?v=20261129-0110';
+import * as sound from './sound.js?v=20261129-0110';
+import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261129-0110';
 
 const CANCEL = Symbol('cancel');
 const R = 1500, FLOOR = 470, CEIL = -1150;      // the room: half its width, the floor and ceiling heights
@@ -126,9 +126,17 @@ export class Table {
 
     // ── The camera ───────────────────────────────────────────────────────
     fit() {
-        const v = VIEWS[this.kind], k = this.stage.clientWidth / v.w;
+        const v = VIEWS[this.kind], W = this.stage.clientWidth;
         this.view.style.width = `${v.w}px`; this.view.style.height = `${v.h}px`;
         this.view.style.perspective = `${v.p}px`;
+        if (document.documentElement.classList.contains('poster')) {
+            // The picture the house shows through the door fills the screen, as the doorway does.
+            const H = innerHeight, k = Math.max(W / v.w, H / v.h);
+            this.view.style.transform = `translate(${(W - v.w * k) / 2}px, ${(H - v.h * k) / 2}px) scale(${k})`;
+            this.stage.style.height = `${H}px`;
+            return;
+        }
+        const k = W / v.w;
         this.view.style.transform = `scale(${k})`;
         this.stage.style.height = `${v.h * k}px`;
     }
@@ -169,15 +177,32 @@ export class Table {
             requestAnimationFrame(step);
         });
     }
-    /** Walking in: your eyes open at the door, you cross to the table, and sit down. */
+    /** Standing in the doorway, facing the table: where the house left you, and the picture it shows through the door. */
+    atDoor() {
+        this.lookAt = { yaw: 0, pitch: 0 }; this.peek = { yaw: 0, pitch: 0 };
+        Object.assign(this.cam, VIEWS[this.kind].door); this.render();
+    }
+    /** Walking in: from the doorway, where your eyes opened, you cross to the table and sit down. */
     async walkIn({ instant = false } = {}) {
         const v = VIEWS[this.kind];
         if (instant) { Object.assign(this.cam, v.seat); this.render(); return; }
-        Object.assign(this.cam, v.door); this.render();
+        this.atDoor();
         await new Promise(r => setTimeout(r, 350));
         await this.move({ z: v.seat.z + 140, y: v.door.y + 10, pitch: v.door.pitch + 6 }, 1900, { bob: 9 });
         mood(this.pets.usagi, 'cheer', 900); sound.pop();
         await this.move({ ...v.seat }, 900);
+    }
+    /**
+     * Leaving: you get up from the table and step back to the doorway, still facing the room,
+     * so the house can open your eyes there and slide the door shut. Returns how long it takes.
+     */
+    walkOut() {
+        const v = VIEWS[this.kind];
+        this.look(0, 0, 500);
+        this.peek = { yaw: 0, pitch: 0 };
+        this.move({ x: 0, yaw: 0, y: v.door.y + 10, z: v.seat.z + 140, pitch: v.door.pitch + 6 }, 650)
+            .then(() => this.move({ ...v.door }, 1250, { bob: 9 }));
+        return 1950;
     }
 
     // ── The room ─────────────────────────────────────────────────────────

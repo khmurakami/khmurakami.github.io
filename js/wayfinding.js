@@ -10,8 +10,9 @@
  *    A work in the garden (data-wake="paper") has no door and no closing eyes: you
  *    leaned into the tree and the drawing went to bare paper, so the page starts as
  *    bare paper, and the page itself takes the tree up from there (Wayfinding.reveal()
- *    lets the paper go). Leaving goes back to paper; a page can set
- *    Wayfinding.beforeLeave() to do something first, returning how long it takes.
+ *    lets the paper go). Leaving goes back to paper. Either way, a page can set
+ *    Wayfinding.beforeLeave() to do something first (walk you back to its door),
+ *    returning how long it takes.
  *  - A small plan of the house sits in the corner, drawn from the house's own
  *    data, this room marked "you are here". Click it and you leave the way you
  *    came: the eyes close, and the house opens them inside this room, then walks
@@ -48,6 +49,11 @@
             if (r.id === ROOM) shape('circle', { cx: r.x + r.w / 2, cy: r.y + r.h / 2, r: 0.42, class: 'dot' });
         });
         shape('line', { x1: 0, y1: HOUSEPLAN.h, x2: HOUSEPLAN.w, y2: HOUSEPLAN.h, class: 'edge' });
+        // Places on the veranda: a work you sit down to, out on the boards.
+        (HOUSEPLAN.veranda || []).filter(function (s) { return s.work; }).forEach(function (s) {
+            shape('rect', { x: s.x + 0.1, y: s.y + 0.1, width: s.w - 0.2, height: s.h - 0.2, class: s.id === ROOM ? 'here' : 'lived' });
+            if (s.id === ROOM) shape('circle', { cx: s.x + s.w / 2, cy: s.y + s.h / 2, r: 0.3, class: 'dot' });
+        });
         // Works that grow in the garden, past the veranda: a circle for the tree.
         HOUSEPLAN.garden.filter(function (g) { return g.work; }).forEach(function (g) {
             shape('circle', { cx: g.x, cy: g.y, r: g.r, class: g.id === ROOM ? 'here' : 'lived' });
@@ -84,11 +90,22 @@
         var href = HOUSE + '?from=' + ROOM;
         if (still) { location.href = href; return; }
         if (paper) { try { sessionStorage.setItem('leaving-by', 'paper'); } catch (err) { /* fine */ } }
-        var ms = 420;
-        if (paper) ms = (window.Wayfinding.beforeLeave && window.Wayfinding.beforeLeave()) || 650;
-        root.classList.add(paper ? 'leaving-paper' : 'leaving-room');
-        setTimeout(function () { location.href = href; }, ms);
+        if (leaving) return;
+        leaving = true;
+        if (paper) {
+            var ms = (window.Wayfinding.beforeLeave && window.Wayfinding.beforeLeave()) || 650;
+            root.classList.add('leaving-paper');
+            setTimeout(function () { location.href = href; }, ms);
+            return;
+        }
+        // A room can walk you back to its door first (beforeLeave says how long); then the eyes close.
+        var walk = (window.Wayfinding.beforeLeave && window.Wayfinding.beforeLeave()) || 0;
+        setTimeout(function () {
+            root.classList.add('leaving-room');
+            setTimeout(function () { location.href = href; }, 420);
+        }, walk);
     }
+    var leaving = false;
 
     /** Opens the eyes, if they're shut: resolves once they're open. */
     function open() {
@@ -111,5 +128,5 @@
         // The page's own way back to the house leaves the same way.
         document.querySelectorAll('a[href="../"]').forEach(function (a) { a.addEventListener('click', leave); });
     });
-    addEventListener('pageshow', function (e) { if (e.persisted) root.classList.remove('leaving-room', 'eyes-shut'); });
+    addEventListener('pageshow', function (e) { if (e.persisted) { leaving = false; root.classList.remove('leaving-room', 'leaving-paper', 'eyes-shut'); } });
 })();

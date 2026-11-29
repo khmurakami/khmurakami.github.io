@@ -3,10 +3,10 @@
 // oldest first, and the job I'm in now is still being played. The jobs are listed again
 // under the table as plain text.
 
-import { shown } from '../record.js?v=20261128-2045';
-import { game, doraFacts } from './hands.js?v=20261128-2045';
-import { Table } from './table.js?v=20261128-2045';
-import * as sound from './sound.js?v=20261128-2045';
+import { shown } from '../record.js?v=20261129-0110';
+import { game, doraFacts } from './hands.js?v=20261129-0110';
+import { Table } from './table.js?v=20261129-0110';
+import * as sound from './sound.js?v=20261129-0110';
 
 const stage = document.getElementById('stage'), card = document.getElementById('card'), nav = document.getElementById('rounds');
 const list = document.getElementById('jobs'), note = document.getElementById('dora-note'), soundBtn = document.getElementById('sound');
@@ -131,11 +131,25 @@ addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft') go(at - 1);
 });
 
-// ?poster: the table alone, a hand finished, for the picture the house shows through the door.
+// ?poster: the room from its doorway, for the picture the house shows through the door.
 const posterView = new URLSearchParams(location.search).has('poster');
 if (posterView) document.documentElement.classList.add('poster');
-// Coming in from the house you sat down at the table with your eyes shut: they open, and the seats are drawn.
+// The house walked you to the doorway and you blinked: the room is set before your eyes open on it,
+// from the same doorway the house's picture showed.
+table = new Table(stage);
+table.done = () => writeCard(scenes()[at], true);
+table.dora.addEventListener('click', turnDora);
+table.dora.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turnDora(); } });
+table.atDoor();
 const eyes = window.Wayfinding ? window.Wayfinding.open() : Promise.resolve();
+// Leaving, you get up and step back to the doorway before you blink; the house opens your eyes there.
+// If the room is scrolled out of sight there's nothing to watch, so you just go.
+if (window.Wayfinding && !posterView) {
+    window.Wayfinding.beforeLeave = () => {
+        const r = stage.getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+        return seen > r.height * 0.5 ? table.walkOut() : 0;
+    };
+}
 
 Promise.all([fetch('../data/record.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), eyes])
     .then(async ([record]) => {
@@ -143,14 +157,10 @@ Promise.all([fetch('../data/record.json').then(r => { if (!r.ok) throw new Error
         G = game(record);
         facts = doraFacts(record);
         factAt = Math.floor(Math.random() * facts.length);
-        table = new Table(stage);
-        table.done = () => writeCard(scenes()[at], true);
-        table.dora.addEventListener('click', turnDora);
-        table.dora.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turnDora(); } });
         writeNav();
+        if (posterView) return;
         const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (posterView) { await table.walkIn({ instant: true }); at = scenes().length - 2; table.play(scenes()[at], { instant: true }); return; }
-        // In through the door, across the room, and down into your seat; then the seats are drawn.
+        // Across the room from the doorway, and down into your seat; then the seats are drawn.
         await table.walkIn({ instant: calm });
         go(0);
     })

@@ -29,7 +29,8 @@ export const WORKS = [
         tags: ['mahjong', 'svg', 'web audio'],
         year: 2026,
         href: 'experience/',
-        poster: 'works/experience/poster.png',            // the table, as you see it when the door opens
-        posterTall: 'works/experience/poster-tall.png'
+        poster: 'works/experience/poster.png',            // the room from its doorway, as you see it when the door opens
+        posterTall: 'works/experience/poster-tall.png',
+        doorway: true                                     // the room walks you in from its doorway, so the house stops there
     }
 ];

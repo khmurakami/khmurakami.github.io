@@ -251,5 +251,6 @@
 
 /* The picture the house shows through the door: the room alone. */
 html.poster .rounds, html.poster .card, html.poster .sound, html.poster .look-hint { display: none; }
-html.poster .stage { border: 0; }
+html.poster body > :not(main), html.poster .jobs { display: none; }
+html.poster .stage { position: fixed; inset: 0; z-index: 10; border: 0; }
 .card:empty { display: none; }
