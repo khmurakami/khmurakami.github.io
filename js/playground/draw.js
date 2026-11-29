@@ -1,28 +1,10 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
-// rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261129-0216';
-import { wallsOf } from './geometry.js?v=20261129-0216';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-0216';
-
-// Line weights. `world` weights are in u (cut walls have real thickness);
-// the rest are in pixels, thickening a little as you zoom in.
-const STYLE = {
-    outer: { world: 0.15, ink: 'ink' }, inner: { world: 0.085, ink: 'ink' },
-    door: { px: 1.3, ink: 'ink' }, shoji: { px: 0.9, ink: 'ink' }, edge: { px: 1, ink: 'soft' },
-    post: { px: 1, ink: 'ink', fill: true }, board: { px: 0.5, ink: 'faint' },
-    mat: { px: 0.8, ink: 'soft' }, 'mat-planned': { px: 0.7, ink: 'faint' }, heri: { px: 1.6, ink: 'ink', alpha: 0.5 },
-    hatch: { px: 0.5, ink: 'faint' }, hidden: { px: 0.8, ink: 'soft' },
-    thing: { px: 1.1, ink: 'ink' }, 'thing-fine': { px: 0.7, ink: 'ink' }, cat: { px: 1.2, ink: 'ink' },
-    garden: { px: 0.9, ink: 'soft' }, 'garden-fine': { px: 0.6, ink: 'faint' },
-    'plum-red': { px: 1, ink: 'accent', fill: true },   // the red plum blossom: work I led, as in the painting
-    dim: { px: 0.7, ink: 'soft' }, arrow: { px: 1.1, ink: 'ink' }
-};
-const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-
-export function palette() {
-    const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-    return { paper: v('--paper'), ink: v('--ink'), soft: v('--soft'), faint: v('--faint'), accent: v('--accent'), wash: v('--wash') };
-}
+// rooms standing up as paper walls, the crosshair, the compass. Its measures are in
+// style.js; its words are set by labels.js.
+import { WALL_H, HOUSE } from './house.js?v=20261129-1115';
+import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-1115';
+import { wallsOf } from './geometry.js?v=20261129-1115';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-1115';
 
 /** Draw part of a path: the first fraction f of its length. */
 function partial(g, cam, p, f, z = 0) {
@@ -70,84 +52,6 @@ export function drawPlan(g, cam, art, T, col, room) {
     g.globalAlpha = 1;
 }
 
-/**
- * The way to say a label that fits in `room` pixels: the full text at its own size first,
- * then the same text a little smaller, then each shorter version. Null if nothing fits.
- * `measure(text, size)` gives the width in pixels.
- */
-export function fitLabel(texts, sizes, room, measure) {
-    for (const text of texts) for (const size of sizes) if (measure(text, size) <= room) return { text, size };
-    return null;
-}
-
-/** Where a room's walls are across the screen, [left, right], whichever way the plan is turned. */
-function wallsAcross(cam, box) {
-    const xs = [[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]]
-        .map(([u, v]) => cam.project(u, v)).filter(Boolean).map(q => q[0]);
-    return xs.length < 4 ? null : [Math.min(...xs), Math.max(...xs)];
-}
-const MARGIN = 6;   // clean paper between a label and the wall
-
-/** An angle for text, turned by half a turn if needed so it never reads upside down. */
-export function upright(a) {
-    a = Math.atan2(Math.sin(a), Math.cos(a));   // into -π..π
-    return a > Math.PI / 2 + 1e-9 ? a - Math.PI : a < -Math.PI / 2 - 1e-9 ? a + Math.PI : a;
-}
-
-// The page's own font stacks (--sans, --mono in paper.css): the reader's fonts, nothing downloaded.
-const fontVar = (name, fallback) => (typeof document === 'undefined' ? fallback : getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback);
-const SANS = fontVar('--sans', 'ui-sans-serif, system-ui, sans-serif'), MONO = fontVar('--mono', 'ui-monospace, monospace');
-const FONT = { room: [500, SANS], mono: [400, MONO] };
-const font = (big, size) => `${big ? FONT.room[0] : FONT.mono[0]} ${size}px ${big ? FONT.room[1] : FONT.mono[1]}`;
-
-export function drawLabels(g, cam, art, T, col, room) {
-    g.textBaseline = 'middle';
-    // At a small scale a drawing keeps only its main words, as a printed plan would.
-    // A room's own name is a main word; whether it shows is up to whether it fits.
-    const s = cam.ppu * cam.zoom.v, keep = l => (l.kind === 'room' || l.kind === 'room-planned' ? true : l.kind === 'tiny' || l.kind === 'dim' ? s >= 46 : s >= 38);
-    const fadeOut = 1 - Math.min(1, cam.near * 3);
-    if (fadeOut <= 0) return;
-    for (const l of art.labels) {
-        if (!keep(l)) continue;
-        const f = ease((T - l.t) / 0.35);
-        if (f <= 0) continue;
-        const big = l.kind === 'room';
-        if ('letterSpacing' in g) g.letterSpacing = big ? '-0.01em' : '0.08em';
-        const q = cam.project(l.x, l.y);
-        if (!q) continue;
-        let [x, y0] = q, y = y0 + (l.dy || 0);
-        let full = l.text, size = big ? 15 : 10;
-        const walls = l.box && wallsAcross(cam, l.box);
-        if (walls) {
-            // Said the shortest way needed to fit between the walls, then slid off a wall it would cross.
-            const measure = (t, px) => { g.font = font(big, px); return g.measureText(t).width; };
-            const fit = fitLabel([l.text, ...(l.fits || [])], big ? [15, 13, 12] : [10, 9], walls[1] - walls[0] - 2 * MARGIN, measure);
-            if (!fit) continue;
-            ({ text: full, size } = fit);
-            const half = measure(full, size) / 2;
-            x = Math.min(Math.max(x, walls[0] + MARGIN + half), walls[1] - MARGIN - half);
-            // And never past the sheet's border, whose inner line is about 24 px in from each side.
-            if (cam.w > 0) x = Math.min(Math.max(x, 30 + half), cam.w - 30 - half);
-        }
-        const text = full.slice(0, Math.ceil(full.length * f));
-        g.font = font(big, size);
-        g.fillStyle = l.kind === 'room-planned' || l.kind === 'tiny' || l.kind === 'dim' ? col.soft : l.kind === 'sub' ? col.soft : col.ink;
-        g.globalAlpha = (l.room ? room(l.room) : room(null)) * fadeOut;
-        g.textAlign = l.align || 'center';
-        // Words sit on a patch of clean paper, as on a real drawing, so lines never run through them.
-        if (l.kind !== 'dim' || !l.turn) {
-            const m = g.measureText(text), w = m.width + 8, h = size + 3, a = g.textAlign;
-            const x0 = a === 'right' ? x - w + 4 : a === 'left' ? x - 4 : x - w / 2;
-            const keep = g.fillStyle;
-            g.fillStyle = col.paper; g.fillRect(x0, y - h / 2, w, h); g.fillStyle = keep;
-        }
-        if (l.turn) { g.save(); g.translate(x, y); g.rotate(upright(-Math.PI / 2 + cam.base)); g.fillText(text, 0, 0); g.restore(); }
-        else g.fillText(text, x, y);
-    }
-    if ('letterSpacing' in g) g.letterSpacing = '0px';
-    g.globalAlpha = 1;
-}
-
 /** Where the sun is now, roughly, for wherever the visitor is: azimuth from north, and height. */
 export function sunNow(date = new Date()) {
     const h = date.getHours() + date.getMinutes() / 60;
@@ -191,7 +95,7 @@ export function drawSun(g, cam, sun, col, fade) {
 export function drawCompass(g, cam, sun, col, fade) {
     fade *= 1 - Math.min(1, cam.near * 3);
     if (fade <= 0) return;
-    const c = [11.25, -0.55], r = 0.42, R = r * 1.8;
+    const c = [HOUSE.compass.x, HOUSE.compass.y], r = HOUSE.compass.r, R = r * HOUSE.compass.reach;
     // Only when all of it is in front of the camera (on the way down into the house it may not be).
     if (!ok(...[[-R, -R], [R, -R], [R, R], [-R, R]].map(([x, y]) => cam.project(c[0] + x, c[1] + y)))) return;
     g.save(); g.globalAlpha = fade;
@@ -202,7 +106,7 @@ export function drawCompass(g, cam, sun, col, fade) {
     const [nx, ny] = cam.project(c[0], c[1] - r * 1.25), [sx, sy] = cam.project(c[0], c[1] + r * 0.6), [lx, ly] = cam.project(c[0] - 0.09, c[1]), [rx, ry] = cam.project(c[0] + 0.09, c[1]);
     g.fillStyle = col.ink; g.beginPath(); g.moveTo(nx, ny); g.lineTo(rx, ry); g.lineTo(sx, sy); g.lineTo(lx, ly); g.closePath(); g.fill();
     const [tx, ty] = cam.project(c[0], c[1] - r * 1.65);
-    g.font = `400 10px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', tx, ty);
+    g.font = `400 ${Math.round(10 * textUp(cam.ppu * cam.zoom.v))}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', tx, ty);
     // The sun's path from east to west through the south, and the sun.
     g.setLineDash([2, 3]); g.strokeStyle = col.accent; g.beginPath();
     for (const k of pts(24)) { const a = (90 + k * 180) * Math.PI / 180, [x, y] = cam.project(c[0] + Math.sin(a) * r * 1.35, c[1] - Math.cos(a) * r * 1.35); g.lineTo(x, y); }

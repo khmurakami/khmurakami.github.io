@@ -9,6 +9,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
    room's panel sit in its corners, inside the inner line. --edge is the outer margin,
    --strip the band the zone references are written in. */
 :root { --edge: 10px; --strip: 14px; --inner: calc(var(--edge) + var(--strip)); }
+/* The title block's measures, in one place: a larger screen sets them larger (below). */
+:root {
+    --tb-w: 300px; --tb-pad-y: 9px; --tb-pad-x: 12px;
+    --tb-name: 16px; --tb-text: 12px; --tb-note: 11.5px; --tb-small: 11px; --tb-mono: 10px; --tb-of: 9px;
+    --tb-seal: 34px; --tb-seal-font: 13px; --tb-ref: 19px; --tb-date: 62px; --tb-key: 28px; --tb-panel-title: 18px; --tb-panel-text: 13px;
+}
 .sheet-frame {
     position: fixed; z-index: 2; pointer-events: none;
     top: max(var(--edge), env(safe-area-inset-top)); right: max(var(--edge), env(safe-area-inset-right));
@@ -34,28 +40,30 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .titleblock {
     /* Just inside the inner line, so the sheet's own line is its right and bottom edge. */
     position: fixed; z-index: 3; right: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-right) + var(--strip) + 1.5px)); bottom: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-bottom) + var(--strip) + 1.5px));
-    width: 300px; border: 1px solid var(--ink); border-right: 0; border-bottom: 0; background: var(--paper);
+    width: var(--tb-w); border: 1px solid var(--ink); border-right: 0; border-bottom: 0; background: var(--paper);
     animation: settle 0.9s var(--ease) 0.3s both;
 }
-.titleblock > * { border-top: 1px solid var(--ink); padding: 9px 12px; margin: 0; }
+.titleblock > * { border-top: 1px solid var(--ink); padding: var(--tb-pad-y) var(--tb-pad-x); margin: 0; }
+.titleblock .mono, #room-panel .mono { font-size: var(--tb-mono); }
+.tb-head .seal { width: var(--tb-seal); height: var(--tb-seal); font-size: var(--tb-seal-font); }
 .titleblock > *:first-child { border-top: 0; }
 .tb-head { display: flex; gap: 12px; align-items: center; }
-.tb-head h1, .tb-head .tb-name { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; }
-.tb-head p { margin: 1px 0 0; color: var(--soft); font-size: 12px; }
-.tb-head .tb-of { margin: 0 0 1px; color: var(--soft); font-size: 9px; }
-.tb-head .tb-role { margin-top: 2px; color: var(--ink); font-size: 12px; }
+.tb-head h1, .tb-head .tb-name { margin: 0; font-size: var(--tb-name); font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; }
+.tb-head p { margin: 1px 0 0; color: var(--soft); font-size: var(--tb-text); }
+.tb-head .tb-of { margin: 0 0 1px; color: var(--soft); font-size: var(--tb-of); }
+.tb-head .tb-role { margin-top: 2px; color: var(--ink); font-size: var(--tb-text); }
 .tb-head .tb-name { color: var(--ink); }
 .tb-label { margin: 0; color: var(--soft); }
 /* General notes, numbered, as a drawing's are. */
 .tb-notes ol { margin: 5px 0 0; padding: 0; list-style: none; counter-reset: note; }
-.tb-notes li { counter-increment: note; display: grid; grid-template-columns: 18px 1fr; font-size: 11.5px; line-height: 1.4; color: var(--ink); }
+.tb-notes li { counter-increment: note; display: grid; grid-template-columns: calc(var(--tb-mono) * 1.8) 1fr; font-size: var(--tb-note); line-height: 1.4; color: var(--ink); }
 .tb-notes li + li { margin-top: 3px; }
-.tb-notes li::before { content: counter(note) "."; font: 400 10px/1.55 var(--mono); color: var(--soft); }
+.tb-notes li::before { content: counter(note) "."; font: 400 var(--tb-mono)/1.55 var(--mono); color: var(--soft); }
 /* References elsewhere, as a drawing marks a reference to another drawing: a tag in a circle. */
 .tb-refs { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .tb-refs .tb-label { margin-right: auto; }
-.tb-refs a { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); text-decoration: none; font-size: 12px; }
-.tb-refs i { font: 400 8px/1 var(--mono); letter-spacing: 0.02em; font-style: normal; width: 19px; height: 19px; border: 1px solid var(--ink); border-radius: 50%;
+.tb-refs a { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); text-decoration: none; font-size: var(--tb-text); }
+.tb-refs i { font: 400 8px/1 var(--mono); letter-spacing: 0.02em; font-style: normal; width: var(--tb-ref); height: var(--tb-ref); border: 1px solid var(--ink); border-radius: 50%;
     display: grid; place-items: center; background: linear-gradient(transparent calc(50% - 0.5px), var(--rule) calc(50% - 0.5px), var(--rule) calc(50% + 0.5px), transparent calc(50% + 0.5px)); }
 .tb-refs a:hover, .tb-refs a:focus-visible { color: var(--accent); outline: none; }
 .tb-refs a:hover i, .tb-refs a:focus-visible i { border-color: var(--accent); }
@@ -65,16 +73,19 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .tb-foot button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--soft); background: none; border: 0; padding: 0; cursor: pointer; }
 .tb-foot button:hover, .tb-foot button:focus-visible { color: var(--ink); outline: none; }
 .tb-grid { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 !important; }
-.tb-grid div { padding: 7px 12px; border-left: 1px solid var(--rule); }
+.tb-grid div { padding: calc(var(--tb-pad-y) - 2px) var(--tb-pad-x); border-left: 1px solid var(--rule); }
 .tb-grid div:first-child { border-left: 0; }
 .tb-grid dt { color: var(--soft); }
-.tb-grid dd { margin: 2px 0 0; font-size: 12px; }
+.tb-grid dd { margin: 2px 0 0; font-size: var(--tb-text); }
 .revs { width: 100%; border-collapse: collapse; }
 .revs caption { text-align: left; color: var(--soft); padding-bottom: 4px; }
-.revs td { padding: 2px 0; font-size: 12px; vertical-align: top; }
-.revs td:first-child { width: 28px; font-family: var(--mono); }
-.revs td:nth-child(2) { width: 62px; color: var(--soft); font-family: var(--mono); font-size: 11px; }
+.revs td { padding: 2px 0; font-size: var(--tb-text); vertical-align: top; }
+.revs td:first-child { width: var(--tb-key); font-family: var(--mono); }
+.revs td:nth-child(2) { width: var(--tb-date); color: var(--soft); font-family: var(--mono); font-size: var(--tb-small); }
 .revs tr.planned td { color: var(--soft); }
+/* A revision that's a work carries the same key as its name on the plan: its letter, in paper, on a red circle. */
+.revs tr:not(.planned) td:first-child { position: relative; z-index: 0; color: var(--paper); font-weight: 600; padding-left: 0.42em; }
+.revs tr:not(.planned) td:first-child::before { content: ''; position: absolute; z-index: -1; left: 0; top: 50%; width: 1.5em; height: 1.5em; transform: translateY(-50%); border-radius: 50%; background: var(--accent); }
 .revs a { color: inherit; text-decoration: none; }
 .revs a:hover, .revs a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .tb-foot { display: flex; justify-content: space-between; color: var(--soft); }
@@ -84,16 +95,16 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 body[data-place="room"] :is(.tb-notes, .tb-refs, .tb-contact, .tb-grid), body[data-place="leaving"] :is(.tb-notes, .tb-refs, .tb-contact, .tb-grid) { display: none; }
 /* Where to write: the contact line. */
 .tb-contact { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.tb-contact a { color: var(--ink); font-size: 12px; text-decoration: none; overflow-wrap: anywhere; text-align: right; }
+.tb-contact a { color: var(--ink); font-size: var(--tb-text); text-decoration: none; overflow-wrap: anywhere; text-align: right; }
 .tb-contact a:hover, .tb-contact a:focus-visible { color: var(--accent); outline: none; text-decoration: underline; text-underline-offset: 3px; }
 /* Where you are: a line in the title block that changes as you move. */
 .tb-here { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .tb-here .mono { color: var(--soft); }
-#here { font-size: 12px; font-weight: 500; }
+#here { font-size: var(--tb-text); font-weight: 500; }
 
 /* A room's panel: above the title block, in the same column. */
 #room-panel {
-    position: fixed; right: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-right) + var(--strip) + 1.5px)); top: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-top) + var(--strip) + 1.5px)); z-index: 5; width: 300px;
+    position: fixed; right: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-right) + var(--strip) + 1.5px)); top: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-top) + var(--strip) + 1.5px)); z-index: 5; width: var(--tb-w);
     background: var(--paper); border: 1px solid var(--ink); border-top: 0; border-right: 0; padding: 14px 14px 12px;
     opacity: 0; transform: translateY(8px); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
 }
@@ -101,13 +112,13 @@ body[data-place="room"] :is(.tb-notes, .tb-refs, .tb-contact, .tb-grid), body[da
 #room-panel[hidden] { display: none; }
 #room-panel .head { display: flex; gap: 10px; align-items: baseline; }
 #room-panel .n { color: var(--accent); }
-#room-panel h2 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.015em; }
+#room-panel h2 { margin: 0; font-size: var(--tb-panel-title); font-weight: 500; letter-spacing: -0.015em; }
 #room-panel img { display: block; width: 100%; height: auto; margin-top: 12px; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; border: 1px solid var(--rule); }
 #room-panel img[hidden] { display: none; }
-#room-panel .l { margin: 10px 0 0; color: var(--ink); font-size: 13px; }
+#room-panel .l { margin: 10px 0 0; color: var(--ink); font-size: var(--tb-panel-text); }
 #room-panel .m { margin: 6px 0 0; color: var(--soft); }
 #room-panel .actions { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
-#room-panel button { gap: 8px; font: inherit; font-size: 13px; cursor: pointer; padding: 9px 12px; border: 1px solid var(--ink); background: none; color: var(--ink); text-align: left; display: flex; justify-content: space-between; }
+#room-panel button { gap: 8px; font: inherit; font-size: var(--tb-panel-text); cursor: pointer; padding: 9px 12px; border: 1px solid var(--ink); background: none; color: var(--ink); text-align: left; display: flex; justify-content: space-between; }
 #room-panel button.in { background: var(--ink); color: var(--paper); }
 #room-panel button.in:hover, #room-panel button.in:focus-visible { background: var(--accent); border-color: var(--accent); }
 #room-panel button.back { border-color: var(--rule); color: var(--soft); justify-content: flex-start; gap: 8px; }
@@ -130,7 +141,7 @@ body[data-place="room"] :is(.tb-notes, .tb-refs, .tb-contact, .tb-grid), body[da
 .spec {
     position: absolute; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; outline: none;
     scrollbar-width: thin; scrollbar-color: var(--faint) transparent;
-    top: calc(var(--inner) + 1.5px); left: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px); right: calc(var(--inner) + 1.5px + 300px);
+    top: calc(var(--inner) + 1.5px); left: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px); right: calc(var(--inner) + 1.5px + var(--tb-w));
     padding: 28px 20px; display: grid; place-items: center; perspective: 1200px;
 }
 /* The card is an object on the table: it keeps its own colours in either theme, so it reads as a thing. */
@@ -219,6 +230,26 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
 @keyframes settle { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .titleblock, .sheet-frame { animation: none; } }
 
+/* A large wide screen: the title block is set larger, to be read at a glance from the chair,
+   and the drawing (sheet.js) takes the rest of the sheet. */
+@media (min-width: 1500px) and (min-height: 760px) and (min-aspect-ratio: 10 / 11) {
+    :root {
+        --tb-w: 360px; --tb-pad-y: 11px; --tb-pad-x: 15px;
+        --tb-name: 20px; --tb-text: 13.5px; --tb-note: 13px; --tb-small: 12px; --tb-mono: 11px; --tb-of: 10px;
+        --tb-seal: 40px; --tb-seal-font: 15px; --tb-ref: 21px; --tb-date: 70px; --tb-key: 30px; --tb-panel-title: 21px; --tb-panel-text: 14px;
+    }
+}
+/* A very large screen (a big monitor): one step larger again. */
+@media (min-width: 2200px) and (min-height: 1100px) and (min-aspect-ratio: 10 / 11) {
+    :root {
+        --strip: 16px;
+        --tb-w: 440px; --tb-pad-y: 13px; --tb-pad-x: 18px;
+        --tb-name: 24px; --tb-text: 15.5px; --tb-note: 15px; --tb-small: 13.5px; --tb-mono: 12px; --tb-of: 11px;
+        --tb-seal: 46px; --tb-seal-font: 17px; --tb-ref: 23px; --tb-date: 84px; --tb-key: 34px; --tb-panel-title: 24px; --tb-panel-text: 15.5px;
+    }
+    .zones { font-size: 12px; }
+}
+
 /* A tall screen: the title block runs along the bottom. */
 @media (max-aspect-ratio: 10 / 11) {
     /* A narrower margin and strip; the title block runs along the bottom, inside the border. */
@@ -234,7 +265,7 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
     /* Along the bottom there's room for who and where, not the notes; the specification says the rest. */
     /* (and where you are: on a phone the block is only there in the house; a room's panel takes its place) */
     .tb-notes, #sheet-1 .tb-here, .tb-field { display: none; }
-    .titleblock > * { padding: 7px 12px; }
+    :root { --tb-pad-y: 7px; }
     .spec { right: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px + var(--tb-h, 120px)); padding: 18px 12px 24px; place-items: start center; }
 }
 

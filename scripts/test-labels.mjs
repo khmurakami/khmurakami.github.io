@@ -8,7 +8,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fitLabel, drawLabels, upright } from '../js/playground/draw.js';
+import { fitLabel, drawLabels, upright } from '../js/playground/labels.js';
 import { buildDrawing } from '../js/playground/geometry.js';
 import { HOUSE } from '../js/playground/house.js';
 

@@ -13,12 +13,15 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H, gardenWorks, verandaWorks } from './house.js?v=20261129-0216';
-import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261129-0216';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261129-0216';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-0216';
-import { WORKS } from './works.js?v=20261129-0216';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-0216';
+import { HOUSE, U, WALL_H, gardenWorks, verandaWorks } from './house.js?v=20261129-1115';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261129-1115';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261129-1115';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-1115';
+import { palette } from './style.js?v=20261129-1115';
+import { drawLabels } from './labels.js?v=20261129-1115';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-1115';
+import { WORKS } from './works.js?v=20261129-1115';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-1115';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -42,20 +45,27 @@ try { drawnBefore = !!localStorage.getItem('plan-drawn'); localStorage.setItem('
 // The house draws itself in on the first visit; after that it's simply there.
 let T0 = performance.now() + (drawnBefore ? -99000 : 250);
 
-// ── Fitting the drawing to the screen ───────────────────────────────────
-const BOUNDS = { x0: -1.5, x1: 12.0, y0: -1.3, y1: 8.4 };
-const tall = () => innerHeight > innerWidth * 1.1;
+// ── Fitting the drawing to the screen (sheet.js) ────────────────────────
+const EXTENT = extentOf(art, HOUSE.compass);
+const tall = () => isTall(innerWidth, innerHeight);
+// Where the drawing's middle sits on the screen, as shares across and down.
+let middle = { cx: 0.5, cy: 0.5 }, home = { x: 0, y: 0, zoom: 1 };
+/** Where the sheet's inner border line is, in px from the screen's edge (its margin and zone strip, from playground.css). */
+function inset() {
+    const css = getComputedStyle(document.documentElement), px = n => parseFloat(css.getPropertyValue(n)) || 0;
+    return px('--edge') + px('--strip');
+}
 function fit() {
     const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     cam.base = tall() ? -Math.PI / 2 : 0;
-    cam.w = W; cam.h = H;
-    const bw = BOUNDS.x1 - BOUNDS.x0, bh = BOUNDS.y1 - BOUNDS.y0, [sw, sh] = tall() ? [bh, bw] : [bw, bh];
-    cam.ppu = Math.min((W * (tall() ? 0.92 : 0.74)) / sw, (H * (tall() ? 0.66 : 0.86)) / sh);
-    cam.cx = tall() ? 0.5 : 0.4;
-    view = { x: (BOUNDS.x0 + BOUNDS.x1) / 2, y: (BOUNDS.y0 + BOUNDS.y1) / 2 - 0.3, zoom: 1 };
+    cam.w = W; cam.h = H; cam.inset = inset();
+    const tb = document.querySelector('#sheet-1 .titleblock')?.getBoundingClientRect();
+    const laid = layOut(EXTENT, W, H, { inset: cam.inset, titleLeft: tb && tb.width ? tb.left : null });
+    cam.ppu = laid.ppu; middle = laid.middle; home = laid.view; view = { ...home };
+    cam.cx = middle.cx;
     cam.jump(place === 'house' || !active ? housePose() : roomPose(roomById(active)));
     zones();
     wake();
@@ -63,26 +73,21 @@ function fit() {
 
 // ── The sheet's zones ───────────────────────────────────────────────────
 // A drawing sheet is divided into zones, numbered along the top and lettered down the side,
-// so a place on it can be named ("the plum tree, C5"). More across a wide screen, more down a tall one.
+// so a place on it can be named ("the plum tree, C5").
 const sheet = document.querySelector('.sheet-frame'), frames = [...document.querySelectorAll('.sheet-frame')];
-let grid = { cols: 8, rows: 6 };
+let grid = zoneGrid(false);
 function zones() {
-    grid = tall() ? { cols: 4, rows: 8 } : { cols: 8, rows: 6 };
-    const nums = Array.from({ length: grid.cols }, (_, i) => String(i + 1)), letters = Array.from({ length: grid.rows }, (_, i) => String.fromCharCode(65 + i));
+    grid = zoneGrid(tall());
+    const { across, down } = zoneLabels(grid);
     const fill = (sel, labels) => frames.forEach(f => f.querySelector(sel).replaceChildren(...labels.map(t => Object.assign(document.createElement('span'), { textContent: t }))));
-    fill('.across.top', nums); fill('.across.bottom', nums); fill('.down.left', letters); fill('.down.right', letters);
+    fill('.across.top', across); fill('.across.bottom', across); fill('.down.left', down); fill('.down.right', down);
 }
 /** The zone a point on the screen is in, as the sheet names it: "C5". */
-function zoneAt(x, y) {
-    const r = sheet.getBoundingClientRect(), s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--strip')) || 14;
-    const c = Math.min(grid.cols, Math.max(1, Math.ceil(((x - r.left - s) / (r.width - 2 * s)) * grid.cols)));
-    const rr = Math.min(grid.rows, Math.max(1, Math.ceil(((y - r.top - s) / (r.height - 2 * s)) * grid.rows)));
-    return `${String.fromCharCode(64 + rr)}${c}`;
-}
+const zoneAt = (x, y) => zoneName(x, y, sheet.getBoundingClientRect(), parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--strip')) || 0, grid);
 
 // ── Where the camera stands for each place ──────────────────────────────
 // On a tall screen the plan sits high, above the title block; eye-level shots are centred.
-const planCy = () => (tall() ? 0.38 : 0.5);
+const planCy = () => middle.cy;
 const housePose = () => ({ x: view.x, y: view.y, zoom: view.zoom, pitch: 0, yaw: 0, cy: planCy() });
 function roomPose(r) {
     // The room fills a good part of the screen, tipped up so its walls read, the house still around it.
@@ -560,7 +565,7 @@ canvas.addEventListener('pointerup', e => {
 });
 canvas.addEventListener('pointercancel', e => { touches.delete(e.pointerId); drag = null; pinchStart = null; });
 canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { ptr = null; snap = null; hot = null; hotK.to = 0; pop(null); wake(); } });
-canvas.addEventListener('dblclick', () => { if (place !== 'house') return; view = { x: (BOUNDS.x0 + BOUNDS.x1) / 2, y: (BOUNDS.y0 + BOUNDS.y1) / 2 - 0.3, zoom: 1 }; cam.glide(housePose(), 700); wake(); });
+canvas.addEventListener('dblclick', () => { if (place !== 'house') return; view = { ...home }; cam.glide(housePose(), 700); wake(); });
 
 function hover() {
     const at = cam.unproject(ptr.x, ptr.y), r = roomAt(at);
@@ -609,8 +614,8 @@ function pinchMove() {
     pinchStart = d; drag = null;
 }
 function clampView() {
-    view.x = Math.max(BOUNDS.x0, Math.min(BOUNDS.x1, view.x));
-    view.y = Math.max(BOUNDS.y0, Math.min(BOUNDS.y1, view.y));
+    view.x = Math.max(EXTENT.x0, Math.min(EXTENT.x1, view.x));
+    view.y = Math.max(EXTENT.y0, Math.min(EXTENT.y1, view.y));
 }
 
 // ── Keys ────────────────────────────────────────────────────────────────

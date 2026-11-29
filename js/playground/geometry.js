@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=20261129-0216';
+import { HOUSE, U, matsOf } from './house.js?v=20261129-1115';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -166,8 +166,8 @@ export function buildDrawing() {
         const at = r.work ? { x: r.x + r.w * 0.45, y: r.y + r.h * 0.3 } : { x: cx, y: cy };
         // Each label stays inside its room: `box` is the room, `fits` the shorter ways to say it.
         const box = { x: r.x, y: r.y, w: r.w, h: r.h }, mats = `${r.mats}畳`, area = `${(r.mats * 1.62).toFixed(1)} m²`;
-        labels.push({ ...at, dy: -9, text: r.work ? r.name : 'Planned', kind: r.work ? 'room' : 'room-planned', t, room: r.id, box });
-        labels.push({ ...at, dy: 9, kind: 'sub', t: t + 0.08, room: r.id, box,
+        labels.push({ ...at, dy: -9, text: r.work ? r.name : 'Planned', kind: r.work ? 'room' : 'room-planned', key: r.work ? r.rev : null, t, room: r.id, box });
+        labels.push({ ...at, dy: 9, kind: 'sub', planned: !r.work, t: t + 0.08, room: r.id, box,
             text: r.work ? `${mats} · ${area}` : `${mats} · ${area} · rev ${r.rev}`,
             fits: r.work ? [mats] : [`${mats} · rev ${r.rev}`, mats] });
     });
@@ -175,7 +175,7 @@ export function buildDrawing() {
     // A place on the veranda is named just past its edge, on the garden's paper, so its things stay clear.
     HOUSE.veranda.filter(s => s.work).forEach((s, i) => {
         const box = { x: s.x - 0.35, y: s.y + s.h + 0.02, w: s.w + 0.7, h: 2.7 }, t = 1.95 + i * 0.1, x = s.x + s.w / 2, y = s.y + s.h + 0.42;
-        labels.push({ x, y, dy: -8, text: s.name, kind: 'room', t, room: s.id, box });
+        labels.push({ x, y, dy: -8, text: s.name, kind: 'room', key: s.rev, t, room: s.id, box });
         labels.push({ x, y, dy: 9, text: '縁側 · on the veranda', kind: 'sub', t: t + 0.08, room: s.id, box, fits: ['縁側'] });
     });
 
@@ -186,7 +186,7 @@ export function buildDrawing() {
         // whichever way the plan is turned: on a phone (across the screen is along the plan) it slides
         // back over the tree rather than off the edge of the screen.
         const box = { x: g.x - 1.25, y: g.y - 1.25, w: 2.5, h: 2.5 }, t = 2.0 + i * 0.1, y = g.y + g.r * 0.95 + 0.4;
-        labels.push({ x: g.x, y, dy: -8, text: g.name, kind: 'room', t, room: g.id, box });
+        labels.push({ x: g.x, y, dy: -8, text: g.name, kind: 'room', key: g.rev, t, room: g.id, box });
         labels.push({ x: g.x, y, dy: 9, text: '梅 · plum tree', kind: 'sub', t: t + 0.08, room: g.id, box, fits: ['梅'] });
     });
 

@@ -38,6 +38,7 @@ const FAST = {
     research: ['the plum tree on the research page, the same one as in the house', node('test-research.mjs'), 30],
     resume: ['the resume built from the record', node('test-resume.mjs'), 30],
     labels: ['front page room labels fit their rooms', node('test-labels.mjs'), 30],
+    sheet: ['the front page plan fits its sheet beside the title block', node('test-sheet.mjs'), 30],
     manga: ['the manga engine: paths, pens, screentone (js/manga/)', node('test-manga.mjs'), 30],
     headless: ['the headless browser supervisor', node('test-headless.mjs'), 30],
 };
