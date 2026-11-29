@@ -3,7 +3,7 @@
 // second sheet, the specification (js/playground/spec.js), are the same words and can never disagree.
 // Contact details are only ever handed in by scripts/resume.mjs, from a file git ignores.
 
-import { ME, shown, shortList } from './record.js?v=20261129-1150';
+import { ME, shown, shortList } from './record.js?v=20261129-1232';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

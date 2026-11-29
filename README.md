@@ -108,8 +108,12 @@ in [docs/how-it-works.md](docs/how-it-works.md).
 
 - `index.html`, `css/playground.css` and `js/playground/` are the playground:
   `house.js` (the rooms, in mats), `geometry.js` (the drawing and when each
-  line draws in), `camera.js` (one spring camera), `draw.js` (lines, sun,
-  standing walls, crosshair) and `plan.js` (input and the way in).
+  line draws in), `camera.js` (one spring camera), `style.js` (line weights,
+  inks, fonts), `draw.js` (lines, sun, standing walls, crosshair), `labels.js`
+  (the plan's words), `sheet.js` (laying the plan on the screen), `poses.js`
+  (where the camera stands for each place), `story.js` (walking in and out of a
+  work), `input.js` (pointer and keys), `lights.js` (the light switch) and
+  `plan.js`, which holds the house's state and ties them together.
 - `room/index.html` is the Engawa's page.
 - `js/stage.js` runs a scene: the canvas, the frame loop, sound, the clock.
 - `js/scenes/tatami-pixel/` is the room, as ES modules, one per part:

@@ -1,0 +1,139 @@
+// The visitor's hands on the plan: hovering and the drafting crosshair, dragging and flinging
+// the paper, zooming with the wheel or a pinch, clicking a room, and the keys (arrows between
+// rooms, Enter in, Escape out, + and - to zoom). Part of plan.js, which hands over the house.
+import { U } from './house.js?v=20261129-1232';
+
+export function handsOn(h) {
+    const { canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose } = h;
+    const { visit, leaveRoom, stepIn, pop, skipStory, wake } = h;
+
+    const roomAt = ([x, y]) => rooms.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+
+    let pinchStart = null;
+
+    const touches = new Map();
+
+    canvas.addEventListener('pointerdown', e => {
+        if (skipStory()) return;
+        canvas.setPointerCapture(e.pointerId);
+        touches.set(e.pointerId, [e.clientX, e.clientY]);
+        state.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: e.timeStamp, moved: false };
+    });
+
+    canvas.addEventListener('pointermove', e => {
+        if (e.pointerType === 'mouse') { state.ptr = { x: e.clientX, y: e.clientY }; hover(); }
+        if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+        if (touches.size === 2 && state.place === 'house') return pinchMove();
+        if (!state.drag || state.drag.id !== e.pointerId || state.place !== 'house') return wake();
+        const dx = e.clientX - state.drag.x, dy = e.clientY - state.drag.y;
+        if (!state.drag.moved && Math.hypot(dx, dy) < 6) return;
+        state.drag.moved = true; canvas.classList.add('panning');
+        const [ax, ay] = cam.unproject(state.drag.x, state.drag.y), [bx, by] = cam.unproject(e.clientX, e.clientY), dt = Math.max(1, e.timeStamp - state.drag.t);
+        state.view.x -= bx - ax; state.view.y -= by - ay;
+        state.drag.vx = (ax - bx) / dt; state.drag.vy = (ay - by) / dt;
+        state.drag.x = e.clientX; state.drag.y = e.clientY; state.drag.t = e.timeStamp;
+        clampView(); cam.jump({ x: state.view.x, y: state.view.y });
+        wake();
+    });
+
+    canvas.addEventListener('pointerup', e => {
+        touches.delete(e.pointerId); pinchStart = null;
+        canvas.classList.remove('panning');
+        const d = state.drag; state.drag = null;
+        if (!d || d.id !== e.pointerId) return;
+        if (d.moved) {
+            // Let go while moving and the paper glides on, slowing to a stop.
+            if (e.timeStamp - d.t < 80) { state.view.x += d.vx * 220; state.view.y += d.vy * 220; clampView(); cam.glide({ x: state.view.x, y: state.view.y }, 700, t => 1 - Math.pow(1 - t, 3)); }
+            return wake();
+        }
+        const r = roomAt(cam.unproject(e.clientX, e.clientY));
+        if (state.place === 'house') { if (r) visit(r.id); }
+        else if (state.place === 'room') { if (!r) leaveRoom(); else if (r.id !== state.active) visit(r.id); }
+    });
+
+    canvas.addEventListener('pointercancel', e => { touches.delete(e.pointerId); state.drag = null; pinchStart = null; });
+
+    canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { state.ptr = null; state.snap = null; state.hot = null; hotK.to = 0; pop(null); wake(); } });
+
+    canvas.addEventListener('dblclick', () => { if (state.place !== 'house') return; state.view = { ...state.home }; cam.glide(housePose(), 700); wake(); });
+
+    function hover() {
+        const at = cam.unproject(state.ptr.x, state.ptr.y), r = roomAt(at);
+        state.snap = state.place === 'house' ? snapTo(state.ptr) : null;
+        const info = [`ZONE ${zoneAt(state.ptr.x, state.ptr.y)} · X ${(at[0] * U).toFixed(2)}  Y ${(at[1] * U).toFixed(2)} M`];
+        if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : r.spot ? `${r.name.toUpperCase()} · 縁側 ON THE VERANDA` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
+        if (r && state.place === 'house') info.push(r.work ? 'CLICK TO VISIT' : 'CLICK TO LOOK');
+        state.ptr.info = info;
+        // In the house the room under the pointer pops up; in a room, others are only outlined.
+        const next = state.place === 'house' && r ? r.id : state.place === 'room' && r && r.id !== state.active ? r.id : null;
+        if (next !== state.hot) { state.hot = next; hotK.set(0); }
+        hotK.to = state.hot ? 1 : 0;
+        if (state.place === 'house') pop(r ? r.id : null);
+        canvas.style.cursor = r && (state.place === 'house' || r.id !== state.active) ? 'pointer' : state.drag ? 'grabbing' : 'crosshair';
+    }
+
+    /** The nearest wall line to the pointer, if it's within a few pixels. */
+    function snapTo(p) {
+        let best = null;
+        for (const path of art.paths) {
+            if (path.kind !== 'outer' && path.kind !== 'inner') continue;
+            for (let i = 1; i < path.pts.length; i++) {
+                const a = cam.project(...path.pts[i - 1]), b = cam.project(...path.pts[i]);
+                const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1;
+                const k = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / L2));
+                const q = [a[0] + dx * k, a[1] + dy * k], d = Math.hypot(p.x - q[0], p.y - q[1]);
+                if (d < 7 && (!best || d < best.d)) best = { d, at: q };
+            }
+        }
+        return best;
+    }
+
+    // Zooming the paper toward the pointer, in the house only.
+    function zoomAt(sx, sy, factor) {
+        if (state.place !== 'house') return;
+        const before = cam.unproject(sx, sy), z0 = state.view.zoom;
+        state.view.zoom = Math.max(0.65, Math.min(3, state.view.zoom * factor));
+        const k = z0 / state.view.zoom;
+        state.view.x = before[0] + (state.view.x - before[0]) * k; state.view.y = before[1] + (state.view.y - before[1]) * k;
+        clampView(); cam.glide(housePose(), 220, t => 1 - Math.pow(1 - t, 2)); wake();
+    }
+
+    canvas.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016))); }, { passive: false });
+
+    function pinchMove() {
+        const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (pinchStart) zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / pinchStart);
+        pinchStart = d; state.drag = null;
+    }
+
+    function clampView() {
+        state.view.x = Math.max(EXTENT.x0, Math.min(EXTENT.x1, state.view.x));
+        state.view.y = Math.max(EXTENT.y0, Math.min(EXTENT.y1, state.view.y));
+    }
+
+    canvas.tabIndex = 0;
+
+    addEventListener('keydown', e => {
+        if (document.body.dataset.sheet === '2') return;   // turned to the specification: the plan is face down
+        if (state.story && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) { skipStory(); return; }
+        if (e.target.closest && e.target.closest('input')) return;
+        const onButton = e.target.closest && e.target.closest('a, button');
+        const dirs = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        if (dirs[e.key] && state.place !== 'inside' && state.place !== 'leaving') {
+            e.preventDefault();
+            let [dx, dy] = dirs[e.key];
+            if (cam.base) [dx, dy] = [-dy, dx];   // the plan is turned on a tall screen
+            const fromId = state.place === 'room' ? state.active : state.hot;
+            const from = roomById(fromId) || { x: 4.5, y: 2.5, w: 1, h: 1 }, c0 = [from.x + from.w / 2, from.y + from.h / 2];
+            const next = rooms.filter(r => r.id !== fromId).map(r => ({ r, v: [r.x + r.w / 2 - c0[0], r.y + r.h / 2 - c0[1]] }))
+                .filter(o => o.v[0] * dx + o.v[1] * dy > 0.1).sort((a, b) => Math.hypot(...a.v) - Math.hypot(...b.v))[0];
+            const id = next ? next.r.id : fromId ? null : rooms.find(r => r.work).id;
+            if (!id) return;
+            if (state.place === 'room') visit(id); else { state.hot = id; hotK.set(0); hotK.to = 1; pop(id); wake(); }
+        } else if (e.key === 'Enter' && !onButton) {
+            if (state.place === 'house' && state.hot) visit(state.hot); else if (state.place === 'room') stepIn();
+        } else if (e.key === 'Escape') leaveRoom();
+        else if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
+        else if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, 0.8);
+    });
+}

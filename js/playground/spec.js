@@ -12,7 +12,7 @@
 // slides the plan back over it; so does the browser's Back, and a room on the card turns the plan
 // back and walks you to that room. A link to #overview opens straight onto it. Printing prints the
 // resume, plainly, with the same words as the PDF (never a phone number: that's only on the PDF).
-import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=20261129-1150';
+import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=20261129-1232';
 
 const body = document.body, plan = document.getElementById('sheet-1'), under = document.getElementById('sheet-2');
 const spec = document.getElementById('specification'), card = document.getElementById('ov');
