@@ -24,16 +24,16 @@
 .world .floor, .world .ceiling, .world .wall, .world .side, .world .tabletop, .world .skirt, .world .centre { backface-visibility: hidden; }
 
 /* Tatami: woven straw, edged in cloth; every other mat laid the other way. */
-.tatami { border: 9px solid #3d4a35; background: repeating-linear-gradient(90deg, #cbbd88 0 3px, #c2b37c 3px 7px); }
-.tatami.b { background: repeating-linear-gradient(0deg, #cbbd88 0 3px, #c2b37c 3px 7px); }
-.ceiling { background: repeating-linear-gradient(90deg, #6b5236 0 118px, #5a442c 118px 120px); }
+.tatami { border: calc(15px / var(--k, 1)) solid #3d4a35; background: repeating-linear-gradient(90deg, #cbbd88 0 calc(3px / var(--k, 1)), #c2b37c calc(3px / var(--k, 1)) calc(7px / var(--k, 1))); }
+.tatami.b { background: repeating-linear-gradient(0deg, #cbbd88 0 calc(3px / var(--k, 1)), #c2b37c calc(3px / var(--k, 1)) calc(7px / var(--k, 1))); }
+.ceiling { background: repeating-linear-gradient(90deg, #6b5236 0 calc(118px / var(--k, 1)), #5a442c calc(118px / var(--k, 1)) calc(120px / var(--k, 1))); }
 /* Shoji: paper in a wooden lattice, posts between the panels. */
-.wall { border-left: 16px solid #5d4430; border-right: 16px solid #5d4430; border-top: 30px solid #5d4430; border-bottom: 60px solid #4a3624;
-    background: repeating-linear-gradient(90deg, #8a6a46 0 5px, transparent 5px 94px), repeating-linear-gradient(0deg, #8a6a46 0 5px, transparent 5px 124px), #f2ecdf; }
-.wall.lit { background: repeating-linear-gradient(90deg, #8a6a46 0 5px, transparent 5px 94px), repeating-linear-gradient(0deg, #8a6a46 0 5px, transparent 5px 124px), linear-gradient(#fff6d6, #f6e8c4); }
+.wall { border-left: calc(16px / var(--k, 1)) solid #5d4430; border-right: calc(16px / var(--k, 1)) solid #5d4430; border-top: calc(30px / var(--k, 1)) solid #5d4430; border-bottom: calc(60px / var(--k, 1)) solid #4a3624;
+    background: repeating-linear-gradient(90deg, #8a6a46 0 calc(5px / var(--k, 1)), transparent calc(5px / var(--k, 1)) calc(94px / var(--k, 1))), repeating-linear-gradient(0deg, #8a6a46 0 calc(5px / var(--k, 1)), transparent calc(5px / var(--k, 1)) calc(124px / var(--k, 1))), #f2ecdf; }
+.wall.lit { background: repeating-linear-gradient(90deg, #8a6a46 0 calc(5px / var(--k, 1)), transparent calc(5px / var(--k, 1)) calc(94px / var(--k, 1))), repeating-linear-gradient(0deg, #8a6a46 0 calc(5px / var(--k, 1)), transparent calc(5px / var(--k, 1)) calc(124px / var(--k, 1))), linear-gradient(#fff6d6, #f6e8c4); }
 /* The round window, onto the garden and the plum tree. */
 .wall.window { background: #e9e1d0; }
-.marumado { left: 50% !important; top: 30% !important; width: 400px; height: 400px; margin-left: -200px; border-radius: 50%; overflow: hidden; border: 16px solid #5d4430; box-shadow: inset 0 0 30px rgba(0,0,0,0.15); }
+.marumado { left: 50% !important; top: 30% !important; width: calc(400px / var(--k, 1)); height: calc(400px / var(--k, 1)); margin-left: calc(-200px / var(--k, 1)); border-radius: 50%; overflow: hidden; border: calc(16px / var(--k, 1)) solid #5d4430; }
 .marumado svg { width: 100%; height: 100%; display: block; }
 .marumado .sky { fill: #dce7ec; }
 .marumado .moss { fill: #8ea56c; }
@@ -42,14 +42,14 @@
 .marumado .bloom.red { fill: var(--accent); stroke: var(--accent); }
 /* The door you came in by, slid open onto the corridor. */
 .wall.door { background: #1f1914; }
-.doorway { left: 12% !important; top: 8% !important; width: 76%; height: 92%; background: linear-gradient(#5c4c3c, #a88d6a); box-shadow: inset 0 30px 60px rgba(0,0,0,0.45); }
+.doorway { left: 12% !important; top: 8% !important; width: 76%; height: 92%; background: linear-gradient(#2e251d, #5c4c3c 18%, #a88d6a); }
 /* The alcove and its hanging scroll. */
 .wall.alcove { background: linear-gradient(#e6dcc6, #d9ccb1); }
-.kakejiku { left: 50% !important; top: 12% !important; width: 180px; height: 640px; margin-left: -90px; background: #f8f3e6; border-top: 26px solid #5a3e2b; border-bottom: 34px solid #5a3e2b; box-shadow: 0 10px 30px rgba(0,0,0,0.25); display: flex; flex-direction: column; align-items: center; }
-.kakejiku .ji { position: static !important; margin-top: 140px; font: 600 150px 'Yu Mincho', 'Hiragino Mincho ProN', serif; color: #1f1b17; }
-.kakejiku .sub { position: static !important; margin-top: 30px; font: 400 14px var(--mono); letter-spacing: 0.08em; color: #8a7d6c; writing-mode: vertical-rl; }
+.kakejiku { left: 50% !important; top: 12% !important; width: calc(180px / var(--k, 1)); height: calc(640px / var(--k, 1)); margin-left: calc(-90px / var(--k, 1)); background: #f8f3e6; border-top: calc(26px / var(--k, 1)) solid #5a3e2b; border-bottom: calc(34px / var(--k, 1)) solid #5a3e2b; display: flex; flex-direction: column; align-items: center; }
+.kakejiku .ji { position: static !important; margin-top: calc(140px / var(--k, 1)); font: 600 calc(150px / var(--k, 1)) 'Yu Mincho', 'Hiragino Mincho ProN', serif; color: #1f1b17; }
+.kakejiku .sub { position: static !important; margin-top: calc(30px / var(--k, 1)); font: 400 calc(14px / var(--k, 1)) var(--mono); letter-spacing: 0.08em; color: #8a7d6c; writing-mode: vertical-rl; }
 /* The paper lantern over the table. */
-.lantern { border-radius: 46% / 50%; background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(140, 80, 30, 0.25) 22px 24px), radial-gradient(circle at 50% 42%, #fff8dc, #f5c77e 60%, #dc8a42); box-shadow: 0 0 90px 40px rgba(255, 196, 110, 0.35); }
+.lantern { border-radius: 46% / 50%; background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(140, 80, 30, 0.25) 22px 24px), radial-gradient(circle at 50% 42%, #fff8dc, #f5c77e 60%, #dc8a42); }
 .lantern .cord { left: 74px !important; top: -520px !important; width: 2px; height: 520px; background: #2a221c; }
 
 /* ── The table ───────────────────────────────────────────────────────────── */
@@ -252,3 +252,4 @@
 /* The picture the house shows through the door: the room alone. */
 html.poster .rounds, html.poster .card, html.poster .sound, html.poster .look-hint { display: none; }
 html.poster .stage { border: 0; }
+.card:empty { display: none; }

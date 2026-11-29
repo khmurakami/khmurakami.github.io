@@ -10,10 +10,10 @@
 //
 //   const t = new Table(stage); await t.walkIn(); await t.play(hand); t.look(0, 0)
 
-import { add, face } from './tiles.js?v=20261128-2039';
-import { plush, mood } from './pets.js?v=20261128-2039';
-import * as sound from './sound.js?v=20261128-2039';
-import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261128-2039';
+import { add, face } from './tiles.js?v=20261128-2045';
+import { plush, mood } from './pets.js?v=20261128-2045';
+import * as sound from './sound.js?v=20261128-2045';
+import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261128-2045';
 
 const CANCEL = Symbol('cancel');
 const R = 1500, FLOOR = 470, CEIL = -1150;      // the room: half its width, the floor and ceiling heights
@@ -88,10 +88,11 @@ function svgIn(parent, viewBox) {
 }
 
 /** A tile with depth: its face (or its back, face down) toward +z when standing. */
-function tile3(parent, t, size = TILE, { down = false, cls = '' } = {}) {
-    const g = box(parent, `tile3 ${cls}`, size.w, size.h, size.d);
-    const art = svgIn(g.faces.front, '-22 -29 44 58');
+function tile3(parent, t, size = TILE, { down = false, cls = '', faces } = {}) {
+    const g = box(parent, `tile3 ${cls}`, size.w, size.h, size.d, faces ? { faces } : undefined);
+    const art = g.faces.front ? svgIn(g.faces.front, '-22 -29 44 58') : null;
     g.setFace = f => {
+        if (!art) return;
         art.replaceChildren();
         g.classList.toggle('down', !f);
         g.dataset.t = f || '';
@@ -105,6 +106,9 @@ function tile3(parent, t, size = TILE, { down = false, cls = '' } = {}) {
 export class Table {
     constructor(stage) {
         this.stage = stage; this.token = 0; this.playing = false;
+        // How much smaller the room's big surfaces are drawn: much smaller on a phone, whose
+        // screen is sharper and whose browser has far less memory to give a page.
+        this.k = matchMedia('(pointer: coarse)').matches || innerWidth < 760 ? 6 : 2;
         this.kind = innerHeight > innerWidth * 1.05 ? 'tall' : 'wide';
         this.view = div(stage, 'view');
         this.world = div(this.view, 'world');
@@ -178,15 +182,20 @@ export class Table {
 
     // ── The room ─────────────────────────────────────────────────────────
     room() {
-        const W = this.world, S = 600, n = Math.ceil((2 * R) / S);
-        // Tatami, in mats; the floor is cut in pieces so the part behind you is never drawn in front.
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-            const m = div(W, `floor tatami ${(i + j) % 2 ? 'b' : 'a'}`, S, S);
-            place(m, { x: -R + S / 2 + i * S, y: FLOOR, z: -R + S / 2 + j * S, rx: 90 });
+        // The big surfaces (floor, ceiling, walls) are plain paper, straw and wood, so they're drawn
+        // small and scaled up: a browser draws every 3D surface as its own picture, at the screen's
+        // full sharpness, and drawn full size the room would ask a phone for over a gigabyte.
+        // K is how much smaller; --k tells the styles, so a border or a pattern shrinks with them.
+        const W = this.world, S = 600, n = Math.ceil((2 * R) / S), K = this.k, F = 1000, nf = Math.ceil((2 * R) / F);
+        W.style.setProperty('--k', K);
+        // Tatami; the floor is cut in pieces so the part behind you is never drawn in front.
+        for (let i = 0; i < nf; i++) for (let j = 0; j < nf; j++) {
+            const m = div(W, `floor tatami ${(i + j) % 2 ? 'b' : 'a'}`, F / K, F / K);
+            place(m, { x: -R + F / 2 + i * F, y: FLOOR, z: -R + F / 2 + j * F, rx: 90, s: K });
         }
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-            const c = div(W, 'ceiling', S, S);
-            place(c, { x: -R + S / 2 + i * S, y: CEIL, z: -R + S / 2 + j * S, rx: -90 });
+        for (let i = 0; i < nf; i++) for (let j = 0; j < nf; j++) {
+            const c = div(W, 'ceiling', F / K, F / K);
+            place(c, { x: -R + F / 2 + i * F, y: CEIL, z: -R + F / 2 + j * F, rx: -90, s: K });
         }
         // The walls, in panels of shoji; one has the round window, one the alcove and its scroll, one the door you came in by.
         const H = FLOOR - CEIL, y = (FLOOR + CEIL) / 2;
@@ -196,8 +205,8 @@ export class Table {
             for (let k = 0; k < n; k++) {
                 const middle = k === Math.floor(n / 2);
                 const kind = middle ? ['window', 'door', 'shoji lit', 'alcove'][wi] : 'shoji';
-                const p = div(W, `wall ${kind}`, S, H);
-                place(p, { ...wall.at(k), y, ry: wall.ry });
+                const p = div(W, `wall ${kind}`, S / K, H / K);
+                place(p, { ...wall.at(k), y, ry: wall.ry, s: K });
                 if (kind === 'window') this.windowOnto(p);
                 if (kind === 'alcove') this.scroll(p);
                 if (kind === 'door') div(p, 'doorway');
@@ -249,7 +258,7 @@ export class Table {
         this.sticks = div(this.centre, 'sticks');
         // The wall of tiles round the middle, two high.
         for (const [x, z, ry] of [[0, -112, 0], [0, 112, 0], [-112, 0, 90], [112, 0, 90]]) {
-            const b = box(W, 'wall-tiles', 290, 24, 34);
+            const b = box(W, 'wall-tiles', 290, 24, 34, { faces: ['front', 'back', 'top'] });
             place(b, { x, y: -12, z, ry });
         }
         // The dora tile, face down on top of the wall: turn it over for a little bonus.
@@ -266,7 +275,7 @@ export class Table {
         this.seats = {};
         for (const s of seats) {
             for (let k = 0; k < 13; k++) {
-                const t = tile3(W, 'z1', { w: 30, h: 40, d: 20 }, { down: true, cls: 'theirs' });
+                const t = tile3(W, 'z1', { w: 30, h: 40, d: 20 }, { down: true, cls: 'theirs', faces: ['back', 'top'] });
                 const off = (k - 6) * 32, rad = s.hand.ry * Math.PI / 180;
                 place(t, { x: s.hand.x + off * Math.cos(rad), y: -20, z: s.hand.z - off * Math.sin(rad), ry: s.hand.ry });
             }
