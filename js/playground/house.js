@@ -2,7 +2,8 @@
 // the short side of a tatami. A mat is 1 x 2 u. North is up (smaller y).
 //
 // Each room is a work; a room without a work is drawn as planned. To add a work,
-// give a planned room its `work` id (see works.js) and a revision date.
+// give a planned room its `work` id (see works.js) and a revision date. A work can
+// also be a place on the veranda (`veranda`) or grow in the garden (`garden`).
 
 export const U = 0.91; // metres per unit
 
@@ -28,20 +29,11 @@ export const HOUSE = {
             id: 'west', name: 'Room D', mats: 6, x: 0, y: 1, w: 3, h: 4, rev: 'D'
         },
         {
-            id: 'tatami-room', name: 'Tatami Room', mats: 8, x: 3, y: 1, w: 4, h: 4, work: 'tatami-room', rev: 'A',
-            // What's in the room, as plan symbols, matching the pixel room.
-            things: [
-                { kind: 'futon', x: 5.15, y: 2.05, w: 1.15, h: 2.2 },
-                { kind: 'laptop', x: 5.35, y: 3.05, w: 0.55, h: 0.4 },
-                { kind: 'tray', x: 4.1, y: 4.25, w: 0.8, h: 0.5 },
-                { kind: 'radio', x: 3.25, y: 1.3, w: 0.5, h: 0.3 },
-                { kind: 'books', x: 3.3, y: 3.2, w: 0.4, h: 0.55 },
-                { kind: 'crane', x: 4.05, y: 3.35, w: 0.42, h: 0.42 },
-                { kind: 'cat', x: 3.75, y: 5.5, r: 0.3 }
-            ]
+            // The middle room: you cross it to the veranda, and to the room behind the cupboard.
+            id: 'middle', name: 'Room E', mats: 8, x: 3, y: 1, w: 4, h: 4, rev: 'E'
         },
         {
-            // Behind the cupboard, so its door is in its west wall: you reach it through the Tatami Room.
+            // Behind the cupboard, so its door is in its west wall: you reach it through the middle room.
             id: 'experience', name: 'Experience', mats: 4.5, x: 7, y: 2, w: 3, h: 3, work: 'experience', rev: 'C', door: 'w',
             // A drafting room: the table against the east wall, a stool at it, the drawings rolled in a box.
             things: [
@@ -55,6 +47,25 @@ export const HOUSE = {
     corridor: { x: 0, y: 0, w: 10, h: 1 }, // the inside corridor, along the north
     engawa: { x: 0, y: 5, w: 10, h: 1 },   // the veranda, along the south, open to the garden
     entry: { x: 0, y: 0.5 },               // where you come in: the west end of the corridor
+    // Places on the veranda: a work you sit down to, out on the boards, looking at the garden.
+    // `view` is the middle of the opening between two posts you look out through, at the veranda's edge.
+    veranda: [
+        {
+            // The pixel room is this spot: a cushion on the boards, the garden and the sea beyond,
+            // the plum ahead on the left. Its things, as plan symbols, are where the picture has them:
+            // facing out, the radio and laptop on your right, the watermelon, the crane game, the books and the cat on your left.
+            id: 'tatami-room', name: 'Tatami Room', work: 'tatami-room', rev: 'A', x: 2.5, y: 5, w: 2.5, h: 1, view: { x: 3.75, y: 6 },
+            things: [
+                { kind: 'cushion', x: 3.48, y: 5.3, w: 0.54, h: 0.54 },
+                { kind: 'radio', x: 2.62, y: 5.14, w: 0.3, h: 0.2 },
+                { kind: 'laptop', x: 2.92, y: 5.42, w: 0.45, h: 0.3 },
+                { kind: 'tray', x: 4.1, y: 5.46, w: 0.42, h: 0.3 },
+                { kind: 'crane', x: 4.18, y: 5.08, w: 0.3, h: 0.3 },
+                { kind: 'books', x: 4.6, y: 5.08, w: 0.3, h: 0.5 },
+                { kind: 'cat', x: 4.72, y: 5.8, r: 0.17 }
+            ]
+        }
+    ],
     garden: [
         { kind: 'stone', x: 2.2, y: 6.9, r: 0.28 }, { kind: 'stone', x: 3.1, y: 7.35, r: 0.24 }, { kind: 'stone', x: 4.0, y: 7.1, r: 0.3 },
         { kind: 'stone', x: 4.9, y: 7.55, r: 0.22 }, { kind: 'tree', x: 8.6, y: 7.4, r: 0.9 }, { kind: 'lantern', x: 7.3, y: 6.95, r: 0.22 },
@@ -67,5 +78,7 @@ export const HOUSE = {
 
 /** The works that grow in the garden rather than live in a room. */
 export const gardenWorks = () => HOUSE.garden.filter(g => g.work);
+/** The works that are a place on the veranda. */
+export const verandaWorks = () => HOUSE.veranda.filter(s => s.work);
 
 export const WALL_H = 2.6; // wall height in u (2.4 m), for when a room stands up

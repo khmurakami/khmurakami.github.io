@@ -1,14 +1,14 @@
 // One frame of the room, back to front, and the little moving parts drawn in it.
 
-import { lanternShows, nightSwap, relight } from './bake.js?v=20261128-2045';
-import { R, Stage, TAU, chime, clamp, lerp } from './base.js?v=20261128-2045';
-import { drawThings, screen } from './draw.js?v=20261128-2045';
-import { ripples, since } from './motion.js?v=20261128-2045';
-import { RT, fireflies, lamp, lantern, moonRabbit, napStep, nightSky, strips } from './night.js?v=20261128-2045';
-import { falling } from './palette.js?v=20261128-2045';
-import { A, S, cam } from './state.js?v=20261128-2045';
-import { view } from './view.js?v=20261128-2045';
-import { catEyes, glow, glowSpark, gustAt, gustLeaves, nightOf, remake, riceWave } from './world.js?v=20261128-2045';
+import { lanternShows, nightSwap, relight } from './bake.js?v=20261129-0110';
+import { R, Stage, TAU, chime, clamp, lerp } from './base.js?v=20261129-0110';
+import { drawThings, screen } from './draw.js?v=20261129-0110';
+import { ripples, since } from './motion.js?v=20261129-0110';
+import { RT, fireflies, lamp, lantern, moonRabbit, napStep, nightSky, strips } from './night.js?v=20261129-0110';
+import { falling } from './palette.js?v=20261129-0110';
+import { A, S, cam } from './state.js?v=20261129-0110';
+import { view } from './view.js?v=20261129-0110';
+import { catEyes, glow, glowSpark, gustAt, gustLeaves, nightOf, remake, riceWave } from './world.js?v=20261129-0110';
 
 // ── Frame ────────────────────────────────────────────────────────────
 

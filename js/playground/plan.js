@@ -10,13 +10,15 @@
 //               the screen. Coming back out plays the same path in reverse.
 //               The plum tree in the garden has no door: you sit on the veranda's
 //               edge, its petals drift to you, and the drawing goes to bare paper.
+//               A place on the veranda has no door either: you walk out onto the
+//               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H, gardenWorks } from './house.js?v=20261128-2045';
-import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-2045';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-2045';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261128-2045';
-import { WORKS } from './works.js?v=20261128-2045';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261128-2045';
+import { HOUSE, U, WALL_H, gardenWorks, verandaWorks } from './house.js?v=20261129-0110';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261129-0110';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261129-0110';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-0110';
+import { WORKS } from './works.js?v=20261129-0110';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-0110';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -28,8 +30,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const art = buildDrawing();
 const cam = new Camera();
 const work = id => WORKS.find(w => w.id === id);
-// The places you can go: the rooms, and the works that grow in the garden (chosen by the box around their crown).
-const places = [...HOUSE.rooms, ...gardenWorks().map(g => ({ ...g, x: g.x - g.r, y: g.y - g.r, w: g.r * 2, h: g.r * 2, tree: { x: g.x, y: g.y, r: g.r } }))];
+// The places you can go: the rooms, the places on the veranda, and the works that grow in the garden (chosen by the box around their crown).
+const places = [...HOUSE.rooms, ...verandaWorks().map(s => ({ ...s, spot: true })),
+    ...gardenWorks().map(g => ({ ...g, x: g.x - g.r, y: g.y - g.r, w: g.r * 2, h: g.r * 2, tree: { x: g.x, y: g.y, r: g.r } }))];
 const rooms = places.map(r => ({ ...r, n: r.rev.charCodeAt(0) - 64, open: new Spring(0, 40, 12), hinge: [0, 1, 2, 3].map(() => new Spring(0, 70, 10)) }));
 const roomById = id => rooms.find(r => r.id === id);
 let col = palette(), place = 'house', active = null, hot = null, hotK = new Spring(0, 160, 22), dim = new Spring(0, 50, 14);
@@ -179,11 +182,19 @@ function leaveRoom() {
 // 4. Through: the camera steps through the doorway and the colour fills the screen.
 // 5. Sit: down to sitting height, and the eyes close; the room opens them again.
 // Coming back out plays the same story backwards. A click or key skips to the end.
+// A room that walks you in itself (a work with `doorway`) takes over at step 4: you
+// blink on the threshold, and its own page opens your eyes there, on the picture
+// the door showed, and walks you to your seat. Leaving, it walks you back to the
+// doorway, and the house opens your eyes on that threshold.
 // Walking in, in milliseconds from pressing Step in. The camera passes through
 // these marks on one continuous curve; it only rests at the door.
 const IN = { crane: 1100, door: 1900, open: 2150, go: 2900, through: 3700, sit: 4200, blink: 4000, leave: 4380, route: 1400 };
 // Walking out, from the moment the eyes open.
 const OUT = { open: 120, stand: 500, back: 1300, shut: 1350, rise: 2000, crane: 2800, room: 3900, route: 1300 };
+// Through a room's own doorway: in, you blink as you cross the threshold; out, your eyes open on it.
+const DOOR_IN = { through: 3450, blink: 3250, leave: 3640 };
+const DOOR_OUT = { open: 120, back: 1150, shut: 1150, rise: 1800, crane: 2600, room: 3700, route: 1300 };
+const SILL = 0.12;              // a step past the door's track: the doorway's picture fills the eyes
 const STORY = { blink: 350 };
 const EYE = 1.6, SIT = 0.95;    // eye height standing and sitting, in u (1.45 m, 0.86 m)
 const BACK = 3.3;               // how far back from the door you stand to see it framed in its wall
@@ -196,7 +207,7 @@ const posters = {};
 // The work's picture as it'll look on this screen: wide, or tall on a phone.
 const poster = w => posters[w.id] || (posters[w.id] = Object.assign(new Image(), { src: tall() && w.posterTall ? w.posterTall : w.poster, decoding: 'async' }));
 // A door's half-width and height; a view is the whole opening between two veranda posts, up to the eaves.
-const doorOf = r => ({ ...doorAt(r), ...(r.view ? { half: 1.18, h: WALL_H * 0.88 } : { half: 0.92, h: WALL_H }) });
+const doorOf = r => ({ ...doorAt(r), ...(r.view ? { half: 1.18, h: WALL_H * 0.88, fade: !!r.spot } : { half: 0.92, h: WALL_H }) });
 /**
  * The way to a room's door, as you'd walk it: in at the entry and along the corridor.
  * A room whose door opens off a neighbour is reached through the neighbour: in by its
@@ -208,10 +219,10 @@ function routeOf(r) {
     if (d.side === 'view') {
         // Out to the veranda: in by the door of the lived-in room the view lies beyond, straight through it,
         // out through its shoji, then along the veranda to the opening.
-        const via = rooms.find(o => !o.tree && o.work && doorAt(o).side === 'n' && o.x <= d.x && d.x <= o.x + o.w), n = doorAt(via), lane = n.x + 0.02;
+        const via = rooms.find(o => !o.tree && !o.spot && doorAt(o).side === 'n' && o.x <= d.x && d.x <= o.x + o.w), n = doorAt(via), lane = n.x + 0.02;
         return [start, [n.x, HOUSE.entry.y], [lane, n.y + 0.1], [lane, HOUSE.engawa.y + 0.55], [d.x, HOUSE.engawa.y + 0.55], [d.x, d.y - 0.05]];
     }
-    const via = rooms.find(o => o !== r && o.x + o.w === r.x && o.y <= d.y && o.y + o.h >= d.y), n = doorAt(via), lane = n.y + 0.6;
+    const via = rooms.find(o => o !== r && !o.spot && !o.tree && o.x + o.w === r.x && o.y <= d.y && o.y + o.h >= d.y), n = doorAt(via), lane = n.y + 0.6;
     return [start, [n.x, HOUSE.entry.y], [n.x, lane], [r.x - 0.45, lane], [r.x - 0.45, d.y], [r.x - 0.05, d.y]];
 }
 /** The camera's heading to face along `dir` on the plan (a north door is faced looking south). */
@@ -280,6 +291,15 @@ function gardenPose(r, lean) {
 }
 let petalsAt = 0;
 
+// ── The veranda: a place you sit down to ────────────────────────────────
+// Out along the same way, through the middle room. Standing in it, looking out through its
+// open shoji, the garden between the two posts comes into colour, the way the work sees it;
+// you step out onto the boards, sit down on the cushion, and blink. Coming back, your eyes open sitting there, the
+// colour goes back to drawing, and you get up and go in.
+const VERANDA_IN = { stand: 1900, colour: 2150, sit: 3700, blink: 3750, leave: 4120 };
+const VERANDA_OUT = { open: 120, colour: 750, stand: 1800, crane: 2700, room: 3800, route: 1300 };
+const SIT_BACK = 0.42;                       // how far back from the edge you sit, on the cushion
+
 function stepGarden(r, w) {
     story = { r, w, way: 'in' };
     r.hinge.forEach(h => (h.to = 1));   // the tree stands up off the paper
@@ -334,23 +354,27 @@ function stepIn() {
     if (r.tree) { stepGarden(r, w); return; }
     poster(w);
     story = { r, w, way: 'in' };
+    if (r.spot) { stepVeranda(r, w); return; }
     // The room's walls all stand: the one with the door is the one we walk up to.
     r.hinge.forEach(h => (h.to = 1));
     const start = now(), eye = eyePose(r);
     eye.yaw = around(start.yaw, eye.yaw);
     const at = (ahead, high) => ({ ...eyePose(r, ahead, high), yaw: eye.yaw });
+    // Into the room and down to sit; or, through a room's own doorway, onto its threshold and no further.
+    const inside = w.doorway
+        ? [{ t: DOOR_IN.through, pose: full(at(backOf(r) + SILL)) }]
+        : [{ t: IN.through, pose: full(at(backOf(r) + 0.62)) }, { t: IN.sit, pose: full(at(backOf(r) + 0.92, SIT)) }];
     cam.play([
         { t: 0, pose: start },
         { t: IN.crane, pose: full(cranePose(r, start.yaw)) },
         { t: IN.door, pose: full(at(0)) },
         { t: IN.go, pose: full(at(0)) },                       // a beat at the closed door, then it slides
-        { t: IN.through, pose: full(at(backOf(r) + 0.62)) },
-        { t: IN.sit, pose: full(at(backOf(r) + 0.92, SIT)) }
+        ...inside
     ]);
     routeK.go(1, IN.route);
     later(() => { r.open.to = 1; }, IN.open);
-    later(() => lids.classList.add('closed'), IN.blink);
-    later(() => (location.href = w.href), IN.leave);
+    later(() => lids.classList.add('closed'), w.doorway ? DOOR_IN.blink : IN.blink);
+    later(() => (location.href = w.href), w.doorway ? DOOR_IN.leave : IN.leave);
     wake();
 }
 
@@ -369,6 +393,8 @@ function arriveFrom(id) {
     r.hinge.forEach(h => h.set(1));
     const room = roomPose(r), eye = eyePose(r), at = (ahead, high) => ({ ...eyePose(r, ahead, high), yaw: eye.yaw });
     room.yaw = around(eye.yaw, room.yaw);
+    if (r.spot) { arriveVeranda(r, at, room); return; }
+    if (w.doorway) { arriveDoorway(r, at, room); return; }
     cam.jump(at(backOf(r) + 0.92, SIT));
     cam.play([
         { t: 0, pose: full(at(backOf(r) + 0.92, SIT)) },
@@ -383,6 +409,61 @@ function arriveFrom(id) {
     later(() => { r.open.to = 0; }, OUT.shut);
     later(() => { place = 'room'; where(); routeK.go(0, OUT.route); }, OUT.rise);
     later(() => fold(r, true, 0, roomPose(r).yaw), OUT.crane);
+    where();
+}
+
+/** Out to a place on the veranda: stand behind its cushion, the garden comes into colour between the posts, sit, blink. */
+function stepVeranda(r, w) {
+    const start = now(), eye = eyePose(r);
+    eye.yaw = around(start.yaw, eye.yaw);
+    const at = (ahead, high) => ({ ...eyePose(r, ahead, high), yaw: eye.yaw }), back = backOf(r);
+    cam.play([
+        { t: 0, pose: start },
+        { t: IN.crane, pose: full(cranePose(r, start.yaw)) },
+        { t: VERANDA_IN.stand, pose: full(at(0)) },                      // in the middle room, looking out between the posts
+        { t: VERANDA_IN.colour + 550, pose: full(at(0)) },               // a beat, as the colour comes
+        { t: VERANDA_IN.sit, pose: full(at(back - SIT_BACK, SIT)) }
+    ]);
+    routeK.go(1, IN.route);
+    later(() => { r.open.to = 1; }, VERANDA_IN.colour);
+    later(() => lids.classList.add('closed'), VERANDA_IN.blink);
+    later(() => (location.href = w.href), VERANDA_IN.leave);
+    wake();
+}
+
+/** Back from a place on the veranda: the eyes open sitting there, the colour goes, you get up and go back in. */
+function arriveVeranda(r, at, room) {
+    const back = backOf(r), sit = at(back - SIT_BACK, SIT), stand = at(0);
+    cam.jump(sit);
+    cam.play([
+        { t: 0, pose: full(sit) },
+        { t: VERANDA_OUT.colour + 300, pose: full(sit) },
+        { t: VERANDA_OUT.stand, pose: full(stand) },
+        { t: VERANDA_OUT.crane, pose: full(cranePose(r, room.yaw)) },
+        { t: VERANDA_OUT.room, pose: full(room) }
+    ], () => { story = null; cam.jump(roomPose(r)); showPanel(r); wake(); });
+    later(() => lids.classList.remove('closed'), VERANDA_OUT.open);
+    later(() => { r.open.to = 0; }, VERANDA_OUT.colour);
+    later(() => { place = 'room'; where(); routeK.go(0, VERANDA_OUT.route); }, VERANDA_OUT.stand);
+    where();
+}
+
+/** Out of a room that walked you back to its doorway: the eyes open on the threshold, you step back, the door slides shut. */
+function arriveDoorway(r, at, room) {
+    const sill = at(backOf(r) + SILL);
+    cam.jump(sill);
+    cam.play([
+        { t: 0, pose: full(sill) },
+        { t: DOOR_OUT.open + 250, pose: full(sill) },
+        { t: DOOR_OUT.back, pose: full(at(0)) },
+        { t: DOOR_OUT.rise, pose: full(at(0)) },               // the door slides shut before you turn away
+        { t: DOOR_OUT.crane, pose: full(cranePose(r, room.yaw)) },
+        { t: DOOR_OUT.room, pose: full(room) }
+    ], () => { story = null; cam.jump(roomPose(r)); showPanel(r); wake(); });
+    later(() => lids.classList.remove('closed'), DOOR_OUT.open);
+    later(() => { r.open.to = 0; }, DOOR_OUT.shut);
+    later(() => { place = 'room'; where(); routeK.go(0, DOOR_OUT.route); }, DOOR_OUT.rise);
+    later(() => fold(r, true, 0, roomPose(r).yaw), DOOR_OUT.crane);
     where();
 }
 
@@ -423,10 +504,12 @@ function showPanel(r) {
     panel.querySelector('.n').textContent = String(r.n).padStart(2, '0');
     panel.querySelector('.t').textContent = w ? w.title : `Room ${r.rev}`;
     panel.querySelector('.l').textContent = w ? w.line : `A ${r.mats}-mat room, planned for revision ${r.rev}. Nothing here yet.`;
-    panel.querySelector('.m').textContent = r.tree ? `梅 · a plum tree in the garden · ${w.tags.join(' · ')}` : `${r.mats}畳 · ${(r.mats * 1.62).toFixed(1)} m²${w ? ` · ${w.tags.join(' · ')}` : ''}`;
+    panel.querySelector('.m').textContent = r.tree ? `梅 · a plum tree in the garden · ${w.tags.join(' · ')}`
+        : r.spot ? `縁側 · a place on the veranda · ${w.tags.join(' · ')}`
+        : `${r.mats}畳 · ${(r.mats * 1.62).toFixed(1)} m²${w ? ` · ${w.tags.join(' · ')}` : ''}`;
     const img = panel.querySelector('img'), go = panel.querySelector('.in');
     img.hidden = !w; go.hidden = !w;
-    go.firstChild.nodeValue = r.tree ? 'Sit by the tree ' : 'Step in ';   // a tree has no door to step through
+    go.firstChild.nodeValue = r.tree ? 'Sit by the tree ' : r.spot ? 'Sit down ' : 'Step in ';   // a tree, or a place on the veranda, has no door to step through
     if (w) img.src = w.poster;
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add('open'));
@@ -483,7 +566,7 @@ function hover() {
     const at = cam.unproject(ptr.x, ptr.y), r = roomAt(at);
     snap = place === 'house' ? snapTo(ptr) : null;
     const info = [`ZONE ${zoneAt(ptr.x, ptr.y)} · X ${(at[0] * U).toFixed(2)}  Y ${(at[1] * U).toFixed(2)} M`];
-    if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
+    if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : r.spot ? `${r.name.toUpperCase()} · 縁側 ON THE VERANDA` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
     if (r && place === 'house') info.push(r.work ? 'CLICK TO VISIT' : 'CLICK TO LOOK');
     ptr.info = info;
     // In the house the room under the pointer pops up; in a room, others are only outlined.
@@ -608,7 +691,7 @@ function render(T) {
     for (const r of [...rooms].sort((a, b) => pv.depth(a.x + a.w / 2, a.y + a.h / 2) - pv.depth(b.x + b.w / 2, b.y + b.h / 2))) {
         const lift = Math.max(...r.hinge.map(h => h.v));
         if (r.tree) drawTree(g, pv, r.tree, Math.min(1, lift), col, blooms);   // a tree in the garden stands up as a cut-out
-        else drawStanding(g, pv, r, r.hinge.map(h => Math.max(0, h.v)), Math.max(0, r.open.v), Math.min(1, lift * 3), col);
+        else if (!r.spot) drawStanding(g, pv, r, r.hinge.map(h => Math.max(0, h.v)), Math.max(0, r.open.v), Math.min(1, lift * 3), col);   // a place on the veranda has no walls
         if (story && story.r === r && !r.tree) drawDoorway(g, cam, doorOf(r), poster(story.w), Math.max(0, r.open.v), col);
     }
     if (story && story.r.tree && story.petals) drawPetals(g, cam, story.r.tree, (performance.now() - petalsAt) / 1000, col, story.petals === 'toward');

@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=20261128-2045';
+import { HOUSE, U, matsOf } from './house.js?v=20261129-0110';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -81,7 +81,7 @@ export function buildDrawing() {
     });
 
     // What's in each lived-in room, as plan symbols.
-    rooms.filter(r => r.work && r.things).forEach(lived => lived.things.forEach((o, i) => {
+    [...rooms, ...HOUSE.veranda].filter(r => r.work && r.things).forEach(lived => lived.things.forEach((o, i) => {
         const t = 1.55 + i * 0.07, m = { room: lived.id };
         if (o.kind === 'tokonoma') {
             // The alcove, a step up from the mats: its outline, and the edge board along its front.
@@ -156,7 +156,7 @@ export function buildDrawing() {
     path([[-0.45, 0.35], [-0.25, 0.5], [-0.45, 0.65]], 'arrow', 1.65, 0.15);
     labels.push({ x: -1.15, y: 0.5, text: 'ENTRY', kind: 'tiny', t: 1.75, align: 'right' });
     labels.push({ x: W / 2, y: 0.5, text: 'CORRIDOR', kind: 'tiny', t: 1.8 });
-    labels.push({ x: W / 2, y: 5.5, text: 'ENGAWA · VERANDA', kind: 'tiny', t: 1.85 });
+    labels.push({ x: 8.75, y: 5.5, text: 'ENGAWA · VERANDA', kind: 'tiny', t: 1.85 });
     labels.push({ x: c.x + c.w / 2, y: c.y + c.h / 2, text: 'OSHIIRE', kind: 'tiny', t: 1.85 });
 
     // Room names, with their size in mats and metres.
@@ -170,6 +170,13 @@ export function buildDrawing() {
         labels.push({ ...at, dy: 9, kind: 'sub', t: t + 0.08, room: r.id, box,
             text: r.work ? `${mats} · ${area}` : `${mats} · ${area} · rev ${r.rev}`,
             fits: r.work ? [mats] : [`${mats} · rev ${r.rev}`, mats] });
+    });
+
+    // A place on the veranda is named just past its edge, on the garden's paper, so its things stay clear.
+    HOUSE.veranda.filter(s => s.work).forEach((s, i) => {
+        const box = { x: s.x - 0.35, y: s.y + s.h + 0.02, w: s.w + 0.7, h: 2.7 }, t = 1.95 + i * 0.1, x = s.x + s.w / 2, y = s.y + s.h + 0.42;
+        labels.push({ x, y, dy: -8, text: s.name, kind: 'room', t, room: s.id, box, fits: ['Tatami'] });
+        labels.push({ x, y, dy: 9, text: '縁側 · on the veranda', kind: 'sub', t: t + 0.08, room: s.id, box, fits: ['縁側'] });
     });
 
     // A work in the garden is named beside it, on the paper, kept inside a box clear of the house.
@@ -221,8 +228,8 @@ function lengthOf(p) {
  * the middle of its opening, and `dir`, the way you face going in.
  */
 export function doorOf(r) {
-    // A work in the garden has no door: you see it through the opening between two veranda
-    // posts. You stand back in the room first (`back`), to see the opening framed as it opens,
+    // A work in the garden, or a place on the veranda, has no door: you see it through the opening
+    // between two veranda posts. You stand back first (`back`), to see the opening framed,
     // then step out and sit at the edge.
     if (r.view) return { side: 'view', x: r.view.x, y: r.view.y, dir: [0, 1], back: 1.6 };
     const side = r.door || 'n';

@@ -10,14 +10,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { HOUSE, gardenWorks } from '../js/playground/house.js';
+import { HOUSE, gardenWorks, verandaWorks } from '../js/playground/house.js';
 import { WORKS } from '../js/playground/works.js';
 
 const file = path => new URL(`../${path}`, import.meta.url);
 const read = path => readFileSync(file(path), 'utf8');
 const index = read('index.html');
-// Where works are: lived-in rooms, and things growing in the garden (the plum tree).
-const lived = [...HOUSE.rooms.filter(r => r.work), ...gardenWorks()], planned = HOUSE.rooms.filter(r => !r.work);
+// Where works are: lived-in rooms, places on the veranda, and things growing in the garden (the plum tree).
+const lived = [...HOUSE.rooms.filter(r => r.work), ...verandaWorks(), ...gardenWorks()], planned = HOUSE.rooms.filter(r => !r.work);
+/** The opening a view is seen through is between two of the veranda's posts (every 2.5 u). */
+const betweenPosts = x => Math.floor(x / 2.5) === Math.floor((x - 1.18) / 2.5) && Math.floor(x / 2.5) === Math.floor((x + 1.18) / 2.5);
 const pngSize = path => { const b = readFileSync(file(path)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
 
 test('every work has one place (a room or the garden), and every place has its work', () => {
@@ -65,15 +67,24 @@ test('a work in the garden is clear of the house, the other garden things, and i
         assert.ok(g.y - g.r > HOUSE.h, `${g.id} grows into the house`);
         for (const o of HOUSE.garden) if (o !== g) assert.ok(Math.hypot(o.x - g.x, o.y - g.y) > o.r + g.r, `${g.id} overlaps the garden's ${o.kind}`);
         assert.ok(g.view && g.view.y === HOUSE.h && g.view.x > 0 && g.view.x < HOUSE.w, `${g.id} needs a view from the veranda's edge`);
-        // The opening it's seen through is between two of the veranda's posts (every 2.5 u).
-        assert.ok(Math.floor(g.view.x / 2.5) === Math.floor((g.view.x - 1.18) / 2.5) && Math.floor(g.view.x / 2.5) === Math.floor((g.view.x + 1.18) / 2.5), `${g.id}: the view's opening runs into a post`);
+        assert.ok(betweenPosts(g.view.x), `${g.id}: the view's opening runs into a post`);
+    }
+});
+
+test('a place on the veranda is on its boards, looks out between two posts, and shares its opening with no other view', () => {
+    const views = [...verandaWorks(), ...gardenWorks()].map(p => p.view.x);
+    for (const s of verandaWorks()) {
+        assert.ok(s.y === HOUSE.engawa.y && s.y + s.h === HOUSE.engawa.y + HOUSE.engawa.h && s.x >= 0 && s.x + s.w <= HOUSE.w, `${s.id} is off the veranda`);
+        assert.ok(s.view && s.view.y === HOUSE.h && s.view.x > s.x && s.view.x < s.x + s.w, `${s.id} needs a view out from its own boards`);
+        assert.ok(betweenPosts(s.view.x), `${s.id}: the view's opening runs into a post`);
+        assert.equal(views.filter(x => Math.floor(x / 2.5) === Math.floor(s.view.x / 2.5)).length, 1, `${s.id} looks out through another work's opening`);
     }
 });
 
 test("each room's furniture is something the plan can draw, and sits inside the room", () => {
     const geometry = read('js/playground/geometry.js');
     const known = new Set([...geometry.matchAll(/o\.kind === '([a-z]+)'/g)].map(m => m[1]));
-    for (const r of lived.filter(r => !r.view)) for (const o of r.things || []) {
+    for (const r of lived.filter(r => !r.r)) for (const o of r.things || []) {
         assert.ok(known.has(o.kind), `${r.id}: the plan can't draw a "${o.kind}"`);
         if (o.kind === 'cat') continue;   // the cat sleeps out on the veranda
         const [x0, y0, x1, y1] = o.r ? [o.x - o.r, o.y - o.r, o.x + o.r, o.y + o.r] : [o.x, o.y, o.x + o.w, o.y + o.h];

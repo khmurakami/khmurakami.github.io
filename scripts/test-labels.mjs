@@ -56,7 +56,9 @@ function draw(cam) {
 function insideRooms({ g, rooms }, cam) {
     for (const w of g.written) {
         // Which room's label this is: the one whose anchor shares its line on screen (labels may slide across, not up).
-        const l = rooms.find(l => (l.text === w.text || (l.fits || []).includes(w.text)) && Math.abs(cam.project(l.x, l.y)[1] + l.dy - w.y) < 0.5);
+        // Two rooms side by side can say the same word ("Planned") on the same line: it's the nearer one's.
+        const l = rooms.filter(l => (l.text === w.text || (l.fits || []).includes(w.text)) && Math.abs(cam.project(l.x, l.y)[1] + l.dy - w.y) < 0.5)
+            .sort((a, b) => Math.abs(cam.project(a.x, a.y)[0] - w.x) - Math.abs(cam.project(b.x, b.y)[0] - w.x))[0];
         if (!l) { assert.ok(!rooms.some(r => r.text === w.text || (r.fits || []).includes(w.text)), `"${w.text}" is not under its room`); continue; }
         const xs = [[l.box.x, l.box.y], [l.box.x + l.box.w, l.box.y + l.box.h]].map(([u, v]) => cam.project(u, v)[0]);
         assert.ok(w.x - w.w / 2 >= Math.min(...xs) && w.x + w.w / 2 <= Math.max(...xs), `"${w.text}" runs out of its room`);

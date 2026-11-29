@@ -1,8 +1,8 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-2045';
-import { wallsOf } from './geometry.js?v=20261128-2045';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261128-2045';
+import { WALL_H } from './house.js?v=20261129-0110';
+import { wallsOf } from './geometry.js?v=20261129-0110';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-0110';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -428,7 +428,8 @@ export function drawRoute(g, cam, route, k, col) {
  */
 export function drawDoorway(g, cam, door, img, open, col) {
     if (open <= 0.01 || !img || !img.complete || !img.naturalWidth) return;
-    const { x, y, half, h } = door, w = half * open;
+    // A door slides open from the middle; a view between veranda posts has no door, so the picture fades in across all of it.
+    const { x, y, half, h } = door, w = door.fade ? half : half * open;
     // `dir` is the way you face going in; along the wall is across it. A north door faces south.
     const [dx, dy] = door.dir || [0, 1], ax = -dy, ay = dx;
     const at = (u, back) => [x + ax * u - dx * back, y + ay * u - dy * back];
@@ -442,6 +443,7 @@ export function drawDoorway(g, cam, door, img, open, col) {
     const through = (cam.C[0] - x) * dx + (cam.C[1] - y) * dy > -0.15 || !ok(...q);
     g.save();
     if (!through) { g.beginPath(); q.forEach(([px, py]) => g.lineTo(px, py)); g.closePath(); g.clip(); }
+    if (door.fade) g.globalAlpha = Math.min(1, open);
     g.drawImage(img, ...cover(img, 0, 0, cam.w, cam.h));
     g.restore();
     if (through) return;
