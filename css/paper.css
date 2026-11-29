@@ -2,6 +2,9 @@
    Shared by the house (playground.css) and the research page (research.css). */
 
 :root {
+    /* The reader's own fonts: nothing is downloaded, so there's no font licence to keep. */
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
     --paper: #f1efe9;
     --ink: #1a1917;
     --soft: #77736b;
@@ -27,8 +30,8 @@
 }
 
 * { box-sizing: border-box; }
-body { font: 400 14px/1.45 'Geist', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-.mono { font-family: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+body { font: 400 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+.mono { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* The red seal (hanko): a signature, as on a drawing or a painting. */
 .seal {

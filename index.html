@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Only this site's own scripts; fonts from Google Fonts. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Only this site's own scripts, styles and data. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>khmurakami · playground</title>
 <meta name="description" content="A playground of ways to show my work, drawn as the plan of a house: each room is a work.">
@@ -23,12 +23,9 @@
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<script src="js/playground/early.js?v=20261128-1900"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/paper.css?v=20261128-1900">
-<link rel="stylesheet" href="css/playground.css?v=20261128-1900">
+<script src="js/playground/early.js?v=20261128-1914"></script>
+<link rel="stylesheet" href="css/paper.css?v=20261128-1914">
+<link rel="stylesheet" href="css/playground.css?v=20261128-1914">
 </head>
 <body>
     <canvas id="plan" aria-label="Plan of a house. Each room is a work: hover or use the arrow keys to stand a room up, Enter or click to go in."></canvas>
@@ -87,7 +84,7 @@
         <ul><li><a href="room/">01 · Tatami Room: my projects as things in a pixel-art room</a></li><li><a href="research/">02 · Research: my papers, as the plum tree in the garden</a></li><li><a href="experience/">03 · Experience: where I have worked, as a house built in phases</a></li></ul>
     </nav>
 
-    <script type="module" src="js/playground/plan.js?v=20261128-1900"></script>
-    <script type="module" src="js/playground/today.js?v=20261128-1900"></script>
+    <script type="module" src="js/playground/plan.js?v=20261128-1914"></script>
+    <script type="module" src="js/playground/today.js?v=20261128-1914"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ import { fitLabel, drawLabels, upright } from '../js/playground/draw.js';
 import { buildDrawing } from '../js/playground/geometry.js';
 import { HOUSE } from '../js/playground/house.js';
 
-// Text is about 0.6 of its font size wide per character, near enough to Geist.
+// Text is about 0.6 of its font size wide per character, near enough for a system sans.
 const width = (text, px) => text.length * px * 0.6;
 
 test('fitLabel keeps the full text when it fits, then shrinks, then shortens', () => {

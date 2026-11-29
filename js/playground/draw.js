@@ -1,7 +1,7 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1900';
-import { wallsOf } from './geometry.js?v=20261128-1900';
+import { WALL_H } from './house.js?v=20261128-1914';
+import { wallsOf } from './geometry.js?v=20261128-1914';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -93,7 +93,10 @@ export function upright(a) {
     return a > Math.PI / 2 + 1e-9 ? a - Math.PI : a < -Math.PI / 2 - 1e-9 ? a + Math.PI : a;
 }
 
-const FONT = { room: [500, 'Geist, ui-sans-serif, system-ui, sans-serif'], mono: [400, '"Geist Mono", ui-monospace, monospace'] };
+// The page's own font stacks (--sans, --mono in paper.css): the reader's fonts, nothing downloaded.
+const fontVar = (name, fallback) => (typeof document === 'undefined' ? fallback : getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback);
+const SANS = fontVar('--sans', 'ui-sans-serif, system-ui, sans-serif'), MONO = fontVar('--mono', 'ui-monospace, monospace');
+const FONT = { room: [500, SANS], mono: [400, MONO] };
 const font = (big, size) => `${big ? FONT.room[0] : FONT.mono[0]} ${size}px ${big ? FONT.room[1] : FONT.mono[1]}`;
 
 export function drawLabels(g, cam, art, T, col, room) {
@@ -198,7 +201,7 @@ export function drawCompass(g, cam, sun, col, fade) {
     const [nx, ny] = cam.project(c[0], c[1] - r * 1.25), [sx, sy] = cam.project(c[0], c[1] + r * 0.6), [lx, ly] = cam.project(c[0] - 0.09, c[1]), [rx, ry] = cam.project(c[0] + 0.09, c[1]);
     g.fillStyle = col.ink; g.beginPath(); g.moveTo(nx, ny); g.lineTo(rx, ry); g.lineTo(sx, sy); g.lineTo(lx, ly); g.closePath(); g.fill();
     const [tx, ty] = cam.project(c[0], c[1] - r * 1.65);
-    g.font = '400 10px "Geist Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', tx, ty);
+    g.font = `400 10px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', tx, ty);
     // The sun's path from east to west through the south, and the sun.
     g.setLineDash([2, 3]); g.strokeStyle = col.accent; g.beginPath();
     for (const k of pts(24)) { const a = (90 + k * 180) * Math.PI / 180, [x, y] = cam.project(c[0] + Math.sin(a) * r * 1.35, c[1] - Math.cos(a) * r * 1.35); g.lineTo(x, y); }
@@ -277,7 +280,7 @@ export function drawCrosshair(g, cam, ptr, snap, col, info) {
     g.beginPath(); g.moveTo(0, Math.round(y) + 0.5); g.lineTo(cam.w, Math.round(y) + 0.5); g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, cam.h); g.stroke();
     g.globalAlpha = 1; g.strokeStyle = snap ? col.accent : col.ink; g.lineWidth = 1;
     g.strokeRect(Math.round(x) - 3.5, Math.round(y) - 3.5, 7, 7);
-    g.font = '400 10px "Geist Mono", ui-monospace, monospace'; g.textAlign = 'left'; g.textBaseline = 'top';
+    g.font = `400 10px ${MONO}`; g.textAlign = 'left'; g.textBaseline = 'top';
     if ('letterSpacing' in g) g.letterSpacing = '0.06em';
     const w = Math.max(...info.map(l => g.measureText(l).width)) + 10;
     g.fillStyle = col.paper; g.globalAlpha = 0.92; g.fillRect(x + 7, y + 6, w, info.length * 13 + 6); g.globalAlpha = 1;

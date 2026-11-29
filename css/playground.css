@@ -19,7 +19,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 }
 .sheet-frame::before { content: ''; position: absolute; inset: 0; border: var(--strip) solid var(--paper); }
 .sheet-frame::after { content: ''; position: absolute; inset: var(--strip); border: 1.5px solid var(--ink); }
-.zones { position: absolute; display: flex; color: var(--soft); font: 400 9px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.06em; }
+.zones { position: absolute; display: flex; color: var(--soft); font: 400 9px/1 var(--mono); letter-spacing: 0.06em; }
 .zones span { flex: 1; display: grid; place-items: center; }
 .zones span + span { border-left: 1px solid var(--rule); }
 .zones.across { left: var(--strip); right: var(--strip); height: var(--strip); }
@@ -50,8 +50,8 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .revs { width: 100%; border-collapse: collapse; }
 .revs caption { text-align: left; color: var(--soft); padding-bottom: 4px; }
 .revs td { padding: 2px 0; font-size: 12px; vertical-align: top; }
-.revs td:first-child { width: 28px; font-family: 'Geist Mono', ui-monospace, monospace; }
-.revs td:nth-child(2) { width: 62px; color: var(--soft); font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; }
+.revs td:first-child { width: 28px; font-family: var(--mono); }
+.revs td:nth-child(2) { width: 62px; color: var(--soft); font-family: var(--mono); font-size: 11px; }
 .revs tr.planned td { color: var(--soft); }
 .revs a { color: inherit; text-decoration: none; }
 .revs a:hover, .revs a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }

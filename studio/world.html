@@ -151,15 +151,10 @@ addEventListener('resize', resize); resize(); schedule();
 // Deterministic inspection/render hook; all scene state still comes from this Clock.
 window.world = { season, realWeather, clock, scene, breeze, furin, parallax, chorus, sendBreeze, paint, seek(time) { breeze.timeTarget = null; clock.paused = true; clock.seek(time); schedule(); } };
 document.documentElement.dataset.ready = 'true';
-// Explicit flag reveals a visitor-triggered location request; no network on normal visits.
+// ?weather=1&overcast=0.8&rain=0.3: blend the season's sky toward weather given by hand. Nothing is fetched.
 if (realWeather.enabled) {
-    const button = document.createElement('button'); button.textContent = 'Use local weather';
-    card.querySelector('.ritual').append(button);
-    button.onclick = async () => { button.disabled = true; await realWeather.load();
-        button.textContent = realWeather.status === 'live' ? 'Local weather connected' : 'Weather unavailable';
-        button.disabled = realWeather.status === 'live'; schedule(); };
-    const credit = document.createElement('a'); credit.href = 'https://open-meteo.com/'; credit.textContent = 'Weather by Open-Meteo';
-    card.querySelector('.ritual').append(credit);
+    realWeather.load({ overcast: query.get('overcast'), rain: query.get('rain') });
+    schedule();
 }
 </script>
 </html>

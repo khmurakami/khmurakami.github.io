@@ -43,27 +43,25 @@
         }
         apply(color) { return mix(color, this.color, this.amount); }
     }
+    /**
+     * Weather to blend the season's sky toward: cloud cover and rain, each 0 to 1, given by
+     * hand (?overcast=0.8&rain=0.3 on a study page). Nothing is fetched: the site uses only
+     * its own work, so there's no outside weather service and no one's data to license.
+     */
     class RealWeather {
         constructor(enabled = false) { this.enabled = enabled; this.status = enabled ? 'ready' : 'off'; this.observation = null; }
-        static parse(data) {
-            const c = data.current;
-            if (!c || !Number.isFinite(c.cloud_cover) || c.cloud_cover < 0 || c.cloud_cover > 100 ||
-                !Number.isFinite(c.precipitation) || c.precipitation < 0) throw new Error('Invalid weather');
-            return { overcast: c.cloud_cover / 100, rain: clamp(c.precipitation / 2) };
+        /** An observation from numbers given by hand (rain may be left out); null if the cloud cover isn't given. */
+        static parse({ overcast, rain }) {
+            const num = v => (v === null || v === undefined || v === '' ? NaN : Number(v));
+            const o = num(overcast), r = rain === null || rain === undefined || rain === '' ? 0 : num(rain);
+            if (!Number.isFinite(o) || !Number.isFinite(r)) return null;
+            return { overcast: clamp(o), rain: clamp(r) };
         }
-        async load() {
+        load(given) {
             if (!this.enabled) return false;
-            this.status = 'loading';
-            try {
-                const position = await new Promise((resolve, reject) => root.navigator.geolocation.getCurrentPosition(resolve, reject,
-                    { timeout: 10000, maximumAge: 900000, enableHighAccuracy: false }));
-                const { latitude, longitude } = position.coords;
-                const url = new URL('https://api.open-meteo.com/v1/forecast');
-                url.search = new URLSearchParams({ latitude: latitude.toFixed(2), longitude: longitude.toFixed(2), current: 'cloud_cover,precipitation' });
-                const response = await root.fetch(url, { signal: AbortSignal.timeout(10000) });
-                if (!response.ok) throw new Error('Weather unavailable');
-                this.observation = RealWeather.parse(await response.json()); this.status = 'live'; return true;
-            } catch { this.status = 'unavailable'; return false; }
+            this.observation = RealWeather.parse(given || {});
+            this.status = this.observation ? 'live' : 'unavailable';
+            return Boolean(this.observation);
         }
     }
     class SeasonalWeather extends root.LivingSky.Weather {

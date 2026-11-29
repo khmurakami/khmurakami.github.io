@@ -200,13 +200,18 @@ test('season palettes are distinct and retain flat color regions', async () => {
     assert.deepEqual(rainy.apply(c), rainy.apply(c));
 });
 
-test('real weather is inert by default and rejects malformed observations', async () => {
+test('weather is inert by default, comes only from numbers given by hand, and nothing is fetched', async () => {
     await import('../js/environment.js');
     const w = new SummerWorld.RealWeather();
-    assert.equal(await w.load(), false);
+    assert.equal(w.load({ overcast: 0.5, rain: 0 }), false);
     assert.equal(w.status, 'off');
-    assert.throws(() => SummerWorld.RealWeather.parse({ current: { cloud_cover: null, precipitation: 0 } }));
-    assert.throws(() => SummerWorld.RealWeather.parse({ current: { cloud_cover: 101, precipitation: 0 } }));
+    const on = new SummerWorld.RealWeather(true);
+    assert.equal(on.load({ overcast: null, rain: null }), false, 'no number given: no weather');
+    assert.equal(on.load({ overcast: '', rain: '0' }), false, 'an empty value is not a clear sky');
+    assert.equal(on.status, 'unavailable');
+    assert.equal(on.load({ overcast: 1.4, rain: -1 }), true);
+    assert.deepEqual(on.observation, { overcast: 1, rain: 0 }, 'clamped to 0..1');
+    assert.doesNotMatch(readFileSync(new URL('../js/environment.js', import.meta.url), 'utf8'), /fetch\(|https?:\/\//, 'the weather fetches nothing');
 });
 
 test('phone looking calibrates at the current pose and wraps angles gently', () => {
