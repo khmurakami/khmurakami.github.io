@@ -20,15 +20,16 @@ const version = process.argv[2] || `${now.getFullYear()}${pad(now.getMonth() + 1
 if (!/^[\w.-]+$/.test(version)) throw new Error(`not a version: ${version}`);
 
 const inDir = d => readdirSync(join(root, d)).filter(f => f.endsWith('.js')).map(f => join(d, f));
-const files = ['index.html', join('room', 'index.html'), join('studio', 'pixel.html'), ...inDir(join('js', 'scenes', 'tatami-pixel')), ...inDir(join('js', 'playground'))];
+const files = ['index.html', join('room', 'index.html'), join('research', 'index.html'), join('studio', 'pixel.html'),
+    ...inDir(join('js', 'scenes', 'tatami-pixel')), ...inDir(join('js', 'playground')), ...inDir(join('js', 'research'))];
 let changed = 0;
 for (const f of files) {
     const path = join(root, f), before = readFileSync(path, 'utf8');
     const after = before
         .replace(/(<script\b[^>]*\bsrc="[^"?]+\.js)(?:\?v=[\w.-]*)?"/g, `$1?v=${version}"`)
         .replace(/(<link\b[^>]*\bhref="[^"?:]+\.css)(?:\?v=[\w.-]*)?"/g, `$1?v=${version}"`)
-        .replace(/(from\s+'\.\/[\w-]+\.js)(?:\?v=[\w.-]*)?'/g, `$1?v=${version}'`)
-        .replace(/(import\s+'\.\/[\w-]+\.js)(?:\?v=[\w.-]*)?'/g, `$1?v=${version}'`);
+        .replace(/(from\s+'\.\.?\/[\w-]+\.js)(?:\?v=[\w.-]*)?'/g, `$1?v=${version}'`)
+        .replace(/(import\s+'\.\.?\/[\w-]+\.js)(?:\?v=[\w.-]*)?'/g, `$1?v=${version}'`);
     if (after !== before) { writeFileSync(path, after); changed++; }
 }
 console.log(`stamped ${version} on ${changed} files`);

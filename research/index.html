@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Only this site's own scripts and data; fonts from Google Fonts. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Research · khmurakami</title>
+<meta name="description" content="Kalani Murakami's research, painted as one plum branch from 2018 to today: each blossom is a paper, red where I led it.">
+<meta name="theme-color" content="#f1efe9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Research · khmurakami">
+<meta property="og:description" content="One plum branch, 2018 to today. Each blossom is a paper.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://khmurakami.github.io/research/">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png">
+<link rel="shortcut icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/paper.css?v=20261128-1602">
+<link rel="stylesheet" href="../css/research.css?v=20261128-1602">
+</head>
+<body>
+    <header class="head">
+        <span class="seal" aria-hidden="true">村上</span>
+        <div>
+            <h1>Research</h1>
+            <p>One plum branch, from 2018 to today. Each blossom is a paper.</p>
+        </div>
+        <a class="back mono" href="../"><span aria-hidden="true">←</span> The house</a>
+    </header>
+
+    <main>
+        <figure class="scroll">
+            <svg id="branch" role="img" aria-label="An ink painting of a plum branch growing from 2018 to today, with a blossom for each paper. The same papers are listed below."></svg>
+            <figcaption id="caption" aria-live="polite">
+                <span class="key white" aria-hidden="true"></span>White plum: a paper
+                <span class="key red" aria-hidden="true"></span>Red plum: one I led
+                <span class="key bud" aria-hidden="true"></span>Red bud: a patent application
+            </figcaption>
+        </figure>
+
+        <section class="papers" aria-labelledby="papers-title">
+            <h2 id="papers-title" class="mono">The papers, newest first</h2>
+            <ol id="papers"></ol>
+            <noscript><p>The list needs JavaScript. All the papers are on <a href="https://scholar.google.com/citations?user=f-3oKcIAAAAJ">Google Scholar</a>.</p></noscript>
+        </section>
+    </main>
+
+    <footer class="foot mono">
+        <a href="https://scholar.google.com/citations?user=f-3oKcIAAAAJ" rel="noopener noreferrer">Google Scholar ↗</a>
+        <a href="https://github.com/khmurakami" rel="noopener noreferrer">GitHub ↗</a>
+    </footer>
+
+    <script type="module" src="../js/research/page.js?v=20261128-1602"></script>
+</body>
+</html>

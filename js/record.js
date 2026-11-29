@@ -12,6 +12,19 @@ export function roleIn(names, { patent = false } = {}) {
     return patent ? 'co-inventor' : 'co-author';
 }
 
+/**
+ * A long author list cut down so it still shows who led it and where you are: the first
+ * three, you, and the last, with '…' for each gap. Short lists come back whole.
+ */
+export function shortList(names, keep = 6) {
+    if (names.length <= keep) return [...names];
+    const at = names.indexOf(ME), last = names.length - 1;
+    const picks = [...new Set([0, 1, 2, at, last])].filter(i => i >= 0).sort((a, b) => a - b);
+    const out = [];
+    picks.forEach((i, k) => { if (k && i - picks[k - 1] > 1) out.push('…'); out.push(names[i]); });
+    return out;
+}
+
 /** A `[blank]` still to be filled in, like "[N teams]". */
 const BLANK = /\[[^\]]*\]/;
 

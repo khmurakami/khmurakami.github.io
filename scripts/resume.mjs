@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ME, shown } from '../js/record.js';
+import { ME, shown, shortList } from '../js/record.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -23,15 +23,7 @@ const bare = url => url.replace(/^https:\/\//, '').replace(/\/$/, '');
  * A long author list, cut down so it still shows who led it and where you are:
  * the first three, you, and the last, with … for the gaps.
  */
-export function authorLine(names, keep = 6) {
-    const me = n => (n === ME ? `<b>${esc(n)}</b>` : esc(n));
-    if (names.length <= keep) return names.map(me).join(', ');
-    const at = names.indexOf(ME), last = names.length - 1;
-    const picks = [...new Set([0, 1, 2, at, last])].filter(i => i >= 0).sort((a, b) => a - b);
-    const out = [];
-    picks.forEach((i, k) => { if (k && i - picks[k - 1] > 1) out.push('…'); out.push(me(names[i])); });
-    return out.join(', ');
-}
+export const authorLine = (names, keep = 6) => shortList(names, keep).map(n => (n === ME ? `<b>${esc(n)}</b>` : esc(n))).join(', ');
 
 /** The resume as one HTML page, ready to print. */
 export function resumeHTML(record, contact = {}) {

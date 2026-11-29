@@ -1,10 +1,10 @@
 // The wind you make, the light you carry, and turning the season.
 
-import { bake } from './bake.js?v=20261128-1435';
-import { Pixel, R, Stage, TAU, clamp, lerp, rng } from './base.js?v=20261128-1435';
-import { px } from './frame.js?v=20261128-1435';
-import { cat } from './objects.js?v=20261128-1435';
-import { A, S, cam } from './state.js?v=20261128-1435';
+import { bake } from './bake.js?v=20261128-1602';
+import { Pixel, R, Stage, TAU, clamp, lerp, rng } from './base.js?v=20261128-1602';
+import { px } from './frame.js?v=20261128-1602';
+import { cat } from './objects.js?v=20261128-1602';
+import { A, S, cam } from './state.js?v=20261128-1602';
 
 // ── The wind you make ────────────────────────────────────────────────
 // A flick (or a quick sweep of the mouse) sends a gust into the picture. It

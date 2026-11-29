@@ -1,0 +1,37 @@
+/* The paper every page is drawn on: warm paper, one ink, one vermilion accent.
+   Shared by the house (playground.css) and the research page (research.css). */
+
+:root {
+    --paper: #f1efe9;
+    --ink: #1a1917;
+    --soft: #77736b;
+    --faint: #b9b4aa;
+    --accent: #d9462b;  /* vermilion: the seal, the sun, the lit room, the red plum */
+    --wash: #f0a46c;
+    --rule: rgba(26, 25, 23, 0.14);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    /* At night: pale lines on charcoal. */
+    :root {
+        --paper: #141413;
+        --ink: #e9e6de;
+        --soft: #8e8a81;
+        --faint: #4a4843;
+        --accent: #f0623f;
+        --wash: #f08a4a;
+        --rule: rgba(233, 230, 222, 0.14);
+        color-scheme: dark;
+    }
+}
+
+* { box-sizing: border-box; }
+body { font: 400 14px/1.45 'Geist', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.mono { font-family: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* The red seal (hanko): a signature, as on a drawing or a painting. */
+.seal {
+    flex: none; width: 34px; height: 34px; display: grid; place-items: center; background: var(--accent); color: var(--paper);
+    font: 600 13px/1 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; writing-mode: vertical-rl; letter-spacing: 0.05em; border-radius: 3px;
+}
