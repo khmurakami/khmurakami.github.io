@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only this site's own scripts, styles and data. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Manga engine · specimen</title>
+<style>
+    html, body { margin: 0; background: #e9e6df; }
+    canvas[hidden] { display: none; }
+    canvas { display: block; margin: 24px auto; box-shadow: 0 1px 0 rgba(0,0,0,0.06), 0 18px 40px -22px rgba(0,0,0,0.4); max-width: calc(100% - 32px); height: auto; }
+</style>
+</head>
+<body>
+    <!-- Studio: the manga engine's specimen sheet, every pen and tone it has, side by side (js/manga/). -->
+    <canvas id="sheet" width="900" height="1180" aria-label="Specimen sheet of the manga engine: pen lines and screentones."></canvas>
+    <canvas id="effects" width="900" height="1180" aria-label="Specimen sheet of the manga engine: effect lines, hatching, balloons and panels."></canvas>
+    <canvas id="page" width="800" height="1116" aria-label="A sample manga page drawn with the engine."></canvas>
+    <canvas id="character" width="600" height="700" aria-label="The character, head and shoulders, drawn with the engine."></canvas>
+    <canvas id="nib" width="900" height="560" aria-label="A study of the Nib stroke engine: hair, a lock of hair, a lit ball, a fold."></canvas>
+    <script type="module" src="../js/manga/specimen.js"></script>
+    <script type="module" src="../js/manga/nib-study.js"></script>
+    <script type="module" src="../js/manga/character.js"></script>
+    <script type="module" src="../js/manga/specimen-effects.js"></script>
+    <script type="module" src="../js/manga/sample.js"></script>
+</body>
+</html>
