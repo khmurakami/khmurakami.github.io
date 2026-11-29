@@ -15,7 +15,7 @@ export const WORKS = [
     {
         id: 'research',
         title: 'Research',
-        line: 'My papers as one plum branch, painted from 2018 to today: a blossom for each, red where I led.',
+        line: 'My papers as the plum tree in the garden, seen from the veranda: a blossom for each, red where I led.',
         tags: ['ink', 'svg', 'kept on real time'],
         year: 2026,
         href: 'research/',

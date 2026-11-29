@@ -8,7 +8,7 @@
 // Wide screens read it as a handscroll, left to right. Tall screens turn it a quarter
 // turn into a hanging scroll that grows from the bottom up, as the house plan turns.
 
-import { ME, roleIn, shown } from '../record.js?v=20261128-1842';
+import { ME, roleIn, shown } from '../record.js?v=20261128-1853';
 
 /** The drawing's size, in its own units, for each way of hanging it. */
 export const SIZE = { wide: { w: 1000, h: 560 }, tall: { w: 560, h: 1000 } };

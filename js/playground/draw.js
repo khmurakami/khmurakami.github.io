@@ -1,7 +1,7 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1842';
-import { wallsOf } from './geometry.js?v=20261128-1842';
+import { WALL_H } from './house.js?v=20261128-1853';
+import { wallsOf } from './geometry.js?v=20261128-1853';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -283,10 +283,54 @@ export function drawCrosshair(g, cam, ptr, snap, col, info) {
     g.restore();
 }
 
+/**
+ * A tree in the garden standing up off the paper, as a pop-up book's cut-out: a plum
+ * in elevation, its trunk turning at joints, branches, and blossoms, always facing you.
+ * `lift` is 0 (flat on the plan) to 1 (standing).
+ */
+export function drawTree(g, cam, t, lift, col) {
+    if (lift <= 0.002) return;
+    const H = t.r * 2.6 * lift, R = cam.R || [1, 0, 0];
+    // A point on the cut-out: `u` across it (facing the camera), `v` up it, both in u.
+    const P = (u, v) => cam.project(t.x + R[0] * u, t.y + R[1] * u, v * lift);
+    const runs = [[[0, 0], [0.06, 0.55], [-0.08, 1.0], [0.1, 1.45], [0.02, 1.7]],   // the trunk
+        [[-0.08, 1.0], [-0.5, 1.25], [-0.62, 1.6]], [[0.1, 1.45], [0.55, 1.6], [0.7, 1.95]], [[0.06, 0.55], [0.42, 0.8]], [[0.02, 1.7], [-0.25, 2.05]]];
+    const s = H / 2.05;
+    g.save(); g.globalAlpha = Math.min(1, lift * 1.4); g.lineCap = 'round'; g.lineJoin = 'round';
+    runs.forEach((run, i) => {
+        const q = run.map(([u, v]) => P(u * s, v * s));
+        if (!ok(...q)) return;
+        g.strokeStyle = col.ink; g.lineWidth = i ? 1.4 : 3;
+        g.beginPath(); q.forEach(([x, y]) => g.lineTo(x, y)); g.stroke();
+    });
+    // Blossoms at the ends of the runs: white plum, one red.
+    [[-0.62, 1.6], [0.7, 1.95], [0.42, 0.8], [-0.25, 2.05], [0.3, 1.52]].forEach(([u, v], i) => {
+        const c = P(u * s, v * s), e = P(u * s + 0.035, v * s);
+        if (!ok(c, e)) return;
+        // Five petals round a heart, as in the painting.
+        const rr = Math.max(1.2, Math.hypot(e[0] - c[0], e[1] - c[1]));
+        for (let k = 0; k < 5; k++) {
+            const a = (k / 5) * Math.PI * 2 + i;
+            g.beginPath(); g.arc(c[0] + Math.cos(a) * rr * 1.1, c[1] + Math.sin(a) * rr * 1.1, rr, 0, Math.PI * 2);
+            g.fillStyle = i === 1 ? col.accent : col.paper; g.fill(); g.strokeStyle = i === 1 ? col.accent : col.ink; g.lineWidth = 0.8; g.stroke();
+        }
+    });
+    g.restore();
+}
+
 /** A room under the pointer: its outline in full ink, and the faintest wash, so you can see what a click would choose. */
 export function drawHot(g, cam, r, k, col) {
     if (!r || k <= 0.01) return;
     g.save();
+    if (r.tree) {
+        // A tree: the circle of its crown.
+        const q = Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * Math.PI * 2; return cam.project(r.tree.x + Math.cos(a) * r.tree.r * 1.08, r.tree.y + Math.sin(a) * r.tree.r * 1.08); });
+        if (!ok(...q)) { g.restore(); return; }
+        g.beginPath(); q.forEach(([x, y]) => g.lineTo(x, y)); g.closePath();
+        g.globalAlpha = 0.06 * k; g.fillStyle = col.accent; g.fill();
+        g.globalAlpha = k; g.strokeStyle = col.ink; g.lineWidth = 2; g.stroke();
+        g.restore(); return;
+    }
     if (!floor(g, cam, [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]])) { g.restore(); return; }
     g.globalAlpha = 0.06 * k; g.fillStyle = col.accent; g.fill();
     g.globalAlpha = k; g.strokeStyle = col.ink; g.lineWidth = 2; g.stroke();

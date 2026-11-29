@@ -12,27 +12,30 @@ and leaving walks the same way back out.
 
 **[khmurakami.github.io](https://khmurakami.github.io)**
 
-![The playground: the floor plan of a Japanese house, with the Research room on the left, the Tatami Room in the middle and the Experience room on the right, behind the cupboard](docs/images/playground.png)
+![The playground: the floor plan of a Japanese house, with the Tatami Room in the middle, the Experience room on the right behind the cupboard, a planned room on the left, and the plum tree of my research in the garden](docs/images/playground.png)
 
 ![The Tatami Room standing up off the plan: its walls folded up, the front one laid flat on the veranda](docs/images/playground-room.png)
 
 | Work | Where | What it is |
 |---|---|---|
 | Tatami Room | [/room/](https://khmurakami.github.io/room/) | my projects as things in a pixel-art room, kept on real time |
-| Research | [/research/](https://khmurakami.github.io/research/) | my papers as one plum branch in ink, painted from 2018 to today: a blossom for each, red where I led |
+| Research | [/research/](https://khmurakami.github.io/research/) | my papers as the plum tree in the garden, seen from the veranda and painted in ink from 2018 to today: a blossom for each, red where I led |
 | Experience | [/experience/](https://khmurakami.github.io/experience/) | where I have worked, drawn as a house built in phases, each with its revision mark; the roof, the job I'm in now, still going up |
 
-The Research and Experience rooms read `data/record.json`, my record of work,
-which is also where the resume comes from (`node scripts/resume.mjs --pdf`). Add a
-paper there and a blossom opens on the branch; add a job, with the part of the
-house it is, and a phase is drawn.
+Research and Experience read `data/record.json`, my record of work, which is also
+where the resume comes from (`node scripts/resume.mjs --pdf`). Add a paper there
+and a blossom opens on the branch; add a job, with the part of the house it is, and
+a phase is drawn.
 
 A new work is a folder of its own, an entry in `js/playground/works.js`, and a
-room in `js/playground/house.js` (give a planned room its `work`), plus a row in
-the title block's revisions. A room's door is in its north wall, on the corridor,
-unless the room says otherwise: the Experience room sits behind the cupboard, so its
-door is in its west wall and the walk to it goes through the Tatami Room.
-`node scripts/test.mjs house` checks that a room has everything it needs.
+place for it in `js/playground/house.js`, plus a row in the title block's
+revisions. Most works are rooms (give a planned room its `work`). A room's door is in
+its north wall, on the corridor, unless the room says otherwise: the Experience room
+sits behind the cupboard, so its door is in its west wall and the walk to it goes
+through the Tatami Room. A work can also grow in the garden, like the plum tree:
+the walk goes through a room and out onto the veranda, and you see it through the
+opening between two posts (its `view`). `node scripts/test.mjs house` checks that
+every work has everything it needs.
 
 ## The Tatami Room
 

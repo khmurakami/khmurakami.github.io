@@ -28,7 +28,9 @@
     function plan(HOUSEPLAN) {
         // The house in miniature, in mats: the walls, the corridor, each room, the veranda; this room marked.
         var svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('viewBox', '-0.4 -0.4 ' + (HOUSEPLAN.w + 0.8) + ' ' + (HOUSEPLAN.h + 0.8));
+        // Down to the bottom of the garden, if something grows there.
+        var deep = HOUSEPLAN.garden.reduce(function (m, g) { return g.work ? Math.max(m, g.y + g.r) : m; }, HOUSEPLAN.h);
+        svg.setAttribute('viewBox', '-0.4 -0.4 ' + (HOUSEPLAN.w + 0.8) + ' ' + (deep + 0.8));
         svg.setAttribute('aria-hidden', 'true');
         var shape = function (tag, attrs) { var el = document.createElementNS(NS, tag); for (var k in attrs) el.setAttribute(k, attrs[k]); svg.appendChild(el); return el; };
         shape('rect', { x: 0, y: 0, width: HOUSEPLAN.w, height: HOUSEPLAN.h - 1, class: 'wall' });
@@ -38,6 +40,11 @@
             if (r.id === ROOM) shape('circle', { cx: r.x + r.w / 2, cy: r.y + r.h / 2, r: 0.42, class: 'dot' });
         });
         shape('line', { x1: 0, y1: HOUSEPLAN.h, x2: HOUSEPLAN.w, y2: HOUSEPLAN.h, class: 'edge' });
+        // Works that grow in the garden, past the veranda: a circle for the tree.
+        HOUSEPLAN.garden.filter(function (g) { return g.work; }).forEach(function (g) {
+            shape('circle', { cx: g.x, cy: g.y, r: g.r, class: g.id === ROOM ? 'here' : 'lived' });
+            if (g.id === ROOM) shape('circle', { cx: g.x, cy: g.y, r: 0.3, class: 'dot' });
+        });
         return svg;
     }
 

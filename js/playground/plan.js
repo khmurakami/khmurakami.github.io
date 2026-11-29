@@ -9,11 +9,11 @@
 //               and the work develops inside the room's outline before it fills
 //               the screen. Coming back out plays the same path in reverse.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H } from './house.js?v=20261128-1842';
-import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1842';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1842';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1842';
-import { WORKS } from './works.js?v=20261128-1842';
+import { HOUSE, U, WALL_H, gardenWorks } from './house.js?v=20261128-1853';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1853';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1853';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1853';
+import { WORKS } from './works.js?v=20261128-1853';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -25,7 +25,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const art = buildDrawing();
 const cam = new Camera();
 const work = id => WORKS.find(w => w.id === id);
-const rooms = HOUSE.rooms.map(r => ({ ...r, n: r.rev.charCodeAt(0) - 64, open: new Spring(0, 40, 12), hinge: [0, 1, 2, 3].map(() => new Spring(0, 70, 10)) }));
+// The places you can go: the rooms, and the works that grow in the garden (chosen by the box around their crown).
+const places = [...HOUSE.rooms, ...gardenWorks().map(g => ({ ...g, x: g.x - g.r, y: g.y - g.r, w: g.r * 2, h: g.r * 2, tree: { x: g.x, y: g.y, r: g.r } }))];
+const rooms = places.map(r => ({ ...r, n: r.rev.charCodeAt(0) - 64, open: new Spring(0, 40, 12), hinge: [0, 1, 2, 3].map(() => new Spring(0, 70, 10)) }));
 const roomById = id => rooms.find(r => r.id === id);
 let col = palette(), place = 'house', active = null, hot = null, hotK = new Spring(0, 160, 22), dim = new Spring(0, 50, 14);
 let view = { x: 5, y: 3.4, zoom: 1 }, ptr = null, snap = null, raf = 0, last = 0, sun = sunNow();
@@ -75,7 +77,7 @@ function doorwayPose(r) {
 function popView() {
     const k = Math.max(0, 1 - cam.pitch.v / 0.6), s = cam.ppu * cam.zoom.v;
     const project = (x, y, z = 0) => { const q = cam.project(x, y, z); return q && [q[0] + z * k * s * 0.16, q[1] - z * k * s * 0.5]; };
-    return { project, depth: (x, y, z = 0) => cam.depth(x, y, z), near: cam.near };
+    return { project, depth: (x, y, z = 0) => cam.depth(x, y, z), near: cam.near, R: cam.R };
 }
 
 // ── Moving between places ───────────────────────────────────────────────
@@ -162,6 +164,7 @@ const OUT = { open: 120, stand: 500, back: 1300, shut: 1350, rise: 2000, crane: 
 const STORY = { blink: 350 };
 const EYE = 1.6, SIT = 0.95;    // eye height standing and sitting, in u (1.45 m, 0.86 m)
 const BACK = 3.3;               // how far back from the door you stand to see it framed in its wall
+const backOf = r => doorAt(r).back ?? BACK;   // a view from the veranda is seen from close to its edge
 const routeK = new Glide(0);
 let story = null;
 const lids = document.getElementById('lids');
@@ -169,7 +172,8 @@ if (document.documentElement.classList.contains('from-room')) { lids.classList.a
 const posters = {};
 // The work's picture as it'll look on this screen: wide, or tall on a phone.
 const poster = w => posters[w.id] || (posters[w.id] = Object.assign(new Image(), { src: tall() && w.posterTall ? w.posterTall : w.poster, decoding: 'async' }));
-const doorOf = r => ({ ...doorAt(r), half: 0.92, h: WALL_H });
+// A door's half-width and height; a view is the whole opening between two veranda posts, up to the eaves.
+const doorOf = r => ({ ...doorAt(r), ...(r.view ? { half: 1.18, h: WALL_H * 0.88 } : { half: 0.92, h: WALL_H }) });
 /**
  * The way to a room's door, as you'd walk it: in at the entry and along the corridor.
  * A room whose door opens off a neighbour is reached through the neighbour: in by its
@@ -178,6 +182,12 @@ const doorOf = r => ({ ...doorAt(r), half: 0.92, h: WALL_H });
 function routeOf(r) {
     const d = doorAt(r), start = [HOUSE.entry.x - 0.6, HOUSE.entry.y];
     if (d.side === 'n') return [start, [d.x, HOUSE.entry.y], [d.x, r.y - 0.05]];
+    if (d.side === 'view') {
+        // Out to the veranda: in by the door of the lived-in room the view lies beyond, straight through it,
+        // out through its shoji, then along the veranda to the opening.
+        const via = rooms.find(o => !o.tree && o.work && doorAt(o).side === 'n' && o.x <= d.x && d.x <= o.x + o.w), n = doorAt(via), lane = n.x + 0.02;
+        return [start, [n.x, HOUSE.entry.y], [lane, n.y + 0.1], [lane, HOUSE.engawa.y + 0.55], [d.x, HOUSE.engawa.y + 0.55], [d.x, d.y - 0.05]];
+    }
     const via = rooms.find(o => o !== r && o.x + o.w === r.x && o.y <= d.y && o.y + o.h >= d.y), n = doorAt(via), lane = n.y + 0.6;
     return [start, [n.x, HOUSE.entry.y], [n.x, lane], [r.x - 0.45, lane], [r.x - 0.45, d.y], [r.x - 0.05, d.y]];
 }
@@ -187,7 +197,7 @@ const focal = () => 0.62 * Math.min(cam.w, cam.h * 1.45);
 
 /** Standing (or sitting) before a room's door, looking in through it; `ahead` moves the eye forward. */
 function eyePose(r, ahead = 0, eye = EYE) {
-    const el = 0.1, D = BACK, d = doorAt(r), [dx, dy] = d.dir, x = d.x - dx * (BACK - ahead), y = d.y - dy * (BACK - ahead);
+    const el = 0.1, D = backOf(r), d = doorAt(r), [dx, dy] = d.dir, x = d.x - dx * (D - ahead), y = d.y - dy * (D - ahead);
     return { cy: 0.5, x: x + dx * Math.cos(el) * D, y: y + dy * Math.cos(el) * D, z: eye - Math.sin(el) * D, pitch: Math.PI / 2 - el, yaw: facing(d.dir), dist: Math.log(D), zoom: focal() / (cam.ppu * D) };
 }
 /** High over the house, part way round toward the door: on the way from the room view to standing at the door. */
@@ -224,8 +234,8 @@ function stepIn() {
         { t: IN.crane, pose: full(cranePose(r, start.yaw)) },
         { t: IN.door, pose: full(at(0)) },
         { t: IN.go, pose: full(at(0)) },                       // a beat at the closed door, then it slides
-        { t: IN.through, pose: full(at(BACK + 0.62)) },
-        { t: IN.sit, pose: full(at(BACK + 0.92, SIT)) }
+        { t: IN.through, pose: full(at(backOf(r) + 0.62)) },
+        { t: IN.sit, pose: full(at(backOf(r) + 0.92, SIT)) }
     ]);
     routeK.go(1, IN.route);
     later(() => { r.open.to = 1; }, IN.open);
@@ -248,11 +258,11 @@ function arriveFrom(id) {
     r.hinge.forEach(h => h.set(1));
     const room = roomPose(r), eye = eyePose(r), at = (ahead, high) => ({ ...eyePose(r, ahead, high), yaw: eye.yaw });
     room.yaw = around(eye.yaw, room.yaw);
-    cam.jump(at(BACK + 0.92, SIT));
+    cam.jump(at(backOf(r) + 0.92, SIT));
     cam.play([
-        { t: 0, pose: full(at(BACK + 0.92, SIT)) },
-        { t: OUT.open + 150, pose: full(at(BACK + 0.92, SIT)) },
-        { t: OUT.stand, pose: full(at(BACK + 0.62)) },
+        { t: 0, pose: full(at(backOf(r) + 0.92, SIT)) },
+        { t: OUT.open + 150, pose: full(at(backOf(r) + 0.92, SIT)) },
+        { t: OUT.stand, pose: full(at(backOf(r) + 0.62)) },
         { t: OUT.back, pose: full(at(0)) },
         { t: OUT.rise, pose: full(at(0)) },                     // the door slides shut before you turn away
         { t: OUT.crane, pose: full(cranePose(r, room.yaw)) },
@@ -299,7 +309,7 @@ function showPanel(r) {
     panel.querySelector('.n').textContent = String(r.n).padStart(2, '0');
     panel.querySelector('.t').textContent = w ? w.title : `Room ${r.rev}`;
     panel.querySelector('.l').textContent = w ? w.line : `A ${r.mats}-mat room, planned for revision ${r.rev}. Nothing here yet.`;
-    panel.querySelector('.m').textContent = `${r.mats}畳 · ${(r.mats * 1.62).toFixed(1)} m²${w ? ` · ${w.tags.join(' · ')}` : ''}`;
+    panel.querySelector('.m').textContent = r.tree ? `梅 · a plum tree in the garden · ${w.tags.join(' · ')}` : `${r.mats}畳 · ${(r.mats * 1.62).toFixed(1)} m²${w ? ` · ${w.tags.join(' · ')}` : ''}`;
     const img = panel.querySelector('img'), go = panel.querySelector('.in');
     img.hidden = !w; go.hidden = !w;
     if (w) img.src = w.poster;
@@ -358,7 +368,7 @@ function hover() {
     const at = cam.unproject(ptr.x, ptr.y), r = roomAt(at);
     snap = place === 'house' ? snapTo(ptr) : null;
     const info = [`X ${(at[0] * U).toFixed(2)}  Y ${(at[1] * U).toFixed(2)} M`];
-    if (r) info.push(`${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
+    if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
     if (r && place === 'house') info.push(r.work ? 'CLICK TO VISIT' : 'CLICK TO LOOK');
     ptr.info = info;
     // In the house the room under the pointer pops up; in a room, others are only outlined.
@@ -466,7 +476,7 @@ function render(T) {
     const fade = Math.max(0, Math.min(1, (T - 1.8) / 0.8));
     const presence = id => (id && active && id !== active ? 1 - 0.72 * dim.v : id === null ? 1 - 0.3 * dim.v : 1);
     // At night the rooms that are lived in glow a little.
-    if (!sun) for (const lived of rooms.filter(r => r.work)) {
+    if (!sun) for (const lived of rooms.filter(r => r.work && !r.tree)) {
         const q = [[lived.x, lived.y], [lived.x + lived.w, lived.y], [lived.x + lived.w, lived.y + lived.h], [lived.x, lived.y + lived.h]].map(p => cam.project(...p));
         // Walking through the house, part of a room can be behind you: its glow is left out, not half drawn.
         if (!q.every(Boolean)) continue;
@@ -481,7 +491,8 @@ function render(T) {
     const pv = popView();
     for (const r of [...rooms].sort((a, b) => pv.depth(a.x + a.w / 2, a.y + a.h / 2) - pv.depth(b.x + b.w / 2, b.y + b.h / 2))) {
         const lift = Math.max(...r.hinge.map(h => h.v));
-        drawStanding(g, pv, r, r.hinge.map(h => Math.max(0, h.v)), Math.max(0, r.open.v), Math.min(1, lift * 3), col);
+        if (r.tree) drawTree(g, pv, r.tree, Math.min(1, lift), col);   // a tree in the garden stands up as a cut-out
+        else drawStanding(g, pv, r, r.hinge.map(h => Math.max(0, h.v)), Math.max(0, r.open.v), Math.min(1, lift * 3), col);
         if (story && story.r === r) drawDoorway(g, cam, doorOf(r), poster(story.w), Math.max(0, r.open.v), col);
     }
     if (ptr && !drag && place !== 'inside') drawCrosshair(g, cam, ptr, snap, col, ptr.info || []);

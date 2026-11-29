@@ -12,7 +12,7 @@
 // The roof is kept on real time: the longer I'm in the job, the more of it is built;
 // what isn't built yet is drawn dashed, as a drawing shows work still to come.
 
-import { shown } from '../record.js?v=20261128-1842';
+import { shown } from '../record.js?v=20261128-1853';
 
 /** The drawing's size, in its own units: notes beside the building when wide, under it when tall. */
 export const SIZE = { wide: { w: 1000, h: 600 }, tall: { w: 680, h: 1060 } };

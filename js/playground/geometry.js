@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=20261128-1842';
+import { HOUSE, U, matsOf } from './house.js?v=20261128-1853';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -140,6 +140,7 @@ export function buildDrawing() {
         if (g.kind === 'stone') loop(circle(g.x, g.y, g.r, 16, 0.18, i), 'garden', t, 0.2);
         if (g.kind === 'lantern') { loop(rect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2), 'garden', t, 0.15); path([[g.x - g.r, g.y - g.r], [g.x + g.r, g.y + g.r]], 'garden-fine', t + 0.1, 0.1); path([[g.x + g.r, g.y - g.r], [g.x - g.r, g.y + g.r]], 'garden-fine', t + 0.15, 0.1); }
         if (g.kind === 'tree') { loop(circle(g.x, g.y, g.r, 44, 0.12, i), 'garden', t, 0.5); loop(circle(g.x, g.y, g.r * 0.55, 30, 0.2, i + 3), 'garden-fine', t + 0.2, 0.3); }
+        if (g.kind === 'plum') plumTree(g, t, { room: g.id }).forEach(p => (p.closed ? loop : path)(p.pts, p.kind, p.t, p.d, p.more));
     });
 
     // Dimensions: the whole house, north side and west side.
@@ -171,7 +172,37 @@ export function buildDrawing() {
             fits: r.work ? [mats] : [`${mats} · rev ${r.rev}`, mats] });
     });
 
+    // A work in the garden is named beside it, on the paper, kept inside a box clear of the house.
+    HOUSE.garden.filter(g => g.work).forEach((g, i) => {
+        // Under the crown, so the tree can stand up off the paper without hiding its name.
+        const box = { x: g.x - 1.25, y: g.y + g.r * 0.95 + 0.05, w: 2.5, h: 0.7 }, t = 2.0 + i * 0.1;
+        labels.push({ x: g.x, y: box.y + box.h / 2, dy: -8, text: g.name, kind: 'room', t, room: g.id, box });
+        labels.push({ x: g.x, y: box.y + box.h / 2, dy: 9, text: '梅 · plum tree', kind: 'sub', t: t + 0.08, room: g.id, box, fits: ['梅'] });
+    });
+
     return { paths: paths.map(p => ({ ...p, len: lengthOf(p) })), labels };
+}
+
+/**
+ * The plum tree, seen from above as a plan draws a tree, but a plum: its crown is
+ * angular, because plum wood grows in straight runs that turn at a joint; a trunk;
+ * branches out to the crown; and blossoms along them.
+ */
+export function plumTree(g, t, more) {
+    const out = [], n = 9;
+    const crown = Array.from({ length: n }, (_, k) => {
+        const a = (k / n) * Math.PI * 2 + 0.3, rr = g.r * (0.78 + 0.22 * Math.abs(Math.sin(k * 2.3)));
+        return [g.x + Math.cos(a) * rr, g.y + Math.sin(a) * rr * 0.9];
+    });
+    out.push({ pts: crown, kind: 'garden', t, d: 0.5, closed: true, more });
+    out.push({ pts: circle(g.x, g.y, 0.06, 10), kind: 'garden', t: t + 0.15, d: 0.1, closed: true, more });
+    // Branches: straight runs out from the trunk, each with one turn.
+    [0.4, 1.7, 2.9, 4.3, 5.4].forEach((a, k) => {
+        const l = g.r * 0.72, mid = [g.x + Math.cos(a) * l * 0.5, g.y + Math.sin(a) * l * 0.5], end = [mid[0] + Math.cos(a + 0.5) * l * 0.5, mid[1] + Math.sin(a + 0.5) * l * 0.5];
+        out.push({ pts: [[g.x, g.y], mid, end], kind: 'garden-fine', t: t + 0.2 + k * 0.04, d: 0.15, more });
+        out.push({ pts: circle(end[0], end[1], 0.06, 8), kind: 'garden-fine', t: t + 0.4 + k * 0.05, d: 0.08, closed: true, more });
+    });
+    return out;
 }
 
 function lengthOf(p) {
@@ -186,6 +217,10 @@ function lengthOf(p) {
  * the middle of its opening, and `dir`, the way you face going in.
  */
 export function doorOf(r) {
+    // A work in the garden has no door: you see it through the opening between two veranda
+    // posts. You stand back in the room first (`back`), to see the opening framed as it opens,
+    // then step out and sit at the edge.
+    if (r.view) return { side: 'view', x: r.view.x, y: r.view.y, dir: [0, 1], back: 1.6 };
     const side = r.door || 'n';
     return {
         n: { side, x: r.x + r.w / 2, y: r.y, dir: [0, 1] },

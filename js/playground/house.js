@@ -25,15 +25,7 @@ export const HOUSE = {
     w: 10, h: 6, // the house, without the garden
     rooms: [
         {
-            id: 'research', name: 'Research', mats: 6, x: 0, y: 1, w: 3, h: 4, work: 'research', rev: 'B',
-            // A quiet room: the alcove (tokonoma) with the scroll of my research hanging
-            // in it and a plum branch in a vase, and a cushion facing it, where you sit.
-            things: [
-                { kind: 'tokonoma', x: 0.06, y: 2.9, w: 0.62, h: 1.8 },
-                { kind: 'scroll', x: 0.1, y: 3.3, w: 0.1, h: 0.85 },
-                { kind: 'vase', x: 0.46, y: 4.35, r: 0.11 },
-                { kind: 'cushion', x: 1.45, y: 3.5, w: 0.55, h: 0.55 }
-            ]
+            id: 'west', name: 'Room D', mats: 6, x: 0, y: 1, w: 3, h: 4, rev: 'D'
         },
         {
             id: 'tatami-room', name: 'Tatami Room', mats: 8, x: 3, y: 1, w: 4, h: 4, work: 'tatami-room', rev: 'A',
@@ -65,9 +57,15 @@ export const HOUSE = {
     entry: { x: 0, y: 0.5 },               // where you come in: the west end of the corridor
     garden: [
         { kind: 'stone', x: 2.2, y: 6.9, r: 0.28 }, { kind: 'stone', x: 3.1, y: 7.35, r: 0.24 }, { kind: 'stone', x: 4.0, y: 7.1, r: 0.3 },
-        { kind: 'stone', x: 4.9, y: 7.55, r: 0.22 }, { kind: 'tree', x: 8.4, y: 7.4, r: 0.95 }, { kind: 'lantern', x: 6.6, y: 7.0, r: 0.22 },
-        { kind: 'tree', x: 0.7, y: 7.6, r: 0.6 }
+        { kind: 'stone', x: 4.9, y: 7.55, r: 0.22 }, { kind: 'tree', x: 8.6, y: 7.4, r: 0.9 }, { kind: 'lantern', x: 7.3, y: 6.95, r: 0.22 },
+        { kind: 'tree', x: 0.7, y: 7.6, r: 0.6 },
+        // The plum tree (ume) is a work: my research, growing. You see it from the veranda,
+        // sitting between two of its posts: `view` is the middle of that opening, at the veranda's edge.
+        { kind: 'plum', id: 'research', name: 'Research', work: 'research', rev: 'B', x: 6.1, y: 7.45, r: 0.62, view: { x: 6.25, y: 6 } }
     ]
 };
+
+/** The works that grow in the garden rather than live in a room. */
+export const gardenWorks = () => HOUSE.garden.filter(g => g.work);
 
 export const WALL_H = 2.6; // wall height in u (2.4 m), for when a room stands up
