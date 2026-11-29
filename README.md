@@ -56,7 +56,7 @@ Tap (or click) things:
 
 | Thing | What it does |
 |---|---|
-| the books | a shelf of my projects, from GitHub; pick one and it opens to its page |
+| the books | a shelf of my public projects, from my record; pick one and it opens to its page |
 | the laptop | a little terminal (`help` lists the commands) |
 | the crane machine | a ¥100 crane game; what you win sits on its roof |
 | the cat | wake her up for a stretch and a purr |
@@ -96,7 +96,6 @@ Useful options for the room (`/room/?…`):
 |---|---|
 | `?hour=21` | pin the room's clock to an hour (0 to 23.99) |
 | `?date=2026-07-05` | pin the date, which picks the season and the moon |
-| `?gh=off` | don't ask GitHub for the project list; use the built-in one |
 | `?still` | draw one frame and stop |
 | `?look=x,y` | where you're looking from, -1 to 1 |
 | `?scene=tatami` | an earlier painted version of the room (`tatami`, `futon`); the default is `tatami-pixel` |
@@ -149,9 +148,9 @@ in [docs/how-it-works.md](docs/how-it-works.md).
   every script address, so phones fetch the new code instead of a cached copy.
 - **Open the room through `npm run serve`,** not from disk: its modules don't
   load from `file://`.
-- Every page has a Content Security Policy: its own scripts only, fonts from
-  Google Fonts, and (for the room) data from the GitHub API. A new outside
-  host has to be added there.
+- Every page has a Content Security Policy: its own scripts, styles and
+  data only, and nothing fetched from any other host. `node scripts/test.mjs licence`
+  fails if a page or script reaches outside the site.
 
 ## The studio
 
@@ -168,11 +167,9 @@ judging by eye.
 
 What the site uses, all of it free:
 
-- **Fonts:** [Zen Maru Gothic](https://fonts.google.com/specimen/Zen+Maru+Gothic)
-  for the words and [DotGothic16](https://fonts.google.com/specimen/DotGothic16)
-  for the pixel windows, both from Google Fonts under the SIL Open Font License.
-- **Data:** the [GitHub REST API](https://docs.github.com/en/rest) for the list
-  of projects, cached for the visit, with a built-in fallback.
+- **Fonts:** none downloaded: the system's own sans and monospace.
+- **Data:** only `data/record.json`, in this repo. No analytics, no trackers,
+  no calls to any other service: a visit asks nothing of anyone but this site.
 - **Browser features:** Canvas 2D for all the drawing,
   [Web Audio](https://developer.mozilla.org/docs/Web/API/Web_Audio_API) for all
   the sound, pointer events for touch and mouse, and device orientation for

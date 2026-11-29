@@ -28,7 +28,7 @@ const [W, H] = size.split('x').map(Number);
 const phone = Math.min(W, H) < 768;
 
 // The repo, served over HTTP as Pages would.
-const extra = [process.argv.includes('--gh') ? '' : 'gh=off', (process.argv.find(a => a.startsWith('--query=')) || '--query=').slice(8)].filter(Boolean).join('&');
+const extra = [(process.argv.find(a => a.startsWith('--query=')) || '--query=').slice(8)].filter(Boolean).join('&');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PARTS = ['pointer', 'usagi', 'things', 'sound', 'terminal'];
 const onlyArg = process.argv.find(a => a.startsWith('--only='));
@@ -304,7 +304,7 @@ async function check(SITE, port, ws) {
     if (want('terminal')) {
         await evalJS('Terminal.open()');
         const said = async cmd => { await evalJS(`Terminal.run(${JSON.stringify(cmd)})`); await sleep(150); return evalJS("document.querySelector('#term .log').textContent"); };
-        const checks = [['help', /projects\s+what I have made/], ['ls', /about\.txt\s+links\.txt\s+projects\//], ['cat about.txt', /profile is at/], ['date', /(morning|afternoon|night|dawn|midday|golden hour|sunset|blue hour)/], ['frobnicate', /frobnicate: command not found/], ['season winter', /(the scroll turns|the season stays)/]];
+        const checks = [['help', /projects\s+what I have made/], ['ls', /about\.txt\s+links\.txt\s+projects\//], ['cat about.txt', /Kalani Murakami/], ['date', /(morning|afternoon|night|dawn|midday|golden hour|sunset|blue hour)/], ['frobnicate', /frobnicate: command not found/], ['season winter', /(the scroll turns|the season stays)/]];
         for (const [cmd, want] of checks) {
             const ok = want.test(await said(cmd));
             console.log(`${ok ? 'ok  ' : 'FAIL'} $ ${cmd}`);

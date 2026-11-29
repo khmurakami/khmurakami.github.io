@@ -323,7 +323,7 @@
 #crane[hidden] { display: none; }
 #crane .win { width: min(440px, 94vw, calc((100dvh - 110px) * ${AW / AH})); display: flex; flex-direction: column; background: #1c1836; color: #c8ccf0;
   border: 3px solid #08081a; box-shadow: 0 0 0 3px #6a7098, 8px 8px 0 3px rgba(4, 6, 24, 0.6); animation: crane-in 0.25s steps(4) both;
-  font: 14px/1.45 'DotGothic16', ui-monospace, 'Cascadia Mono', Menlo, monospace; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  font: 14px/1.45 ui-monospace, 'Cascadia Mono', Menlo, monospace; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #crane .bar { display: flex; align-items: center; padding: 5px 8px; background: #2a3468; color: #8e96c8; font-size: 12px; letter-spacing: 0.06em; }
 #crane .bar span { flex: 1; text-align: center; }
 #crane .bar button { font: inherit; color: #c8ccf0; background: none; border: 0; cursor: pointer; padding: 0 4px; font-size: 15px; line-height: 1; }

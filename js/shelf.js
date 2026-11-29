@@ -6,21 +6,14 @@
  *
  *   Shelf.open()  Shelf.close()  Shelf.pick(name)  Shelf.isOpen
  *
- * The books come from my public GitHub repos (through the terminal's cache),
- * with the list below for when GitHub can't be reached.
+ * The books are the public projects in my record (data/record.json, through
+ * the terminal), the same list the resume prints: read from this site, never
+ * from GitHub, so opening the shelf asks nothing of anyone else.
  */
 (function () {
     'use strict';
 
-    const USER = window.Site.user;
-    const HOME = window.Site.repo;
-    const FALLBACK = [
-        { name: HOME, desc: '', lang: 'JavaScript', stars: 0, url: `https://github.com/${USER}/${HOME}`, pushed: '2026-11-22' },
-        { name: 'my-claude-skills', desc: '', lang: null, stars: 0, url: `https://github.com/${USER}/my-claude-skills`, pushed: '2026-04-03' },
-        { name: 'pystocktwits', desc: 'Unofficial Python Wrapper for Stocktwits', lang: 'Python', stars: 22, url: `https://github.com/${USER}/pystocktwits`, pushed: '2019-03-03' },
-        { name: 'pymapillary', desc: 'Unofficial Python Wrapper for Mapillary API V3', lang: 'Python', stars: 3, url: `https://github.com/${USER}/pymapillary`, pushed: '2019-03-03' }
-    ];
-    const about = r => (r.name === HOME ? 'this room: the one you are sitting in.' : r.desc || 'no notes in this one yet.');
+    const about = r => r.desc || 'no notes in this one yet.';
 
     // Cloth bindings, dark to light: one per book, in shelf order.
     const CLOTH = [['#6a2430', '#c04a4a', '#e8806a'], ['#1c2c66', '#3a64b0', '#6a96dc'], ['#7a5414', '#d8a83a', '#f0d070'],
@@ -102,7 +95,7 @@
 
     // ── The window ───────────────────────────────────────────────────────
     let box = null, cv = null, g = null, hits = null, words = null, foot = null, opener = null;
-    let list = FALLBACK.slice(), books = layout(list), hover = -1, chosen = -1, busy = false;
+    let list = [], books = layout(list), hover = -1, chosen = -1, busy = false;
     const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -113,7 +106,7 @@
 #shelf[hidden] { display: none; }
 #shelf .win { width: min(560px, 94vw); display: flex; flex-direction: column; background: #1c1836; color: #c8ccf0;
   border: 3px solid #08081a; box-shadow: 0 0 0 3px #6a7098, 8px 8px 0 3px rgba(4, 6, 24, 0.6); animation: shelf-in 0.25s steps(4) both;
-  font: 14px/1.45 'DotGothic16', ui-monospace, 'Cascadia Mono', Menlo, monospace; }
+  font: 14px/1.45 ui-monospace, 'Cascadia Mono', Menlo, monospace; }
 #shelf .bar { display: flex; align-items: center; padding: 5px 8px; background: #2a3468; color: #8e96c8; font-size: 12px; letter-spacing: 0.06em; }
 #shelf .bar span { flex: 1; text-align: center; }
 #shelf .bar button { font: inherit; color: #c8ccf0; background: none; border: 0; cursor: pointer; padding: 0 4px; font-size: 15px; line-height: 1; }
@@ -165,7 +158,7 @@
             btn.type = 'button'; btn.className = 'hit';
             btn.setAttribute('aria-label', `${r.name}: open the book`);
             Object.assign(btn.style, { left: pct(b.x - 1, AW), top: pct(PLANK - b.h - 3, AH), width: pct(b.w + 2, AW), height: pct(b.h + 3, AH) });
-            const point = () => { hover = i; drawShelf(g, books, hover, null); foot.textContent = `${r.name}${r.stars ? ` · ★${r.stars}` : ''}`; };
+            const point = () => { hover = i; drawShelf(g, books, hover, null); foot.textContent = r.name; };
             btn.addEventListener('pointerenter', point); btn.addEventListener('focus', point);
             btn.addEventListener('pointerleave', () => { if (hover === i) { hover = -1; drawShelf(g, books, hover, null); foot.textContent = 'pick a book'; } });
             btn.addEventListener('click', () => pick(i));
@@ -185,7 +178,6 @@
             for (const step of [0, 1]) { drawBook(g, b, step); await sleep(110); }
         }
         drawBook(g, b, 2);
-        const when = r.pushed ? new Date(r.pushed).toLocaleDateString('en', { month: 'short', year: 'numeric' }).toLowerCase() : '';
         words.innerHTML = '';
         const left = document.createElement('div'), right = document.createElement('div');
         left.className = right.className = 'page';
@@ -196,8 +188,6 @@
         left.querySelector('.desc').textContent = about(r);
         const meta = left.querySelector('.meta');
         if (r.lang) { const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = LANG[r.lang] || '#8a7a90'; meta.append(dot, r.lang); }
-        if (r.stars) meta.append(`${r.lang ? '  ' : ''}★${r.stars}`);
-        if (when) { meta.append(document.createElement('br'), `last touched ${when}`); }
         right.innerHTML = '<div class="hanko" aria-hidden="true"></div><a target="_blank" rel="noopener noreferrer">read it on github ↗</a><button type="button">← back to the shelf</button>';
         right.querySelector('.hanko').textContent = r.name.replace(/^py/, '').charAt(0).toUpperCase();
         right.querySelector('a').href = Links.safe(r.url) || window.Site.github;

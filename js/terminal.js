@@ -1,41 +1,28 @@
 /*
  * terminal.js — the laptop on the futon, opened: a small shell you can type in.
  *
- * Who I am and what I've made come from my public GitHub profile and repos
- * (read live, cached for the visit); the rest of it talks to the room: nap,
- * the lantern, the cat. ?gh=off skips GitHub (the checks use it).
+ * Who I am and what I've made come from my own record (data/record.json), the
+ * same one the resume and the other rooms read: nothing is asked of GitHub or
+ * anyone else, so a visitor's browser talks only to this site. The rest of it
+ * talks to the room: nap, the lantern, the cat.
  *
  *   Terminal.open(), Terminal.close(), Terminal.run('ls'), Terminal.isOpen
  */
 (function () {
     'use strict';
     const USER = window.Site.user;
-    const q = new URLSearchParams(location.search);
-    const offline = q.get('gh') === 'off';
     const room = () => window.TatamiPixel || {};
     const RT = () => window.RoomTime;
 
-    // ── GitHub, read once a visit ─────────────────────────────────────────
-    const cache = {
-        get(k) { try { const v = JSON.parse(sessionStorage.getItem(k)); return v && Date.now() - v.at < 30 * 60000 ? v.data : null; } catch { return null; } },
-        set(k, data) { try { sessionStorage.setItem(k, JSON.stringify({ at: Date.now(), data })); } catch { } }
-    };
-    async function gh(path, key) {
-        const hit = cache.get(key);
-        if (hit) return hit;
-        if (offline) return null;
-        try {
-            const res = await fetch(`https://api.github.com${path}`, { headers: { Accept: 'application/vnd.github+json' } });
-            if (!res.ok) return null;
-            const data = await res.json();
-            cache.set(key, data);
-            return data;
-        } catch { return null; }
-    }
-    const profile = () => gh(`/users/${USER}`, 'term-profile');
+    // ── My record, read once a visit, from this site ──────────────────────
+    let recordP = null;
+    const record = () => recordP || (recordP = fetch(new URL('../data/record.json', location.href))
+        .then(r => (r.ok ? r.json() : null)).catch(() => null));
+    const profile = async () => { const r = await record(); return r && r.profile; };
+    // Only what I've made public: a project whose repo is private stays off the shelf.
     const repos = async () => {
-        const list = await gh(`/users/${USER}/repos?sort=pushed&per_page=50`, 'term-repos');
-        return (list || []).filter(r => !r.fork).map(r => ({ name: r.name, desc: r.description || '', stars: r.stargazers_count, url: r.html_url, lang: r.language, pushed: r.pushed_at }));
+        const r = await record();
+        return r ? r.projects.filter(p => p.public && !p.draft).map(p => ({ name: p.name, desc: p.line, lang: p.language || null, url: p.repo })) : [];
     };
 
     // ── The window ────────────────────────────────────────────────────────
@@ -49,7 +36,7 @@
 #term[hidden] { display: none; }
 #term .win { width: min(600px, 94vw); height: min(400px, 72vh); display: flex; flex-direction: column; background: #161c3e; color: #c8ccf0;
   border: 3px solid #08081a; box-shadow: 0 0 0 3px #6a7098, 8px 8px 0 3px rgba(4, 6, 24, 0.6); animation: term-in 0.25s steps(4) both;
-  font: 15px/1.5 'DotGothic16', ui-monospace, 'Cascadia Mono', Menlo, monospace; }
+  font: 15px/1.5 ui-monospace, 'Cascadia Mono', Menlo, monospace; }
 #term .bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #2a3468; color: #8e96c8; font-size: 12px; letter-spacing: 0.06em; }
 #term .bar i { width: 9px; height: 9px; display: block; }
 #term .bar span { flex: 1; text-align: center; }
@@ -134,17 +121,16 @@
             if (!f) return say('cat: which file? try ', ['cat about.txt', 'y']);
             if (f === 'about.txt') {
                 const p = await profile();
-                if (!p) return say(['github is out of reach right now. the profile is at ', 'd'], { href: window.Site.github });
-                say([p.name || p.login, 'k'], p.location ? ['  · ' + p.location, 'd'] : '');
-                if (p.bio) say(p.bio);
-                say(['repos ', 'd'], String(p.public_repos), ['  followers ', 'd'], String(p.followers), ['  on github since ', 'd'], String(new Date(p.created_at).getFullYear()));
+                if (!p) return say(['the page about me is in the house: ', 'd'], { href: '../experience/', text: 'experience' });
+                say([p.name, 'k'], p.location ? ['  · ' + p.location, 'd'] : '');
+                if (p.title) say([p.title.toLowerCase(), 'd']);
+                if (p.summary) say(p.summary);
                 return;
             }
             if (f === 'links.txt') {
                 const p = await profile();
-                say(['github   ', 'y'], { href: window.Site.github });
-                if (p && p.blog) say(['web      ', 'y'], { href: /^https?:/.test(p.blog) ? p.blog : 'https://' + p.blog, text: p.blog });
-                if (p && p.twitter_username) say(['x        ', 'y'], { href: `https://x.com/${p.twitter_username}`, text: '@' + p.twitter_username });
+                const links = (p && p.links) || { github: window.Site.github };
+                for (const [name, href] of Object.entries(links)) say([name.padEnd(9), 'y'], { href, text: href.replace(/^https:\/\//, '') });
                 return;
             }
             if (f === 'now.txt') return COMMANDS.date.run([]);
@@ -154,8 +140,8 @@
         } },
         projects: { about: 'what I have made', async run() {
             const list = await repos();
-            if (!list.length) return say('the repos are on github: ', { href: `${window.Site.github}?tab=repositories` });
-            for (const r of list.slice(0, 12)) say(['  ' + r.name, 'c'], r.stars ? ['  ★' + r.stars, 'y'] : '', r.desc ? ['  ' + r.desc, ''] : ['', ''], r.lang ? ['  · ' + r.lang.toLowerCase(), 'd'] : '');
+            if (!list.length) return say('the projects are on github: ', { href: `${window.Site.github}?tab=repositories` });
+            for (const r of list.slice(0, 12)) say(['  ' + r.name, 'c'], r.desc ? ['  ' + r.desc, ''] : ['', ''], r.lang ? ['  · ' + r.lang.toLowerCase(), 'd'] : '');
             say(['  open <name>', 'y'], ' to visit one');
         } },
         open: { about: 'open a project, or github', async run(args) {

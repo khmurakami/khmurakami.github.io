@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
  * The site is only my own work, under the MIT licence: no one else's fonts, code, images
- * or data. Every page loads only the site's own files; the one service the code talks to
- * is GitHub's API, for my own repositories; no stylesheet downloads a font; nothing
- * carries anyone else's copyright. Files only: no browser.
+ * or data. Every page loads only the site's own files; the code talks to no outside
+ * service at all and sends nothing about a visit anywhere (no analytics, no beacons);
+ * no stylesheet downloads a font; nothing carries anyone else's copyright. Files only.
  *
  *   node --test scripts/test-licence.mjs
  */
@@ -16,8 +16,8 @@ const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const pages = tracked.filter(f => f.endsWith('.html') && !f.startsWith('coverage/'));
 const code = tracked.filter(f => /^(js|css)\/.*\.(js|css)$/.test(f));
-// The one outside service: GitHub's API, read for my own repositories (the shelf, `projects`).
-const SERVICES = ['https://api.github.com'];
+// Outside services the site may talk to: none. A visitor's browser asks only this site.
+const SERVICES = [];
 
 test('the licence is MIT, and mine', () => {
     const licence = read('LICENSE');
@@ -37,7 +37,7 @@ test('every page loads only the site\'s own files: no outside scripts, styles or
     }
 });
 
-test('the code talks to no outside service but GitHub\'s API, and no stylesheet downloads a font', () => {
+test('the code talks to no outside service, and no stylesheet downloads a font', () => {
     for (const f of code) {
         const s = read(f);
         // The host alone: up to the first character that can't be in one (a slash, a quote, a `${`).
@@ -57,5 +57,24 @@ test('no file carries anyone else\'s copyright or licence', () => {
         for (const m of s.matchAll(/(?:copyright|©|\(c\)(?=\s*\d{4}))\s*(?:\d{4}[\s,-]*)*([^\n*]{0,60})/gi))
             assert.match(m[1] || '', /Kalani Murakami|khmurakami|^\s*$/, `${f} carries "${m[0].trim()}"`);
         assert.doesNotMatch(s, /\b(SIL Open Font|Apache License|GNU (?:Lesser )?General Public|Creative Commons|CC BY)/i, `${f} carries another licence`);
+    }
+});
+
+test('nothing about a visit is sent anywhere: no analytics, beacons, sockets or trackers', () => {
+    for (const f of [...code, ...pages]) {
+        const s = read(f);
+        assert.doesNotMatch(s, /navigator\.sendBeacon|new WebSocket|new EventSource|XMLHttpRequest|importScripts|navigator\.geolocation/, `${f} can send or ask for something outside the page`);
+        assert.doesNotMatch(s, /google-analytics|googletagmanager|gtag\(|plausible\.io|umami|matomo|segment\.(?:io|com)|mixpanel|hotjar|clarity\.ms|sentry|posthog|cloudflareinsights|doubleclick|facebook\.net/i, `${f} names a tracker`);
+    }
+    // Every fetch is of a file on this site: a relative path, or an address built on this page's own.
+    for (const f of code) for (const [, arg] of read(f).matchAll(/fetch\(\s*([^,)]{0,80})/g))
+        assert.doesNotMatch(arg, /^['"`]https?:|^['"`]\/\//, `${f} fetches ${arg}`);
+});
+
+test('every page\'s policy lets it connect only to itself', () => {
+    for (const p of pages) {
+        const csp = (read(p).match(/Content-Security-Policy" content="([^"]+)"/) || [, ''])[1];
+        const connect = (csp.match(/connect-src ([^;]+)/) || [, null])[1];
+        if (connect) assert.match(connect.trim(), /^'self'(?: (?:data|blob):)*$/, `${p} may connect to ${connect}`);
     }
 });

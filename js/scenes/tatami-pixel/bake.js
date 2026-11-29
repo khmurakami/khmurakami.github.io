@@ -1,15 +1,15 @@
 // Baking: painting the sky, clouds, far hills and garden once for this screen size.
 
-import { LS, Pixel, R, Stack, Stage, TAU, clamp, clock, lerp, rng } from './base.js?v=20261128-1914';
-import { crop, makeCamera, sprite } from './camera.js?v=20261128-1914';
-import { px } from './frame.js?v=20261128-1914';
-import { since } from './motion.js?v=20261128-1914';
-import { MARK, RT, wake } from './night.js?v=20261128-1914';
-import { bakeRoom } from './objects.js?v=20261128-1914';
-import { CAPTION, PAL, dress } from './palette.js?v=20261128-1914';
-import { A, S, cam, setA, setCam, setS } from './state.js?v=20261128-1914';
-import { alphaOf, bakeThings } from './things.js?v=20261128-1914';
-import { seasonPick } from './world.js?v=20261128-1914';
+import { LS, Pixel, R, Stack, Stage, TAU, clamp, clock, lerp, rng } from './base.js?v=20261128-1920';
+import { crop, makeCamera, sprite } from './camera.js?v=20261128-1920';
+import { px } from './frame.js?v=20261128-1920';
+import { since } from './motion.js?v=20261128-1920';
+import { MARK, RT, wake } from './night.js?v=20261128-1920';
+import { bakeRoom } from './objects.js?v=20261128-1920';
+import { CAPTION, PAL, dress } from './palette.js?v=20261128-1920';
+import { A, S, cam, setA, setCam, setS } from './state.js?v=20261128-1920';
+import { alphaOf, bakeThings } from './things.js?v=20261128-1920';
+import { seasonPick } from './world.js?v=20261128-1920';
 
 // ── Bake ─────────────────────────────────────────────────────────────
 
