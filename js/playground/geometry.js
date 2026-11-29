@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=20261128-1853';
+import { HOUSE, U, matsOf } from './house.js?v=20261128-1900';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -175,9 +175,12 @@ export function buildDrawing() {
     // A work in the garden is named beside it, on the paper, kept inside a box clear of the house.
     HOUSE.garden.filter(g => g.work).forEach((g, i) => {
         // Under the crown, so the tree can stand up off the paper without hiding its name.
-        const box = { x: g.x - 1.25, y: g.y + g.r * 0.95 + 0.05, w: 2.5, h: 0.7 }, t = 2.0 + i * 0.1;
-        labels.push({ x: g.x, y: box.y + box.h / 2, dy: -8, text: g.name, kind: 'room', t, room: g.id, box });
-        labels.push({ x: g.x, y: box.y + box.h / 2, dy: 9, text: '梅 · plum tree', kind: 'sub', t: t + 0.08, room: g.id, box, fits: ['梅'] });
+        // The name sits under the crown. Its box is square and centred on the tree, so the name fits
+        // whichever way the plan is turned: on a phone (across the screen is along the plan) it slides
+        // back over the tree rather than off the edge of the screen.
+        const box = { x: g.x - 1.25, y: g.y - 1.25, w: 2.5, h: 2.5 }, t = 2.0 + i * 0.1, y = g.y + g.r * 0.95 + 0.4;
+        labels.push({ x: g.x, y, dy: -8, text: g.name, kind: 'room', t, room: g.id, box });
+        labels.push({ x: g.x, y, dy: 9, text: '梅 · plum tree', kind: 'sub', t: t + 0.08, room: g.id, box, fits: ['梅'] });
     });
 
     return { paths: paths.map(p => ({ ...p, len: lengthOf(p) })), labels };
@@ -200,7 +203,8 @@ export function plumTree(g, t, more) {
     [0.4, 1.7, 2.9, 4.3, 5.4].forEach((a, k) => {
         const l = g.r * 0.72, mid = [g.x + Math.cos(a) * l * 0.5, g.y + Math.sin(a) * l * 0.5], end = [mid[0] + Math.cos(a + 0.5) * l * 0.5, mid[1] + Math.sin(a + 0.5) * l * 0.5];
         out.push({ pts: [[g.x, g.y], mid, end], kind: 'garden-fine', t: t + 0.2 + k * 0.04, d: 0.15, more });
-        out.push({ pts: circle(end[0], end[1], 0.06, 8), kind: 'garden-fine', t: t + 0.4 + k * 0.05, d: 0.08, closed: true, more });
+        // One blossom red, as in the painting: the work I led.
+        out.push({ pts: circle(end[0], end[1], k === 1 ? 0.08 : 0.06, 8), kind: k === 1 ? 'plum-red' : 'garden-fine', t: t + 0.4 + k * 0.05, d: 0.08, closed: true, more });
     });
     return out;
 }

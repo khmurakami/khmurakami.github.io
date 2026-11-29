@@ -9,11 +9,11 @@
 //               and the work develops inside the room's outline before it fills
 //               the screen. Coming back out plays the same path in reverse.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H, gardenWorks } from './house.js?v=20261128-1853';
-import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1853';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1853';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1853';
-import { WORKS } from './works.js?v=20261128-1853';
+import { HOUSE, U, WALL_H, gardenWorks } from './house.js?v=20261128-1900';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1900';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1900';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1900';
+import { WORKS } from './works.js?v=20261128-1900';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -51,7 +51,27 @@ function fit() {
     cam.cx = tall() ? 0.5 : 0.4;
     view = { x: (BOUNDS.x0 + BOUNDS.x1) / 2, y: (BOUNDS.y0 + BOUNDS.y1) / 2 - 0.3, zoom: 1 };
     cam.jump(place === 'house' || !active ? housePose() : roomPose(roomById(active)));
+    zones();
     wake();
+}
+
+// ── The sheet's zones ───────────────────────────────────────────────────
+// A drawing sheet is divided into zones, numbered along the top and lettered down the side,
+// so a place on it can be named ("the plum tree, C5"). More across a wide screen, more down a tall one.
+const sheet = document.querySelector('.sheet-frame');
+let grid = { cols: 8, rows: 6 };
+function zones() {
+    grid = tall() ? { cols: 4, rows: 8 } : { cols: 8, rows: 6 };
+    const nums = Array.from({ length: grid.cols }, (_, i) => String(i + 1)), letters = Array.from({ length: grid.rows }, (_, i) => String.fromCharCode(65 + i));
+    const fill = (sel, labels) => sheet.querySelector(sel).replaceChildren(...labels.map(t => Object.assign(document.createElement('span'), { textContent: t })));
+    fill('.across.top', nums); fill('.across.bottom', nums); fill('.down.left', letters); fill('.down.right', letters);
+}
+/** The zone a point on the screen is in, as the sheet names it: "C5". */
+function zoneAt(x, y) {
+    const r = sheet.getBoundingClientRect(), s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--strip')) || 14;
+    const c = Math.min(grid.cols, Math.max(1, Math.ceil(((x - r.left - s) / (r.width - 2 * s)) * grid.cols)));
+    const rr = Math.min(grid.rows, Math.max(1, Math.ceil(((y - r.top - s) / (r.height - 2 * s)) * grid.rows)));
+    return `${String.fromCharCode(64 + rr)}${c}`;
 }
 
 // ── Where the camera stands for each place ──────────────────────────────
@@ -367,7 +387,7 @@ canvas.addEventListener('dblclick', () => { if (place !== 'house') return; view 
 function hover() {
     const at = cam.unproject(ptr.x, ptr.y), r = roomAt(at);
     snap = place === 'house' ? snapTo(ptr) : null;
-    const info = [`X ${(at[0] * U).toFixed(2)}  Y ${(at[1] * U).toFixed(2)} M`];
+    const info = [`ZONE ${zoneAt(ptr.x, ptr.y)} · X ${(at[0] * U).toFixed(2)}  Y ${(at[1] * U).toFixed(2)} M`];
     if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
     if (r && place === 'house') info.push(r.work ? 'CLICK TO VISIT' : 'CLICK TO LOOK');
     ptr.info = info;

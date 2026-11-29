@@ -4,10 +4,37 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 #plan { position: fixed; inset: 0; display: block; cursor: crosshair; }
 #plan.panning { cursor: grabbing; }
 
-/* The title block: a drawing's own header, in the corner. */
+/* The sheet: a drawing's border, with its zone references (numbers along the top and bottom,
+   letters down the sides) for saying where on the sheet something is. The title block and a
+   room's panel sit in its corners, inside the inner line. --edge is the outer margin,
+   --strip the band the zone references are written in. */
+:root { --edge: 10px; --strip: 14px; --inner: calc(var(--edge) + var(--strip)); }
+.sheet-frame {
+    position: fixed; z-index: 2; pointer-events: none;
+    top: max(var(--edge), env(safe-area-inset-top)); right: max(var(--edge), env(safe-area-inset-right));
+    bottom: max(var(--edge), env(safe-area-inset-bottom)); left: max(var(--edge), env(safe-area-inset-left));
+    border: 1px solid var(--soft); animation: settle 0.9s var(--ease) 0.1s both;
+    /* The drawing stops at the inner line, as on paper: the margin outside and the zone strip are bare paper. */
+    box-shadow: 0 0 0 100vmax var(--paper);
+}
+.sheet-frame::before { content: ''; position: absolute; inset: 0; border: var(--strip) solid var(--paper); }
+.sheet-frame::after { content: ''; position: absolute; inset: var(--strip); border: 1.5px solid var(--ink); }
+.zones { position: absolute; display: flex; color: var(--soft); font: 400 9px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: 0.06em; }
+.zones span { flex: 1; display: grid; place-items: center; }
+.zones span + span { border-left: 1px solid var(--rule); }
+.zones.across { left: var(--strip); right: var(--strip); height: var(--strip); }
+.zones.across.top { top: 0; } .zones.across.bottom { bottom: 0; }
+.zones.down { top: var(--strip); bottom: var(--strip); width: var(--strip); flex-direction: column; }
+.zones.down.left { left: 0; } .zones.down.right { right: 0; }
+.zones.down span + span { border-left: 0; border-top: 1px solid var(--rule); }
+/* During the walk in and out, the drawing has the screen to itself: the sheet's border goes too. */
+body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
+
+/* The title block: a drawing's own header, drawn into the bottom right corner of the sheet's border. */
 .titleblock {
-    position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom));
-    width: 300px; border: 1px solid var(--ink); background: var(--paper);
+    /* Just inside the inner line, so the sheet's own line is its right and bottom edge. */
+    position: fixed; z-index: 3; right: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-right) + var(--strip) + 1.5px)); bottom: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-bottom) + var(--strip) + 1.5px));
+    width: 300px; border: 1px solid var(--ink); border-right: 0; border-bottom: 0; background: var(--paper);
     animation: settle 0.9s var(--ease) 0.3s both;
 }
 .titleblock > * { border-top: 1px solid var(--ink); padding: 9px 12px; margin: 0; }
@@ -38,8 +65,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper)
 
 /* A room's panel: above the title block, in the same column. */
 #room-panel {
-    position: fixed; right: max(24px, env(safe-area-inset-right)); top: max(24px, env(safe-area-inset-top)); z-index: 5; width: 300px;
-    background: var(--paper); border: 1px solid var(--ink); padding: 14px 14px 12px;
+    position: fixed; right: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-right) + var(--strip) + 1.5px)); top: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-top) + var(--strip) + 1.5px)); z-index: 5; width: 300px;
+    background: var(--paper); border: 1px solid var(--ink); border-top: 0; border-right: 0; padding: 14px 14px 12px;
     opacity: 0; transform: translateY(8px); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
 }
 #room-panel.open { opacity: 1; transform: none; }
@@ -76,14 +103,16 @@ body[data-place="inside"] .titleblock { opacity: 0; pointer-events: none; transi
 #lids.closed i, html.from-room #lids i { transform: none; }
 
 @keyframes settle { from { opacity: 0; transform: translateY(10px); } }
-@media (prefers-reduced-motion: reduce) { .titleblock { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .titleblock, .sheet-frame { animation: none; } }
 
 /* A tall screen: the title block runs along the bottom. */
 @media (max-aspect-ratio: 10 / 11) {
-    .titleblock { left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); width: auto; }
+    /* A narrower margin and strip; the title block runs along the bottom, inside the border. */
+    :root { --edge: 6px; --strip: 12px; }
+    .titleblock { left: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-left) + var(--strip) + 1.5px)); width: auto; border-left: 0; }
     .tb-grid { display: none !important; }
     /* A room's panel takes the title block's place, along the bottom. */
-    #room-panel { top: auto; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); width: auto; }
+    #room-panel { top: auto; left: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-left) + var(--strip) + 1.5px)); bottom: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-bottom) + var(--strip) + 1.5px)); width: auto; border: 0; border-top: 1px solid var(--ink); }
     #room-panel img { display: none; }
     body[data-place="room"] .titleblock, body[data-place="inside"] .titleblock { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
     #room-panel .actions { flex-direction: row; }

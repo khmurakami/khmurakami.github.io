@@ -30,6 +30,7 @@ const FAST = {
     roomtime: ['the room\'s light through the day', node('test-roomtime.mjs'), 30],
     sizes: ['no source file over 1,400 lines', node('test-sizes.mjs'), 30],
     record: ['the record (data/record.json) holds together', node('test-record.mjs'), 30],
+    parse: ['every script the site loads parses', node('test-parse.mjs'), 60],
     house: ['every room of the house is fully built', node('test-house.mjs'), 30],
     experience: ['the house built in phases in the Experience room', node('test-experience.mjs'), 30],
     research: ['the plum branch on the research page', node('test-research.mjs'), 30],

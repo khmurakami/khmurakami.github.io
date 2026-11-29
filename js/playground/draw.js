@@ -1,7 +1,7 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1853';
-import { wallsOf } from './geometry.js?v=20261128-1853';
+import { WALL_H } from './house.js?v=20261128-1900';
+import { wallsOf } from './geometry.js?v=20261128-1900';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -13,6 +13,7 @@ const STYLE = {
     hatch: { px: 0.5, ink: 'faint' }, hidden: { px: 0.8, ink: 'soft' },
     thing: { px: 1.1, ink: 'ink' }, 'thing-fine': { px: 0.7, ink: 'ink' }, cat: { px: 1.2, ink: 'ink' },
     garden: { px: 0.9, ink: 'soft' }, 'garden-fine': { px: 0.6, ink: 'faint' },
+    'plum-red': { px: 1, ink: 'accent', fill: true },   // the red plum blossom: work I led, as in the painting
     dim: { px: 0.7, ink: 'soft' }, arrow: { px: 1.1, ink: 'ink' }
 };
 const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
@@ -121,6 +122,8 @@ export function drawLabels(g, cam, art, T, col, room) {
             ({ text: full, size } = fit);
             const half = measure(full, size) / 2;
             x = Math.min(Math.max(x, walls[0] + MARGIN + half), walls[1] - MARGIN - half);
+            // And never past the sheet's border, whose inner line is about 24 px in from each side.
+            if (cam.w > 0) x = Math.min(Math.max(x, 30 + half), cam.w - 30 - half);
         }
         const text = full.slice(0, Math.ceil(full.length * f));
         g.font = font(big, size);
