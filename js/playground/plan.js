@@ -8,12 +8,14 @@
 //   inside      Step in: the door slides, the camera goes through the doorway,
 //               and the work develops inside the room's outline before it fills
 //               the screen. Coming back out plays the same path in reverse.
+//               The plum tree in the garden has no door: you sit on the veranda's
+//               edge, its petals drift to you, and the drawing goes to bare paper.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H, gardenWorks } from './house.js?v=20261128-1920';
-import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1920';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1920';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1920';
-import { WORKS } from './works.js?v=20261128-1920';
+import { HOUSE, U, WALL_H, gardenWorks } from './house.js?v=20261128-1928';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1928';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1928';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261128-1928';
+import { WORKS } from './works.js?v=20261128-1928';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -234,6 +236,76 @@ const now = () => full(Object.fromEntries(POSE.map(k => [k, cam[k].v])));
 /** The shortest way round to a heading, from where the camera faces now. */
 const around = (from, to) => { let d = to - from; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return from + d; };
 
+// ── The garden: a tree has no door ──────────────────────────────────────
+// You walk the same way out to the veranda, but there's nothing to open: you sit on its
+// edge with your feet over the moss, the plum lets go of its petals and they drift across
+// to you, you lean up into the branch, and the drawing goes to bare paper, the paper the
+// branch is painted on. Coming back, the paper gives way to the branch, the petals fall
+// away under the tree, and you get up and walk back in. Milliseconds, as IN and OUT are.
+const GARDEN_IN = { crane: 1100, edge: 1900, sit: 2800, petals: 2500, lean: 4300, wash: 3700, leave: 4700, route: 1400 };
+const GARDEN_OUT = { clear: 150, sit: 1500, stand: 2400, crane: 3300, room: 4400, route: 1300 };
+const wash = document.getElementById('wash');
+if (document.documentElement.classList.contains('from-garden')) { wash.classList.add('on'); lids.classList.remove('closed'); document.documentElement.classList.remove('from-garden'); }
+/** Looking from `eye` at `at`, both [x, y, z] in u: a camera pose. */
+function lookPose(eye, at) {
+    const dx = at[0] - eye[0], dy = at[1] - eye[1], dz = at[2] - eye[2], D = Math.hypot(dx, dy, dz), flat = Math.hypot(dx, dy) || 1;
+    return { cy: 0.5, x: at[0], y: at[1], z: at[2], pitch: Math.PI / 2 + Math.asin(dz / D), yaw: facing([dx / flat, dy / flat]), dist: Math.log(D), zoom: focal() / (cam.ppu * D) };
+}
+/** Sitting on the veranda's edge before the tree (`lean` 0), or leaning up into its branch (1). */
+function gardenPose(r, lean) {
+    const d = doorAt(r), t = r.tree, sit = [d.x, d.y - 0.2, SIT];
+    const eye = sit.map((v, i) => v + ([t.x, t.y - t.r * 0.9, t.r * 2.2][i] - v) * lean * 0.55);
+    // A tall screen has more above and below than across: look at the middle of the tree, and in
+    // closer, so it fills the height; a wide one looks at the crown.
+    const p = lookPose(eye, [t.x + t.r * 0.12 * lean, t.y, t.r * ((tall() ? 1.25 : 1.75) + 0.55 * lean)]);
+    if (tall()) p.zoom *= 1.5;
+    return p;
+}
+let petalsAt = 0;
+
+function stepGarden(r, w) {
+    story = { r, w, way: 'in' };
+    r.hinge.forEach(h => (h.to = 1));   // the tree stands up off the paper
+    const start = now(), stand = eyePose(r);
+    stand.yaw = around(start.yaw, stand.yaw);
+    const sit = gardenPose(r, 0), lean = gardenPose(r, 1);
+    sit.yaw = around(stand.yaw, sit.yaw); lean.yaw = around(sit.yaw, lean.yaw);
+    cam.play([
+        { t: 0, pose: start },
+        { t: GARDEN_IN.crane, pose: full(cranePose(r, start.yaw)) },
+        { t: GARDEN_IN.edge, pose: full(stand) },              // at the edge of the veranda, between its posts
+        { t: GARDEN_IN.sit, pose: full(sit) },                 // and down onto it, the tree before you
+        { t: GARDEN_IN.lean, pose: full(lean) }
+    ]);
+    routeK.go(1, GARDEN_IN.route);
+    later(() => { petalsAt = performance.now(); story.petals = 'toward'; }, GARDEN_IN.petals);
+    later(() => wash.classList.add('on'), GARDEN_IN.wash);
+    later(() => (location.href = w.href), GARDEN_IN.leave);
+    wake();
+}
+
+function arriveGarden(r, w) {
+    story = { r, w, way: 'out', petals: 'away' };
+    place = 'inside'; routeK.set(1);
+    r.hinge.forEach(h => h.set(1));
+    lids.classList.remove('closed'); wash.classList.add('on');
+    const room = roomPose(r), stand = eyePose(r), sit = gardenPose(r, 0), lean = gardenPose(r, 1);
+    sit.yaw = around(lean.yaw, sit.yaw); stand.yaw = around(sit.yaw, stand.yaw); room.yaw = around(stand.yaw, room.yaw);
+    cam.jump(lean);
+    cam.play([
+        { t: 0, pose: full(lean) },
+        { t: GARDEN_OUT.clear + 500, pose: full(lean) },
+        { t: GARDEN_OUT.sit, pose: full(sit) },
+        { t: GARDEN_OUT.stand, pose: full(stand) },
+        { t: GARDEN_OUT.crane, pose: full(cranePose(r, room.yaw)) },
+        { t: GARDEN_OUT.room, pose: full(room) }
+    ], () => { story = null; cam.jump(roomPose(r)); showPanel(r); wake(); });
+    later(() => { wash.classList.remove('on'); petalsAt = performance.now(); }, GARDEN_OUT.clear);
+    later(() => { place = 'room'; where(); routeK.go(0, GARDEN_OUT.route); }, GARDEN_OUT.stand);
+    later(() => fold(r, true, 0, roomPose(r).yaw), GARDEN_OUT.crane);
+    where();
+}
+
 function stepIn() {
     const r = active && roomById(active), w = r && r.work && work(r.work);
     if (!w || place !== 'room') return;
@@ -242,6 +314,7 @@ function stepIn() {
     hidePanel();
     try { sessionStorage.setItem('entering', w.id); } catch { /* fine */ }
     if (calm.matches) { document.body.classList.add('leaving'); setTimeout(() => (location.href = w.href), 300); return; }
+    if (r.tree) { stepGarden(r, w); return; }
     poster(w);
     story = { r, w, way: 'in' };
     // The room's walls all stand: the one with the door is the one we walk up to.
@@ -271,7 +344,8 @@ function arriveFrom(id) {
     T0 = performance.now() - 99000;
     if (!r) { lids.classList.remove('closed'); return; }
     active = id; dim.set(1);
-    if (!w || calm.matches) { lids.classList.remove('closed'); place = 'room'; cam.jump(roomPose(r)); fold(r, true); showPanel(r); where(); return; }
+    if (!w || calm.matches) { lids.classList.remove('closed'); wash.classList.remove('on'); place = 'room'; cam.jump(roomPose(r)); fold(r, true); showPanel(r); where(); return; }
+    if (r.tree) { arriveGarden(r, w); return; }
     poster(w);
     story = { r, w, way: 'out' };
     place = 'inside'; r.open.set(1); routeK.set(1);
@@ -300,8 +374,8 @@ function skipStory() {
     if (!story) return false;
     const { r, w, way } = story;
     clearLater();
-    if (way === 'in') { lids.classList.add('closed'); setTimeout(() => (location.href = w.href), STORY.blink); return true; }
-    lids.classList.remove('closed');
+    if (way === 'in') { (r.tree ? wash : lids).classList.add(r.tree ? 'on' : 'closed'); setTimeout(() => (location.href = w.href), STORY.blink); return true; }
+    lids.classList.remove('closed'); wash.classList.remove('on');
     r.open.set(0); routeK.set(0);
     cam.stop(); cam.jump(roomPose(r)); fold(r, true);
     story = null; place = 'room'; where(); showPanel(r);
@@ -312,7 +386,7 @@ function skipStory() {
 addEventListener('pageshow', e => {
     if (!e.persisted) return;
     document.body.classList.remove('leaving');
-    lids.classList.remove('closed');
+    lids.classList.remove('closed'); wash.classList.remove('on');
     story = null;
     if (active) { const r = roomById(active); r.open.set(0); routeK.set(0); cam.stop(); cam.jump(roomPose(r)); place = 'room'; leaveRoom(); }
 });
@@ -332,6 +406,7 @@ function showPanel(r) {
     panel.querySelector('.m').textContent = r.tree ? `梅 · a plum tree in the garden · ${w.tags.join(' · ')}` : `${r.mats}畳 · ${(r.mats * 1.62).toFixed(1)} m²${w ? ` · ${w.tags.join(' · ')}` : ''}`;
     const img = panel.querySelector('img'), go = panel.querySelector('.in');
     img.hidden = !w; go.hidden = !w;
+    go.firstChild.nodeValue = r.tree ? 'Sit by the tree ' : 'Step in ';   // a tree has no door to step through
     if (w) img.src = w.poster;
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add('open'));
@@ -513,8 +588,9 @@ function render(T) {
         const lift = Math.max(...r.hinge.map(h => h.v));
         if (r.tree) drawTree(g, pv, r.tree, Math.min(1, lift), col);   // a tree in the garden stands up as a cut-out
         else drawStanding(g, pv, r, r.hinge.map(h => Math.max(0, h.v)), Math.max(0, r.open.v), Math.min(1, lift * 3), col);
-        if (story && story.r === r) drawDoorway(g, cam, doorOf(r), poster(story.w), Math.max(0, r.open.v), col);
+        if (story && story.r === r && !r.tree) drawDoorway(g, cam, doorOf(r), poster(story.w), Math.max(0, r.open.v), col);
     }
+    if (story && story.r.tree && story.petals) drawPetals(g, cam, story.r.tree, (performance.now() - petalsAt) / 1000, col, story.petals === 'toward');
     if (ptr && !drag && place !== 'inside') drawCrosshair(g, cam, ptr, snap, col, ptr.info || []);
 }
 

@@ -38,6 +38,11 @@ a { color: inherit; }
 .lids i:last-child { bottom: 0; transform: translateY(101%); }
 html.eyes-shut .lids i, html.leaving-room .lids i { transform: none; }
 /* Before the lids are in the page, it's simply dark, so nothing shows before the eyes open. */
+/* From the garden: bare paper over everything, which gives way to the page; leaving, it comes back. */
+.wash { position: fixed; inset: 0; z-index: 50; pointer-events: none; background: var(--paper); opacity: 0; transition: opacity 0.6s var(--ease, ease); }
+html.paper-first .wash, html.leaving-paper .wash { opacity: 1; }
+html.paper-first .wash { transition: none; }
+html.paper-first body > :not(.wash) { visibility: hidden; }
 html.eyes-shut { background: #07070c; }
 html.eyes-shut body > :not(.lids) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .wayfinding .dot { animation: none; } }

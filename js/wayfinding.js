@@ -7,6 +7,9 @@
  *  - Arriving from the house, you sat down and closed your eyes. A room with its
  *    own waking (the Tatami Room) opens them itself; with data-wake="lids", this
  *    opens them: the page starts with the eyes shut, and Wayfinding.open() opens them.
+ *    A work in the garden (data-wake="paper") has no door and no closing eyes: you
+ *    leaned into the tree and the drawing went to bare paper, so the page starts as
+ *    bare paper, which Wayfinding.open() lets give way; leaving goes back to paper.
  *  - A small plan of the house sits in the corner, drawn from the house's own
  *    data, this room marked "you are here". Click it and you leave the way you
  *    came: the eyes close, and the house opens them inside this room, then walks
@@ -22,7 +25,10 @@
     try { arrived = sessionStorage.getItem('entering') === ROOM; sessionStorage.removeItem('entering'); } catch (e) { /* fine */ }
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Stepped in from the house: the eyes are shut as the page appears.
-    if (arrived && me.dataset.wake === 'lids' && !still) root.classList.add('eyes-shut');
+    // From the garden there's no door and no closing your eyes: the page starts as bare paper.
+    var paper = me.dataset.wake === 'paper';
+    if (arrived && !still && paper) root.classList.add('paper-first');
+    if (arrived && !still && me.dataset.wake === 'lids') root.classList.add('eyes-shut');
 
     var NS = 'http://www.w3.org/2000/svg';
     function plan(HOUSEPLAN) {
@@ -62,6 +68,8 @@
         import(new URL('playground/house.js' + new URL(me.src).search, me.src).href)
             .then(function (m) { a.insertBefore(plan(m.HOUSE), bottom); })
             .catch(function () { /* the words still say where you are */ });
+        var wash = document.createElement('div'); wash.className = 'wash'; wash.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(wash);
         var lids = document.createElement('div'); lids.className = 'lids'; lids.setAttribute('aria-hidden', 'true');
         lids.append(document.createElement('i'), document.createElement('i'));
         document.body.appendChild(lids);
@@ -73,13 +81,15 @@
         if (e) e.preventDefault();
         var href = HOUSE + '?from=' + ROOM;
         if (still) { location.href = href; return; }
-        root.classList.add('leaving-room');
+        if (paper) { try { sessionStorage.setItem('leaving-by', 'paper'); } catch (err) { /* fine */ } }
+        root.classList.add(paper ? 'leaving-paper' : 'leaving-room');
         setTimeout(function () { location.href = href; }, 420);
     }
 
     /** Opens the eyes, if they're shut: resolves once they're open. */
     function open() {
         return new Promise(function (done) {
+            if (root.classList.contains('paper-first')) { setTimeout(function () { root.classList.remove('paper-first'); setTimeout(done, 500); }, 120); return; }
             if (!root.classList.contains('eyes-shut')) { done(); return; }
             // A beat with the eyes shut, then they open.
             setTimeout(function () { root.classList.remove('eyes-shut'); setTimeout(done, 380); }, 260);

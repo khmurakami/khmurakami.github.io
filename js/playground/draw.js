@@ -1,7 +1,7 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1920';
-import { wallsOf } from './geometry.js?v=20261128-1920';
+import { WALL_H } from './house.js?v=20261128-1928';
+import { wallsOf } from './geometry.js?v=20261128-1928';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -321,6 +321,42 @@ export function drawTree(g, cam, t, lift, col) {
             g.fillStyle = i === 1 ? col.accent : col.paper; g.fill(); g.strokeStyle = i === 1 ? col.accent : col.ink; g.lineWidth = 0.8; g.stroke();
         }
     });
+    g.restore();
+}
+
+/**
+ * Plum petals let go of the tree, `k` seconds after they're loosed. Going in (`toward` you)
+ * they drift across the gap to where you sit, swelling as they near, so the last ones pass
+ * by your face; coming out they fall away from you and settle on the moss under the tree.
+ * One is red, like the one red blossom. Each is a flat oval, turning as it falls.
+ */
+export function drawPetals(g, cam, t, k, col, toward) {
+    if (k <= 0) return;
+    const C = cam.C, R = cam.R || [1, 0, 0];
+    g.save();
+    for (let i = 0; i < 14; i++) {
+        const h = (n => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1);
+        const delay = h(1) * 1.1 + (toward ? 0 : 0.2), dur = 1.5 + h(2) * 0.9, p = (k - delay) / dur;
+        if (p <= 0 || p >= 1) continue;
+        // Off the crown, somewhere across it and up it.
+        const u = (h(3) - 0.5) * t.r * 1.6, v = t.r * (1.55 + h(4) * 0.9);
+        const a = [t.x + R[0] * u, t.y + R[1] * u, v];
+        // To just beside your eye, or down onto the ground under the tree.
+        const side = (h(5) - 0.5) * 0.9, b = toward
+            ? [C[0] + (t.x - C[0]) * 0.12 + R[0] * side, C[1] + (t.y - C[1]) * 0.12 + R[1] * side, C[2] - 0.15 + h(6) * 0.3]
+            : [t.x + R[0] * (u * 1.4 + side), t.y + R[1] * (u * 1.4 + side) + 0.25, 0];
+        const e = toward ? p * p * (3 - 2 * p) : p, sway = Math.sin(p * 9 + i) * 0.12 * (1 - p * 0.5);
+        const x = a[0] + (b[0] - a[0]) * e + R[0] * sway, y = a[1] + (b[1] - a[1]) * e + R[1] * sway, z = a[2] + (b[2] - a[2]) * e;
+        const c = cam.project(x, y, z), edge = cam.project(x + R[0] * 0.03, y + R[1] * 0.03, z);
+        if (!ok(c, edge) || -cam.depth(x, y, z) < 0.12) continue;   // past your face, or behind you
+        const rr = Math.hypot(edge[0] - c[0], edge[1] - c[1]);
+        if (rr < 0.4 || rr > 400) continue;
+        g.globalAlpha = Math.min(1, p * 6, (1 - p) * 5);
+        g.beginPath(); g.ellipse(c[0], c[1], rr, rr * (0.35 + 0.35 * Math.abs(Math.cos(p * 7 + i))), p * 5 + i, 0, Math.PI * 2);
+        const red = i === 3;
+        g.fillStyle = red ? col.accent : col.paper; g.fill();
+        g.strokeStyle = red ? col.accent : col.ink; g.lineWidth = Math.min(1.4, 0.6 + rr * 0.02); g.stroke();
+    }
     g.restore();
 }
 
