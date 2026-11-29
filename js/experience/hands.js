@@ -9,7 +9,7 @@
 // its "hand" in the record. Each set in the hand is one thing I did there.
 // Rules and tiles only, no drawing, so it can be tested without a browser.
 
-import { shown } from '../record.js?v=20261129-0110';
+import { shown } from '../record.js?v=20261129-0127';
 
 // Tiles: 'm1'..'m9' characters, 'p1'..'p9' circles, 's1'..'s9' bamboo, and the honours
 // 'z1'..'z7': east, south, west, north, white, green, red. A red five is 'm0', 'p0' or 's0'.

@@ -40,8 +40,30 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .titleblock > * { border-top: 1px solid var(--ink); padding: 9px 12px; margin: 0; }
 .titleblock > *:first-child { border-top: 0; }
 .tb-head { display: flex; gap: 12px; align-items: center; }
-.tb-head h1 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+.tb-head h1, .tb-head .tb-name { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; }
 .tb-head p { margin: 1px 0 0; color: var(--soft); font-size: 12px; }
+.tb-head .tb-of { margin: 0 0 1px; color: var(--soft); font-size: 9px; }
+.tb-head .tb-role { margin-top: 2px; color: var(--ink); font-size: 12px; }
+.tb-head .tb-name { color: var(--ink); }
+.tb-label { margin: 0; color: var(--soft); }
+/* General notes, numbered, as a drawing's are. */
+.tb-notes ol { margin: 5px 0 0; padding: 0; list-style: none; counter-reset: note; }
+.tb-notes li { counter-increment: note; display: grid; grid-template-columns: 18px 1fr; font-size: 11.5px; line-height: 1.4; color: var(--ink); }
+.tb-notes li + li { margin-top: 3px; }
+.tb-notes li::before { content: counter(note) "."; font: 400 10px/1.55 var(--mono); color: var(--soft); }
+/* References elsewhere, as a drawing marks a reference to another drawing: a tag in a circle. */
+.tb-refs { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tb-refs .tb-label { margin-right: auto; }
+.tb-refs a { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); text-decoration: none; font-size: 12px; }
+.tb-refs i { font: 400 8px/1 var(--mono); letter-spacing: 0.02em; font-style: normal; width: 19px; height: 19px; border: 1px solid var(--ink); border-radius: 50%;
+    display: grid; place-items: center; background: linear-gradient(transparent calc(50% - 0.5px), var(--rule) calc(50% - 0.5px), var(--rule) calc(50% + 0.5px), transparent calc(50% + 0.5px)); }
+.tb-refs a:hover, .tb-refs a:focus-visible { color: var(--accent); outline: none; }
+.tb-refs a:hover i, .tb-refs a:focus-visible i { border-color: var(--accent); }
+/* The way to the next sheet. */
+.tb-foot .turn { color: var(--ink); white-space: nowrap; }
+.tb-foot .turn:hover, .tb-foot .turn:focus-visible { color: var(--accent); outline: none; }
+.tb-foot button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--soft); background: none; border: 0; padding: 0; cursor: pointer; }
+.tb-foot button:hover, .tb-foot button:focus-visible { color: var(--ink); outline: none; }
 .tb-grid { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 !important; }
 .tb-grid div { padding: 7px 12px; border-left: 1px solid var(--rule); }
 .tb-grid div:first-child { border-left: 0; }
@@ -58,6 +80,10 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .tb-foot { display: flex; justify-content: space-between; color: var(--soft); }
 .tb-foot a { color: inherit; text-decoration: none; }
 .tb-foot a:hover { color: var(--ink); }
+/* Where to write: the contact line. */
+.tb-contact { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.tb-contact a { color: var(--ink); font-size: 12px; text-decoration: none; overflow-wrap: anywhere; text-align: right; }
+.tb-contact a:hover, .tb-contact a:focus-visible { color: var(--accent); outline: none; text-decoration: underline; text-underline-offset: 3px; }
 /* Where you are: a line in the title block that changes as you move. */
 .tb-here { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .tb-here .mono { color: var(--soft); }
@@ -86,6 +112,49 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 #room-panel button.back:hover, #room-panel button.back:focus-visible { color: var(--ink); border-color: var(--ink); }
 #room-panel button[hidden] { display: none; }
 #room-panel button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The set: sheet 01 (the plan) lies on sheet 02 (the specification). Turning the plan aside lifts
+   it off the table and slides it away to the left, pivoting a little on its bottom corner; turning
+   back slides it home over the specification. */
+.sheet { position: fixed; inset: 0; background: var(--paper); }
+#sheet-1 { z-index: 1; overflow: hidden; transform-origin: 0 100%; transition: transform 0.8s var(--ease), box-shadow 0.8s var(--ease); }
+#sheet-1.aside { transform: translateX(-106%) rotate(-4deg); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22); }
+#sheet-1.quick { transition: none; }
+#sheet-2 { z-index: 0; }
+#sheet-2[hidden] { display: none; }
+#sheet-2 .titleblock, #sheet-2 .sheet-frame { animation: none; }   /* it was there all along, under the plan */
+
+/* The specification: the resume, on the sheet's paper, left of its title block. */
+.spec {
+    position: absolute; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; outline: none;
+    scrollbar-width: thin; scrollbar-color: var(--faint) transparent;
+    top: calc(var(--inner) + 1.5px); left: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px); right: calc(var(--inner) + 1.5px + 300px);
+    padding: 34px clamp(20px, 4vw, 56px) 48px;
+}
+.spec > * { max-width: 760px; }
+.spec-kicker { margin: 0; color: var(--accent); }
+.spec-name { margin: 6px 0 0; font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
+.spec-title { margin: 2px 0 0; color: var(--soft); }
+.spec-summary { margin: 12px 0 0; font-size: 14px; line-height: 1.55; }
+.spec-links { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+.spec section { margin-top: 30px; }
+.spec h3 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--ink); font-size: 15px; font-weight: 500; }
+.spec h3 .num { color: var(--accent); font-size: 11px; }
+.spec .item { margin-bottom: 14px; }
+.spec .row { display: flex; justify-content: space-between; gap: 16px; font-size: 13.5px; }
+.spec .when { color: var(--soft); white-space: nowrap; font: 400 11px/1.8 var(--mono); }
+.spec ul, .spec ol { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+.spec li { margin: 3px 0; }
+.spec li::marker { color: var(--soft); }
+.spec ul.plain { list-style: none; padding-left: 0; }
+.spec a { color: inherit; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+.spec a:hover { text-decoration-color: var(--accent); }
+.spec .tag { font: 400 9px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; padding: 1px 4px; white-space: nowrap; }
+/* The specification's title block: what's in it, and the way back to the plan. */
+.tb-contents ol { margin: 5px 0 0; padding: 0; list-style: none; }
+.tb-contents a { display: flex; gap: 10px; padding: 2px 0; color: var(--ink); text-decoration: none; font-size: 12px; }
+.tb-contents a .mono { color: var(--soft); line-height: 1.7; }
+.tb-contents a:hover, .tb-contents a:focus-visible { color: var(--accent); outline: none; }
 
 /* For screen readers and search engines: the works as a plain list. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -124,4 +193,19 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
     body[data-place="room"] .titleblock, body[data-place="inside"] .titleblock { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
     #room-panel .actions { flex-direction: row; }
     #room-panel button { flex: 1; justify-content: center; padding: 12px; }
+    /* Along the bottom there's room for who and where, not the notes; the specification says the rest. */
+    /* (and where you are: on a phone the block is only there in the house; a room's panel takes its place) */
+    .tb-notes, .tb-contents, .tb-here, .tb-field { display: none; }
+    .titleblock > * { padding: 7px 12px; }
+    .spec { right: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px + var(--tb-h, 120px)); padding: 24px 18px 36px; }
+    .spec-name { font-size: 24px; }
+}
+
+/* Printed, the specification is the resume: just its words, on plain paper. */
+@media print {
+    html, body { height: auto; overflow: visible; background: #fff; color: #111; }
+    #sheet-1, #sheet-2 .sheet-frame, #sheet-2 .titleblock, #lids, #wash, .visually-hidden { display: none !important; }
+    #sheet-2, #sheet-2[hidden] { display: block !important; position: static; background: none; }
+    .spec { position: static; overflow: visible; padding: 0; }
+    .spec section { break-inside: avoid-page; }
 }

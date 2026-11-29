@@ -51,10 +51,10 @@ export const HOUSE = {
     // `view` is the middle of the opening between two posts you look out through, at the veranda's edge.
     veranda: [
         {
-            // The pixel room is this spot: a cushion on the boards, the garden and the sea beyond,
+            // The Engawa, the pixel veranda, is this spot: a cushion on the boards, the garden and the sea beyond,
             // the plum ahead on the left. Its things, as plan symbols, are where the picture has them:
             // facing out, the radio and laptop on your right, the watermelon, the crane game, the books and the cat on your left.
-            id: 'tatami-room', name: 'Tatami Room', work: 'tatami-room', rev: 'A', x: 2.5, y: 5, w: 2.5, h: 1, view: { x: 3.75, y: 6 },
+            id: 'engawa', name: 'Engawa', work: 'engawa', rev: 'A', x: 2.5, y: 5, w: 2.5, h: 1, view: { x: 3.75, y: 6 },
             things: [
                 { kind: 'cushion', x: 3.48, y: 5.3, w: 0.54, h: 0.54 },
                 { kind: 'radio', x: 2.62, y: 5.14, w: 0.3, h: 0.2 },

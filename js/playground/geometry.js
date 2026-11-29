@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=20261129-0110';
+import { HOUSE, U, matsOf } from './house.js?v=20261129-0127';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -175,7 +175,7 @@ export function buildDrawing() {
     // A place on the veranda is named just past its edge, on the garden's paper, so its things stay clear.
     HOUSE.veranda.filter(s => s.work).forEach((s, i) => {
         const box = { x: s.x - 0.35, y: s.y + s.h + 0.02, w: s.w + 0.7, h: 2.7 }, t = 1.95 + i * 0.1, x = s.x + s.w / 2, y = s.y + s.h + 0.42;
-        labels.push({ x, y, dy: -8, text: s.name, kind: 'room', t, room: s.id, box, fits: ['Tatami'] });
+        labels.push({ x, y, dy: -8, text: s.name, kind: 'room', t, room: s.id, box });
         labels.push({ x, y, dy: 9, text: '縁側 · on the veranda', kind: 'sub', t: t + 0.08, room: s.id, box, fits: ['縁側'] });
     });
 

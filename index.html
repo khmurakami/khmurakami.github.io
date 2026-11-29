@@ -6,15 +6,15 @@
 <!-- Only this site's own scripts, styles and data. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>khmurakami · playground</title>
-<meta name="description" content="A playground of ways to show my work, drawn as the plan of a house: each room is a work.">
+<title>Kalani Murakami · Residence</title>
+<meta name="description" content="Kalani Murakami, senior research software engineer in human-centered AI. My work, drawn as the plan of a house: each room is a work.">
 <meta name="theme-color" content="#f1efe9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="khmurakami · playground">
+<meta property="og:title" content="Kalani Murakami · Residence">
 <meta property="og:description" content="One portfolio, shown many ways. Each room is a work.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://khmurakami.github.io/">
-<meta property="og:image" content="https://khmurakami.github.io/works/tatami-room/poster.png">
+<meta property="og:image" content="https://khmurakami.github.io/works/engawa/poster.png">
 <meta name="twitter:card" content="summary_large_image">
 <!-- The red seal, 村上: the site's mark (scripts/icons.py draws every size). -->
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -23,11 +23,13 @@
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<script src="js/playground/early.js?v=20261129-0110"></script>
-<link rel="stylesheet" href="css/paper.css?v=20261129-0110">
-<link rel="stylesheet" href="css/playground.css?v=20261129-0110">
+<script src="js/playground/early.js?v=20261129-0127"></script>
+<link rel="stylesheet" href="css/paper.css?v=20261129-0127">
+<link rel="stylesheet" href="css/playground.css?v=20261129-0127">
 </head>
 <body>
+    <!-- Sheet 01, the plan. Sheet 02, the specification, lies under it: turn this one aside to read it. -->
+    <div id="sheet-1" class="sheet">
     <canvas id="plan" aria-label="Plan of a house. Each room is a work: hover or use the arrow keys to stand a room up, Enter or click to go in."></canvas>
 
     <!-- The sheet's border and its zone references; plan.js writes the zones to fit the screen. -->
@@ -36,25 +38,41 @@
         <div class="zones down left"></div><div class="zones down right"></div>
     </div>
 
-    <!-- The drawing's title block, in place of a header. -->
+    <!-- The drawing's title block, in place of a header: whose house it is, the notes, the references, the revisions. -->
     <aside class="titleblock">
         <div class="tb-head">
             <span class="seal" aria-hidden="true">村上</span>
             <div>
-                <h1>Residence of khmurakami</h1>
-                <p>A playground: one portfolio, shown many ways.</p>
+                <p class="tb-of mono">Residence of</p>
+                <h1>Kalani Murakami</h1>
+                <p class="tb-role">Senior Research Software Engineer<span class="tb-field"> · human-centered AI</span></p>
             </div>
+        </div>
+        <div class="tb-notes">
+            <p class="mono tb-label">General notes</p>
+            <ol>
+                <li>Research software engineer at Toyota Research Institute, Cupertino, CA.</li>
+                <li>Builds the systems behind research on how people judge, prefer and create: LLM platforms, preference and aesthetics models, and tools for what happens in real cars.</li>
+                <li>Each room is a work. Walk in to see it.</li>
+            </ol>
         </div>
         <dl class="tb-grid">
             <div><dt class="mono">Scale</dt><dd>1 : 50</dd></div>
-            <div><dt class="mono">Sheet</dt><dd>01 / 01</dd></div>
-            <div><dt class="mono">Drawn</dt><dd><time id="drawn"></time></dd></div>
+            <div><dt class="mono">Sheet</dt><dd>01 / 02</dd></div>
+            <div><dt class="mono">Drawn</dt><dd><time class="drawn"></time></dd></div>
         </dl>
+        <nav class="tb-refs" aria-label="Elsewhere">
+            <span class="mono tb-label">Refs</span>
+            <a href="https://github.com/khmurakami" rel="noopener noreferrer"><i aria-hidden="true">GH</i>GitHub</a>
+            <a href="https://scholar.google.com/citations?user=f-3oKcIAAAAJ" rel="noopener noreferrer"><i aria-hidden="true">GS</i>Scholar</a>
+            <a href="https://orcid.org/0009-0000-5371-9914" rel="noopener noreferrer"><i aria-hidden="true">iD</i>ORCID</a>
+        </nav>
+        <div class="tb-contact"><span class="mono tb-label">Contact</span><a href="mailto:kalanimurakami1218@gmail.com">kalanimurakami1218@gmail.com</a></div>
         <div class="tb-here"><span class="mono">You are here</span><span id="here">The house</span></div>
         <div class="tb-revs"><table class="revs">
             <caption class="mono">Revisions</caption>
             <tbody>
-                <tr><td>A</td><td>2026.11</td><td><a href="room/">Tatami Room</a></td></tr>
+                <tr><td>A</td><td>2026.11</td><td><a href="room/">Engawa</a></td></tr>
                 <tr><td>B</td><td>2026.11</td><td><a href="research/">Research</a></td></tr>
                 <tr><td>C</td><td>2026.11</td><td><a href="experience/">Experience</a></td></tr>
                 <tr class="planned"><td>D</td><td>—</td><td>Room D, planned</td></tr>
@@ -62,8 +80,8 @@
             </tbody>
         </table></div>
         <div class="tb-foot mono">
-            <span id="how">Hover a room · scroll · drag</span>
-            <a href="https://github.com/khmurakami" rel="noopener noreferrer">GitHub ↗</a>
+            <span id="how">Hover a room · drag</span>
+            <a href="#specification" class="turn" data-to="2">Sheet 02 · Spec <span aria-hidden="true">→</span></a>
         </div>
     </aside>
 
@@ -79,14 +97,58 @@
         </div>
     </section>
 
+    </div>
+
+    <!-- Sheet 02: the specification. The resume, written from the record (js/resume.js), as the set's second sheet. -->
+    <div id="sheet-2" class="sheet" hidden>
+        <div class="sheet-frame" aria-hidden="true">
+            <div class="zones across top"></div><div class="zones across bottom"></div>
+            <div class="zones down left"></div><div class="zones down right"></div>
+        </div>
+        <article id="specification" class="spec" tabindex="-1" aria-label="Specification: the resume of Kalani Murakami">
+            <header class="spec-head">
+                <p class="mono spec-kicker">Specification · Sheet 02</p>
+                <h2 class="spec-name"></h2>
+                <p class="spec-title"></p>
+                <p class="spec-links"></p>
+                <p class="spec-summary"></p>
+            </header>
+            <div class="spec-body"></div>
+        </article>
+        <aside class="titleblock tb-2">
+            <div class="tb-head">
+                <span class="seal" aria-hidden="true">村上</span>
+                <div>
+                    <p class="tb-of mono">Residence of</p>
+                    <p class="tb-name">Kalani Murakami</p>
+                    <p class="tb-role">Specification · the resume</p>
+                </div>
+            </div>
+            <dl class="tb-grid">
+                <div><dt class="mono">Scale</dt><dd>—</dd></div>
+                <div><dt class="mono">Sheet</dt><dd>02 / 02</dd></div>
+                <div><dt class="mono">Drawn</dt><dd><time class="drawn"></time></dd></div>
+            </dl>
+            <nav class="tb-contents" aria-label="Sections">
+                <p class="mono tb-label">Sections</p>
+                <ol></ol>
+            </nav>
+            <div class="tb-foot mono">
+                <a href="./" class="turn" data-to="1"><span aria-hidden="true">←</span> Sheet 01 · Plan</a>
+                <button type="button" class="print">Print</button>
+            </div>
+        </aside>
+    </div>
+
     <div id="lids" aria-hidden="true"><i></i><i></i></div>
     <div id="wash" aria-hidden="true"></div>
 
     <nav class="visually-hidden" aria-label="Works">
-        <ul><li><a href="room/">01 · Tatami Room: my projects as things in a pixel-art room</a></li><li><a href="research/">02 · Research: my papers, as the plum tree in the garden</a></li><li><a href="experience/">03 · Experience: where I have worked, as a house built in phases</a></li></ul>
+        <ul><li><a href="room/">01 · Engawa: my projects as things on a pixel-art veranda</a></li><li><a href="research/">02 · Research: my papers, as the plum tree in the garden</a></li><li><a href="experience/">03 · Experience: where I have worked, as a house built in phases</a></li></ul>
     </nav>
 
-    <script type="module" src="js/playground/plan.js?v=20261129-0110"></script>
-    <script type="module" src="js/playground/today.js?v=20261129-0110"></script>
+    <script type="module" src="js/playground/plan.js?v=20261129-0127"></script>
+    <script type="module" src="js/playground/today.js?v=20261129-0127"></script>
+    <script type="module" src="js/playground/spec.js?v=20261129-0127"></script>
 </body>
 </html>

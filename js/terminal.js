@@ -168,14 +168,14 @@
         radio: { about: 'tune the radio', run() { const s = room().tune ? room().tune() : ''; say(s ? `the radio crackles into ${s}.` : 'the radio clicks off.'); } },
         usagi: { hidden: true, run() { say(room().usagi && room().usagi() ? 'look up.' : 'the moon is not up yet.'); } },
         neko: { about: 'the cat', run() { room().pet && room().pet(); say('=^･ω･^=  purr'); } },
-        whoami: { about: 'you', run() { say('a visitor, sitting on the tatami with the door open.'); } },
+        whoami: { about: 'you', run() { say('a visitor, sitting on the engawa, looking out at the garden.'); } },
         clear: { about: 'wipe the screen', run() { out.textContent = ''; } },
         exit: { about: 'close the lid', run() { close(); } },
         sudo: { hidden: true, run() { say('nice try. the cat has root.'); } },
         rm: { hidden: true, run() { say('rm: the summer is read-only.'); } },
         vim: { hidden: true, run() { say('you are now trapped in a summer afternoon. ', ['exit', 'y'], ' to leave.'); } },
         cd: { hidden: true, run(args) { say(args[0] ? `cd: ${args[0]}: you are already where you need to be` : ''); } },
-        pwd: { hidden: true, run() { say('/home/summer/tatami'); } },
+        pwd: { hidden: true, run() { say('/home/summer/engawa'); } },
         echo: { hidden: true, run(args) { say(args.join(' ')); } }
     };
     COMMANDS.quit = { hidden: true, run: COMMANDS.exit.run };

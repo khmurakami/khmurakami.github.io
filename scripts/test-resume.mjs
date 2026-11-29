@@ -49,8 +49,10 @@ test('a long author list keeps the lead, you and the last author', () => {
     assert.equal(authorLine([ME, 'B', 'C', 'D', 'E', 'F', 'G']), `<b>${ME}</b>, B, C, …, G`);
 });
 
-test('contact details appear only when handed in, and text is escaped', () => {
-    assert.doesNotMatch(html, /@[\w-]+\.\w/, 'an email address with no contact file');
+test('only the public email is on it without the contact file; a phone only when handed in; text is escaped', () => {
+    const emails = [...new Set(html.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || [])];
+    assert.deepEqual(emails, [record.profile.email], 'an email other than the public one, with no contact file');
+    assert.doesNotMatch(text, /\(?\b\d{3}\)?[-.\s]*\d{3}[-.\s]\d{4}\b/, 'a phone number with no contact file');
     const withContact = resumeHTML(record, { email: 'me@example.com', phone: '(555) 010-0000' });
     assert.ok(withContact.includes('me@example.com') && withContact.includes('(555) 010-0000'));
     const tricky = structuredClone(record);

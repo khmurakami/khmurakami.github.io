@@ -13,12 +13,12 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H, gardenWorks, verandaWorks } from './house.js?v=20261129-0110';
-import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261129-0110';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261129-0110';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-0110';
-import { WORKS } from './works.js?v=20261129-0110';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-0110';
+import { HOUSE, U, WALL_H, gardenWorks, verandaWorks } from './house.js?v=20261129-0127';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261129-0127';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261129-0127';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-0127';
+import { WORKS } from './works.js?v=20261129-0127';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-0127';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -64,12 +64,12 @@ function fit() {
 // ── The sheet's zones ───────────────────────────────────────────────────
 // A drawing sheet is divided into zones, numbered along the top and lettered down the side,
 // so a place on it can be named ("the plum tree, C5"). More across a wide screen, more down a tall one.
-const sheet = document.querySelector('.sheet-frame');
+const sheet = document.querySelector('.sheet-frame'), frames = [...document.querySelectorAll('.sheet-frame')];
 let grid = { cols: 8, rows: 6 };
 function zones() {
     grid = tall() ? { cols: 4, rows: 8 } : { cols: 8, rows: 6 };
     const nums = Array.from({ length: grid.cols }, (_, i) => String(i + 1)), letters = Array.from({ length: grid.rows }, (_, i) => String.fromCharCode(65 + i));
-    const fill = (sel, labels) => sheet.querySelector(sel).replaceChildren(...labels.map(t => Object.assign(document.createElement('span'), { textContent: t })));
+    const fill = (sel, labels) => frames.forEach(f => f.querySelector(sel).replaceChildren(...labels.map(t => Object.assign(document.createElement('span'), { textContent: t }))));
     fill('.across.top', nums); fill('.across.bottom', nums); fill('.down.left', letters); fill('.down.right', letters);
 }
 /** The zone a point on the screen is in, as the sheet names it: "C5". */
@@ -616,6 +616,7 @@ function clampView() {
 // ── Keys ────────────────────────────────────────────────────────────────
 canvas.tabIndex = 0;
 addEventListener('keydown', e => {
+    if (document.body.dataset.sheet === '2') return;   // turned to the specification: the plan is face down
     if (story && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) { skipStory(); return; }
     if (e.target.closest && e.target.closest('input')) return;
     const onButton = e.target.closest && e.target.closest('a, button');
@@ -706,7 +707,7 @@ function render(T) {
 
 // How to use it, in the title block's notes: hover with a mouse, tap with a finger.
 const how = document.getElementById('how');
-if (how && matchMedia('(pointer: coarse)').matches) how.textContent = 'Tap a room · pinch · drag';
+if (how && matchMedia('(pointer: coarse)').matches) how.textContent = 'Tap a room · pinch';
 
 // For checks and the console.
 window.Playground = { visit, leaveRoom, stepIn, pop, skip: skipStory, get state() { return { place, active, hot, popped, story: story && story.way }; },

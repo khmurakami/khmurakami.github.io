@@ -12,13 +12,13 @@ and leaving walks the same way back out.
 
 **[khmurakami.github.io](https://khmurakami.github.io)**
 
-![The playground: the floor plan of a Japanese house, with the Tatami Room in the middle, the Experience room on the right behind the cupboard, a planned room on the left, and the plum tree of my research in the garden](docs/images/playground.png)
+![The playground: the floor plan of a Japanese house, with the Engawa, a place on the veranda, at the front, the Experience room on the right behind the cupboard, two planned rooms, and the plum tree of my research in the garden](docs/images/playground.png)
 
-![The Tatami Room standing up off the plan: its walls folded up, the front one laid flat on the veranda](docs/images/playground-room.png)
+![The Engawa chosen on the plan: its cushion on the veranda's boards between two posts, the radio, laptop, crane game, books and cat around it](docs/images/playground-room.png)
 
 | Work | Where | What it is |
 |---|---|---|
-| Tatami Room | [/room/](https://khmurakami.github.io/room/) | my projects as things in a pixel-art room, kept on real time |
+| Engawa | [/room/](https://khmurakami.github.io/room/) | my projects as things on a pixel-art veranda, looking out at the garden, kept on real time |
 | Research | [/research/](https://khmurakami.github.io/research/) | my papers as the plum tree in the garden, seen from the veranda and painted in ink from 2018 to today: a blossom for each, red where I led |
 | Experience | [/experience/](https://khmurakami.github.io/experience/) | where I have worked, drawn as a house built in phases, each with its revision mark; the roof, the job I'm in now, still going up |
 
@@ -32,15 +32,16 @@ place for it in `js/playground/house.js`, plus a row in the title block's
 revisions. Most works are rooms (give a planned room its `work`). A room's door is in
 its north wall, on the corridor, unless the room says otherwise: the Experience room
 sits behind the cupboard, so its door is in its west wall and the walk to it goes
-through the Tatami Room. A work can also grow in the garden, like the plum tree:
-the walk goes through a room and out onto the veranda, and you see it through the
-opening between two posts (its `view`). `node scripts/test.mjs house` checks that
+through the middle room. A work can also be a place on the veranda, like the Engawa
+(`veranda` in `house.js`), or grow in the garden, like the plum tree: the walk goes
+through a room and out onto the veranda, and you see it through the opening between
+two posts (its `view`). `node scripts/test.mjs house` checks that
 every work has everything it needs.
 
-## The Tatami Room
+## The Engawa
 
-A pixel-art tatami room you can sit in: a Japanese room with the door open
-onto rice paddies, drawn on a canvas at a pixel artist's resolution and kept
+A pixel-art veranda you can sit on: the edge of a Japanese room, open onto the
+garden and the rice paddies, drawn on a canvas at a pixel artist's resolution and kept
 on real time. Morning light moves across the mats, evening turns to night with
 a moon, and the season changes with the calendar. The things in it are the
 navigation.
@@ -109,7 +110,7 @@ in [docs/how-it-works.md](docs/how-it-works.md).
   `house.js` (the rooms, in mats), `geometry.js` (the drawing and when each
   line draws in), `camera.js` (one spring camera), `draw.js` (lines, sun,
   standing walls, crosshair) and `plan.js` (input and the way in).
-- `room/index.html` is the Tatami Room's page.
+- `room/index.html` is the Engawa's page.
 - `js/stage.js` runs a scene: the canvas, the frame loop, sound, the clock.
 - `js/scenes/tatami-pixel/` is the room, as ES modules, one per part:
 

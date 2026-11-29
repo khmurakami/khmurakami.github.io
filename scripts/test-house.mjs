@@ -91,3 +91,19 @@ test("each room's furniture is something the plan can draw, and sits inside the 
         assert.ok(x0 >= r.x && y0 >= r.y && x1 <= r.x + r.w && y1 <= r.y + r.h, `${r.id}: the ${o.kind} is outside the room`);
     }
 });
+
+test("the title block names whose house it is, as the record does, and refers to the record's own links", () => {
+    const { profile } = JSON.parse(read('data/record.json'));
+    const block = index.slice(index.indexOf('<aside class="titleblock">'), index.indexOf('</aside>'));
+    assert.match(block, new RegExp(`<h1>${profile.name}</h1>`), 'the title block should name the owner');
+    assert.ok(block.replace(/<[^>]+>/g, '').includes(profile.title), `the title block should give the title "${profile.title}"`);
+    for (const key of ['github', 'scholar', 'orcid']) assert.ok(block.includes(`href="${profile.links[key]}"`), `the title block's references should include ${key}`);
+    // The specification is sheet 02 of the set, on the same page: turned to, not a page of its own.
+    assert.match(block, /Sheet<\/dt><dd>01 \/ 02/);
+    assert.match(index, /<article id="specification"/);
+    // The one public address, to write to; never a phone, never another address.
+    assert.ok(block.includes(`href="mailto:${profile.email}"`), 'the title block should give the public email');
+    assert.doesNotMatch(index, /tel:/, 'a phone on the front page');
+    const emails = [...new Set(index.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || [])];
+    assert.deepEqual(emails, [profile.email], 'an email on the front page other than the public one');
+});

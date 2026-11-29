@@ -3,14 +3,14 @@
 
 export const WORKS = [
     {
-        id: 'tatami-room',
-        title: 'Tatami Room',
-        line: 'My projects as things in a pixel-art room you can sit in, kept on real time.',
+        id: 'engawa',
+        title: 'Engawa',
+        line: 'My projects as things on a pixel-art veranda you can sit on, looking out at the garden, kept on real time.',
         tags: ['pixel art', 'canvas', 'real time'],
         year: 2026,
         href: 'room/',
-        poster: 'works/tatami-room/poster.png',
-        posterTall: 'works/tatami-room/poster-tall.png'   // what the room looks like on a phone
+        poster: 'works/engawa/poster.png',
+        posterTall: 'works/engawa/poster-tall.png'        // what it looks like on a phone
     },
     {
         id: 'research',

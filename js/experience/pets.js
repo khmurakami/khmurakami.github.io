@@ -1,4 +1,4 @@
-// The other three at the table: plushes from the crane game in the Tatami Room, come to
+// The other three at the table: plushes from the crane game on the Engawa, come to
 // play. Neko the cat, Usagi the moon rabbit, and Daruma, who has only one eye filled in:
 // a daruma gets its second eye when its wish comes true, and the hand that's still being
 // played hasn't come in yet.
@@ -8,7 +8,7 @@
 // (a paw on the table, for a discard), wow (eyes wide, a little "!"), pout (ears down, a
 // puff of cloud), sleep (eyes shut, z z z) and cheer (a happy hop).
 
-import { add } from './tiles.js?v=20261129-0110';
+import { add } from './tiles.js?v=20261129-0127';
 
 const eyes = (g, y, open = 'eye', spread = 13) => {
     for (const x of [-spread, spread]) {

@@ -72,7 +72,7 @@ for (const [name, cam] of [['a wide window', camera(80)], ['a small window', cam
 test('on a phone, the planned rooms still say they are planned', () => {
     const { g } = draw(camera(36, true));
     assert.equal(g.written.filter(w => w.text === 'Planned').length, HOUSE.rooms.filter(r => !r.work).length);
-    assert.ok(g.written.some(w => w.text === 'Tatami Room'));
+    assert.ok(g.written.some(w => w.text === 'Engawa'));
 });
 
 test('on a wide window, nothing is shortened', () => {

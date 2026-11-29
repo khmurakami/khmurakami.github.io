@@ -8,7 +8,7 @@
   "properties": {
     "$schema": { "type": "string" },
     "profile": {
-      "description": "Who you are and where to find you. Public: no phone number here.",
+      "description": "Who you are and where to find you. Public: an email is fine, never a phone number.",
       "type": "object",
       "required": ["name", "title", "location", "links"],
       "additionalProperties": false,
@@ -16,6 +16,7 @@
         "name": { "type": "string" },
         "title": { "description": "Your current job title, as it should read at the top.", "type": "string" },
         "location": { "description": "City and state only.", "type": "string" },
+        "email": { "description": "The public address to write to: on the site and the resume.", "type": "string" },
         "summary": { "description": "One or two sentences at the top of the resume: who you are and what you build.", "type": "string" },
         "links": {
           "type": "object",

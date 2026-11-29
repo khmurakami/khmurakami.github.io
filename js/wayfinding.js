@@ -5,7 +5,7 @@
  *   <script src="../js/wayfinding.js" data-room="research" data-name="Research" data-wake="lids"></script>
  *
  *  - Arriving from the house, you sat down and closed your eyes. A room with its
- *    own waking (the Tatami Room) opens them itself; with data-wake="lids", this
+ *    own waking (the Engawa) opens them itself; with data-wake="lids", this
  *    opens them: the page starts with the eyes shut, and Wayfinding.open() opens them.
  *    A work in the garden (data-wake="paper") has no door and no closing eyes: you
  *    leaned into the tree and the drawing went to bare paper, so the page starts as
@@ -23,7 +23,7 @@
 (function () {
     'use strict';
     var me = document.currentScript, root = document.documentElement;
-    var ROOM = me.dataset.room || 'tatami-room', NAME = me.dataset.name || 'Tatami Room', HOUSE = '../';
+    var ROOM = me.dataset.room || 'engawa', NAME = me.dataset.name || 'Engawa', HOUSE = '../';
     var arrived = false;
     try { arrived = sessionStorage.getItem('entering') === ROOM; sessionStorage.removeItem('entering'); } catch (e) { /* fine */ }
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;

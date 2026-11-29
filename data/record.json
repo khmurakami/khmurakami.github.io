@@ -5,6 +5,7 @@
     "name": "Kalani Murakami",
     "title": "Senior Research Software Engineer",
     "location": "Cupertino, CA",
+    "email": "kalanimurakami1218@gmail.com",
     "summary": "Research software engineer in human-centered AI at Toyota Research Institute, building the systems behind research on how people judge, prefer and create: LLM platforms, preference and aesthetics models, and tools that capture what happens in real cars.",
     "links": {
       "github": "https://github.com/khmurakami",
@@ -182,7 +183,7 @@
     },
     {
       "name": "This site",
-      "line": "A house plan you step into, and a pixel-art tatami room kept on real time. Plain HTML, CSS and JavaScript.",
+      "line": "A house plan you step into, and a pixel-art veranda kept on real time. Plain HTML, CSS and JavaScript.",
       "repo": "https://github.com/khmurakami/khmurakami.github.io",
       "public": true,
       "language": "JavaScript",

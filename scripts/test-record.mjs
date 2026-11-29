@@ -117,10 +117,12 @@ test('what is shown leaves out drafts and private repos', () => {
     assert.ok(record.hackathons.some(h => h.draft));
 });
 
-test('nothing private is in the record: no phone numbers or email addresses', () => {
+test('nothing private is in the record: no phone numbers, and no email but the one public address', () => {
     const text = JSON.stringify(record);
     assert.doesNotMatch(text, /\(?\b\d{3}\)?[-.\s]*\d{3}[-.\s]\d{4}\b/, 'a phone number');
-    assert.doesNotMatch(text, /[\w.+-]+@[\w-]+\.[\w.]+/, 'an email address');
+    // The owner made one address public, as profile.email; any other is a slip.
+    const others = (text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || []).filter(e => e !== record.profile.email);
+    assert.deepEqual(others, [], 'an email address other than profile.email');
 });
 
 test('a line with a [blank] in it is never shown, and the blanks left are listed', t => {

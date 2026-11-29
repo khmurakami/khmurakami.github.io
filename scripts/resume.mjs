@@ -10,41 +10,16 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ME, shown, shortList } from '../js/record.js';
+import { resumeHead, resumeSections, authorLine, esc } from '../js/resume.js';
+
+export { authorLine };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const month = m => (m === 'present' ? 'Present' : `${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`);
-const bare = url => url.replace(/^https:\/\//, '').replace(/\/$/, '');
-
-/**
- * A long author list, cut down so it still shows who led it and where you are:
- * the first three, you, and the last, with … for the gaps.
- */
-export const authorLine = (names, keep = 6) => shortList(names, keep).map(n => (n === ME ? `<b>${esc(n)}</b>` : esc(n))).join(', ');
-
-/** The resume as one HTML page, ready to print. */
+/** The resume as one HTML page, ready to print: the same words as the house's second sheet (js/resume.js). */
 export function resumeHTML(record, contact = {}) {
-    const r = shown(record), p = r.profile;
-    const links = [contact.email, contact.phone, p.links.site && bare(p.links.site), p.links.github && bare(p.links.github), p.links.scholar && 'Google Scholar'].filter(Boolean);
-    // "MobileHCI '25 Adjunct" already says when; only add the year to a venue that doesn't.
-    const when = (venue, year) => (/'\d\d\b/.test(venue) ? '' : `, ${year}`);
-    const tag = t => ` <span class="tag">${t}</span>`;
-    const section = (title, body) => body ? `<section><h2>${title}</h2>${body}</section>` : '';
-    const jobs = r.experience.map(e => `
-        <div class="item"><div class="row"><span><b>${esc(e.title)}</b>, ${esc(e.org)}</span><span class="when">${month(e.start)} – ${month(e.end)}</span></div>
-        <ul>${e.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>`).join('');
-    const papers = r.publications.map(x => `
-        <li><a href="${esc(x.link)}">${esc(x.title)}</a>. ${authorLine(x.authors)}. <i>${esc(x.venue)}</i>${when(x.venue, x.year)}${(x.also || []).map(a => `; also <i>${esc(a.venue)}</i>${when(a.venue, a.year)}`).join('')}.${x.role === 'first author' ? tag('first author') : ''}</li>`).join('');
-    const patents = r.patents.map(x => `
-        <li><a href="${esc(x.link)}">${esc(x.title)}</a>. ${authorLine(x.inventors)}. ${esc(x.number)}, patent ${x.status}, filed ${x.filed.slice(0, 4)}.${x.role === 'first inventor' ? tag('first inventor') : ''}</li>`).join('');
-    const projects = r.projects.map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.line)} <a href="${esc(x.site || x.repo)}">${esc(bare(x.site || x.repo))}</a></li>`).join('');
-    const skills = [['Languages', r.skills.languages], ['ML and AI', r.skills.ml], ['Data', r.skills.data], ['Cloud', r.skills.cloud], ['Tools', r.skills.tools]]
-        .filter(([, v]) => v.length).map(([k, v]) => `<li><b>${k}:</b> ${v.map(esc).join(', ')}</li>`).join('');
-    const school = r.education.map(e => `<div class="row"><span><b>${esc(e.school)}</b>, ${esc(e.degree)}</span><span class="when">${e.year}</span></div>`).join('');
-
+    const p = resumeHead(record, contact), links = p.links;
+    const sections = resumeSections(record).map(s => `<section><h2>${s.title}</h2>${s.html}</section>`).join('\n');
     return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${esc(p.name)}: Resume</title>
 <style>
@@ -77,12 +52,7 @@ export function resumeHTML(record, contact = {}) {
   <div class="links">${links.map(l => `<span>${esc(l)}</span>`).join('')}</div>
   ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}
 </header>
-${section('Experience', jobs)}
-${section('Publications', papers && `<ol class="refs">${papers}</ol>`)}
-${section('Patents', patents && `<ol class="refs">${patents}</ol>`)}
-${section('Projects', projects && `<ul>${projects}</ul>`)}
-${section('Skills', `<ul class="plain">${skills}</ul>`)}
-${section('Education', school)}
+${sections}
 </body></html>
 `;
 }

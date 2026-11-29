@@ -1,7 +1,7 @@
 {
   "name": "khmurakami.github.io",
   "private": true,
-  "description": "A pixel-art tatami room you can sit in, kept on real time.",
+  "description": "A pixel-art veranda you can sit on, kept on real time.",
   "scripts": {
     "render": "node scripts/render.mjs",
     "styles": "node scripts/styles.mjs",
