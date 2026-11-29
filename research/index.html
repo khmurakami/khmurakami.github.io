@@ -22,10 +22,10 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <!-- Which room of the house this is: the way back out, and the eyes. -->
-<script src="../js/wayfinding.js?v=20261128-1947" data-room="research" data-name="Research" data-wake="paper"></script>
-<link rel="stylesheet" href="../css/paper.css?v=20261128-1947">
-<link rel="stylesheet" href="../css/work.css?v=20261128-1947">
-<link rel="stylesheet" href="../css/research.css?v=20261128-1947">
+<script src="../js/wayfinding.js?v=20261128-1954" data-room="research" data-name="Research" data-wake="paper"></script>
+<link rel="stylesheet" href="../css/paper.css?v=20261128-1954">
+<link rel="stylesheet" href="../css/work.css?v=20261128-1954">
+<link rel="stylesheet" href="../css/research.css?v=20261128-1954">
 </head>
 <body>
     <header class="head">
@@ -39,7 +39,19 @@
     <main>
         <figure class="scroll">
             <svg id="branch" role="img" aria-label="The plum tree in the garden, seen from the veranda: an ink painting of its branch growing from 2018 to today, with a blossom for each paper. The same papers are listed below."></svg>
+            <!-- A paper's card: opens beside its blossom, tied to it by a line of ink. -->
+            <div id="tag" class="tag" role="dialog" aria-labelledby="tag-title" hidden>
+                <p class="tag-when mono"></p>
+                <h3 id="tag-title"></h3>
+                <p class="tag-who"></p>
+                <p class="tag-led mono"></p>
+                <div class="tag-row">
+                    <a class="tag-read" target="_blank" rel="noopener noreferrer"></a>
+                    <button type="button" class="tag-close" aria-label="Close">×</button>
+                </div>
+            </div>
             <figcaption id="caption" aria-live="polite">
+                <span class="hint">Pick a blossom to read its paper.</span>
                 <span class="key white" aria-hidden="true"></span>White plum: a paper
                 <span class="key red" aria-hidden="true"></span>Red plum: one I led
                 <span class="key bud" aria-hidden="true"></span>Red bud: a patent application
@@ -58,6 +70,6 @@
         <a href="https://github.com/khmurakami" rel="noopener noreferrer">GitHub ↗</a>
     </footer>
 
-    <script type="module" src="../js/research/page.js?v=20261128-1947"></script>
+    <script type="module" src="../js/research/page.js?v=20261128-1954"></script>
 </body>
 </html>

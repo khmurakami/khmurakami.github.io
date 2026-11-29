@@ -1,9 +1,9 @@
 // The Experience room: reads the record, draws the house built in phases, and lists the
 // same jobs under it as plain text.
 
-import { shown } from '../record.js?v=20261128-1947';
-import { layout } from './build.js?v=20261128-1947';
-import { paint } from './paint.js?v=20261128-1947';
+import { shown } from '../record.js?v=20261128-1954';
+import { layout } from './build.js?v=20261128-1954';
+import { paint } from './paint.js?v=20261128-1954';
 
 const svg = document.getElementById('sheet'), caption = document.getElementById('caption'), list = document.getElementById('jobs');
 const key = caption.innerHTML;

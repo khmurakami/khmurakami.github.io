@@ -11,9 +11,18 @@
 #branch .hit { fill: transparent; }
 #branch .petal { fill: var(--paper); stroke: var(--ink); stroke-width: 0.8; vector-effect: non-scaling-stroke; transition: stroke-width 0.2s var(--ease); }
 #branch .red .petal, #branch .bud .petal { fill: var(--accent); stroke: var(--accent); }
+/* A blossom is a button: pointing at it lifts it and rings it in ink; the one whose card is
+   open keeps a red ring. Once painted, they nod one after another, to show they can be picked. */
 #branch .blossom { cursor: pointer; outline: none; }
-#branch .blossom.on .petal { stroke-width: 2; }
-#branch .blossom:focus-visible .hit { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+#branch .bloom { transform-box: fill-box; transform-origin: center; transition: transform 0.25s var(--ease); }
+#branch .ring { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 0.2s; }
+#branch .blossom:hover .bloom, #branch .blossom:focus-visible .bloom, #branch .blossom.picked .bloom { transform: scale(1.18); }
+#branch .blossom:hover .ring, #branch .blossom:focus-visible .ring { opacity: 0.7; }
+#branch .blossom.picked .ring { opacity: 1; stroke: var(--accent); stroke-dasharray: none; stroke-width: 1.4; }
+#branch .blossom:hover .petal, #branch .blossom.picked .petal { stroke-width: 1.4; }
+#branch.beckon .bloom { animation: nod 0.9s var(--ease) var(--nod) both; }
+@keyframes nod { 35% { transform: scale(1.22) rotate(-8deg); } 70% { transform: scale(0.97) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { #branch.beckon .bloom { animation: none; } }
 #branch .note { font-family: var(--mono); font-size: 15px; letter-spacing: 0.1em; fill: var(--soft); }
 #branch .now { fill: var(--accent); }
 #branch .seal-mark rect { fill: var(--accent); }
@@ -27,9 +36,39 @@ html.paper-hold .wash { opacity: 1; }
 #branch .note, #branch .seal-mark { transition: opacity 0.6s var(--ease); }
 html.paper-hold #branch .note, html.paper-hold #branch .seal-mark { opacity: 0; transition: none; }
 
+/* A paper's card, beside its blossom, joined to it by a line of ink (from --pin along the
+   edge that faces the blossom). */
+.scroll { position: relative; }
+.tag {
+    position: absolute; z-index: 5; width: min(300px, 100%); box-sizing: border-box; padding: 12px 14px 12px;
+    background: var(--paper); border: 1px solid var(--ink); box-shadow: 4px 4px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+    opacity: 0; transform: translateY(4px); transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+}
+.tag.open { opacity: 1; transform: none; }
+.tag[hidden] { display: none; }
+.tag::before { content: ''; position: absolute; background: var(--ink); }
+.tag[data-side="right"]::before { left: -15px; top: var(--pin); width: 14px; height: 1px; }
+.tag[data-side="left"]::before { right: -15px; top: var(--pin); width: 14px; height: 1px; }
+.tag[data-side="below"]::before { top: -15px; left: var(--pin); width: 1px; height: 14px; }
+.tag[data-side="above"]::before { bottom: -15px; left: var(--pin); width: 1px; height: 14px; }
+.tag-when { margin: 0; color: var(--soft); font-size: 11px; letter-spacing: 0.04em; }
+.tag h3 { margin: 5px 0 0; font-size: 14px; font-weight: 500; line-height: 1.35; }
+.tag-who { margin: 6px 0 0; color: var(--soft); font-size: 12px; line-height: 1.45; }
+.tag-who b { color: var(--ink); font-weight: 500; }
+.tag-led { margin: 6px 0 0; color: var(--accent); font-size: 11px; letter-spacing: 0.04em; }
+.tag-led[hidden] { display: none; }
+.tag-row { display: flex; gap: 8px; margin-top: 12px; }
+.tag-read { flex: 1; padding: 8px 10px; background: var(--ink); color: var(--paper); text-decoration: none; font-size: 13px; }
+.tag-read:hover, .tag-read:focus-visible { background: var(--accent); outline: none; }
+.tag-close { width: 36px; font: inherit; font-size: 16px; line-height: 1; background: none; color: var(--soft); border: 1px solid var(--rule); cursor: pointer; }
+.tag-close:hover, .tag-close:focus-visible { color: var(--ink); border-color: var(--ink); outline: none; }
+
 /* The caption: the legend, or the blossom pointed at. */
 .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 6px 0 14px; vertical-align: -1px; border: 1px solid var(--ink); }
 .key:first-child { margin-left: 0; }
+.hint { color: var(--ink); }
+.hint + .key { margin-left: 0; }
+figcaption > .hint:first-child { display: block; margin-bottom: 4px; }
 .key.red { background: var(--accent); border-color: var(--accent); }
 .key.bud { background: var(--accent); border-color: var(--accent); width: 7px; height: 10px; }
 

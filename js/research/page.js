@@ -1,12 +1,13 @@
 // The research page: reads the record, paints the plum branch, and writes the list of
 // papers under it as plain linked text.
 
-import { ME, shown, shortList } from '../record.js?v=20261128-1947';
-import { layout } from './branch.js?v=20261128-1947';
-import { paint } from './paint.js?v=20261128-1947';
+import { ME, shown, shortList } from '../record.js?v=20261128-1954';
+import { layout } from './branch.js?v=20261128-1954';
+import { paint } from './paint.js?v=20261128-1954';
 
 const svg = document.getElementById('branch'), caption = document.getElementById('caption'), list = document.getElementById('papers');
 const legend = caption.innerHTML;
+const tag = document.getElementById('tag'), figure = svg.closest('figure');
 // A tall screen hangs the painting as a hanging scroll; a wide one as a handscroll.
 const tall = matchMedia('(max-aspect-ratio: 4/5)');
 
@@ -17,8 +18,65 @@ const roleText = b => (b.role === 'first author' || b.role === 'first inventor' 
 function show(b) {
     if (!b) { caption.innerHTML = legend; return; }
     const it = b.item, where = it.number ? `${it.number}, patent ${it.status}` : `${it.venue}, ${it.year}`;
-    caption.replaceChildren(el('strong', it.title), el('span', ` · ${where}`), ...(roleText(b) ? [el('span', ` · ${roleText(b)}`, 'led')] : []));
+    caption.replaceChildren(el('strong', it.title), el('span', ` · ${where}`), ...(roleText(b) ? [el('span', ` · ${roleText(b)}`, 'led')] : []), el('span', ' · pick it to open', 'hint'));
 }
+
+// ── A paper's card ──────────────────────────────────────────────────────
+// Picking a blossom opens its card beside it, joined by a line of ink: when and where,
+// the title, who wrote it, whether I led it, and the way to read it. It closes with ×,
+// Escape, a click anywhere else, or picking another blossom.
+let picked = null;
+function pick(b, at) {
+    if (picked && picked.el === at) { closeTag(); return; }
+    if (picked) picked.el.classList.remove('picked');
+    picked = { b, el: at };
+    at.classList.add('picked');
+    const it = b.item;
+    tag.querySelector('.tag-when').textContent = it.number ? `${it.filed.slice(0, 4)} · patent ${it.status}` : `${it.year} · ${it.venue}`;
+    tag.querySelector('h3').textContent = it.title;
+    const who = tag.querySelector('.tag-who');
+    who.replaceChildren();
+    shortList(it.authors || it.inventors).forEach((n, i) => { if (i) who.append(', '); who.append(n === ME ? el('b', n) : n); });
+    const led = tag.querySelector('.tag-led');
+    led.textContent = roleText(b); led.hidden = !roleText(b);
+    const read = tag.querySelector('.tag-read');
+    read.href = it.link; read.textContent = it.number ? 'Read the patent ↗' : 'Read the paper ↗';
+    tag.hidden = false;
+    place(at);
+    tag.classList.remove('open'); void tag.offsetWidth; tag.classList.add('open');
+    read.focus({ preventScroll: true });
+}
+/** Beside the blossom: to its right if there's room, else its left; under it on a narrow screen. */
+function place(at) {
+    const f = figure.getBoundingClientRect(), r = at.querySelector('.bloom').getBoundingClientRect();
+    const cx = r.left + r.width / 2 - f.left, cy = r.top + r.height / 2 - f.top, reach = r.width / 2 + 14;
+    const w = tag.offsetWidth, h = tag.offsetHeight;
+    let side, x, y;
+    if (f.width < 560) {
+        side = cy + reach + h < f.height + 40 ? 'below' : 'above';
+        x = Math.max(0, Math.min(f.width - w, cx - w / 2));
+        y = side === 'below' ? cy + reach : cy - reach - h;
+    } else {
+        side = cx + reach + w <= f.width ? 'right' : 'left';
+        x = side === 'right' ? cx + reach : cx - reach - w;
+        y = Math.max(0, Math.min(f.height - h, cy - h / 2));
+    }
+    tag.dataset.side = side;
+    tag.style.left = `${x}px`; tag.style.top = `${y}px`;
+    // Where along its edge the line of ink to the blossom meets it.
+    tag.style.setProperty('--pin', `${side === 'right' || side === 'left' ? cy - y : cx - x}px`);
+}
+function closeTag() {
+    if (!picked) return;
+    const at = picked.el;
+    at.classList.remove('picked');
+    picked = null; tag.hidden = true; tag.classList.remove('open');
+    if (document.activeElement === document.body || tag.contains(document.activeElement)) at.focus({ preventScroll: true });
+}
+tag.querySelector('.tag-close').addEventListener('click', closeTag);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeTag(); });
+addEventListener('pointerdown', e => { if (picked && !tag.contains(e.target) && !e.target.closest('.blossom')) closeTag(); });
+addEventListener('resize', () => { if (picked) place(picked.el); });
 
 /** The papers and the patent, newest first, as text: what the painting shows, readably. */
 function writeList(record) {
@@ -41,7 +99,7 @@ function writeList(record) {
 }
 
 let record, L;
-function draw(animate) { L = layout(record, { hang: tall.matches ? 'tall' : 'wide' }); return paint(svg, L, { onPoint: show, animate }); }
+function draw(animate) { closeTag(); L = layout(record, { hang: tall.matches ? 'tall' : 'wide' }); return paint(svg, L, { onPoint: show, onPick: pick, animate }); }
 
 // ── The tree handed over from the house ─────────────────────────────────
 // Leaning into the plum tree in the garden, the house went to bare paper around it and
@@ -85,12 +143,12 @@ function glide(from, to, ms) {
 function arriveFromGarden() {
     const at = houseHadIt();
     if (!at) { window.Wayfinding.reveal(); draw(true); return; }
-    draw(false);
+    const nod = draw(false);
     const whole = [0, 0, L.w, L.h], there = houseView(at);
     svg.setAttribute('viewBox', there.join(' '));
     root.classList.add('paper-hold'); window.Wayfinding.reveal();
     // A breath where the house left it, then it glides to where it hangs, and the page comes up around it.
-    setTimeout(() => glide(there, whole, 1300), 160);
+    setTimeout(() => glide(there, whole, 1300).then(() => nod.then(beckon => beckon())), 160);
     setTimeout(() => root.classList.remove('paper-hold'), 900);
 }
 if (window.Wayfinding) window.Wayfinding.beforeLeave = () => {

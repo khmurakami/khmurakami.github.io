@@ -6,9 +6,9 @@
 // Lines keep the house's widths on screen whatever the painting's size (vector-effect),
 // so when the house hands the tree over, it doesn't thicken or thin.
 // Colours come from CSS classes (research.css), so it follows the paper and ink of the
-// rest of the site, day and night. Each blossom is a link to its paper.
+// rest of the site, day and night. Each blossom is a button that opens its paper's card.
 
-import { petals } from '../plum.js?v=20261128-1947';
+import { petals } from '../plum.js?v=20261128-1954';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -29,10 +29,12 @@ const GROW = 2.2;
 
 /**
  * Paints layout `L` into `svg`. `onPoint(blossom | null)` is called when a blossom is
- * pointed at, focused or tapped, so the page can show its caption. With `animate`, it
- * grows; without, it appears finished. Returns a promise that settles when it's done.
+ * pointed at or focused, so the page can show its caption, and `onPick(blossom, element)`
+ * when one is clicked, tapped or pressed, to open its card. With `animate`, it grows;
+ * without, it appears finished. Returns a promise that settles when it's done, and
+ * the blossoms nod once then, to show they can be picked.
  */
-export function paint(svg, L, { onPoint = () => {}, animate = true } = {}) {
+export function paint(svg, L, { onPoint = () => {}, onPick = () => {}, animate = true } = {}) {
     svg.replaceChildren();
     svg.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
     // Each part is drawn by `f(k)`, k 0..1, as the growth passes heights v0..v1 (in tree units).
@@ -52,15 +54,21 @@ export function paint(svg, L, { onPoint = () => {}, animate = true } = {}) {
         });
     }
 
-    let held = null;
-    const links = L.blossoms.map((b, i) => {
-        const a = add(svg, 'a', { href: b.item.link, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${b.item.title}, ${b.item.venue || b.item.number}` }, `blossom ${b.kind}`);
-        add(a, 'circle', { cx: b.x, cy: b.y, r: b.reach * 1.3 }, 'hit');
+    // The blossoms: each is a button that opens its paper's card (onPick). Pointing at one
+    // lifts it and rings it; the ring stays on the one whose card is open.
+    L.blossoms.forEach((b, i) => {
+        const what = b.item.number ? 'patent' : 'paper';
+        const g = add(svg, 'g', { role: 'button', tabindex: 0, 'aria-haspopup': 'dialog', 'aria-label': `${b.item.title}: open this ${what}` }, `blossom ${b.kind}`);
+        g.dataset.i = i;
+        add(g, 'circle', { cx: b.x, cy: b.y, r: b.reach * 1.35 }, 'hit');
+        add(g, 'circle', { cx: b.x, cy: b.y, r: b.reach * 1.3 }, 'ring');
         if (b.stem) {
-            const stem = add(a, 'line', { x1: b.stem.x1, y1: b.stem.y1, x2: b.stem.x2, y2: b.stem.y2 }, 'stem');
+            const stem = add(g, 'line', { x1: b.stem.x1, y1: b.stem.y1, x2: b.stem.x2, y2: b.stem.y2 }, 'stem');
             when(b.v - 0.06, b.v, k => stem.setAttribute('opacity', k));
         }
-        const flower = add(a, 'g', {}, 'flower');
+        // The bloom lifts on hover (CSS, about its own middle); the flower inside it opens as it's painted.
+        const bloom = add(g, 'g', {}, 'bloom'), flower = add(bloom, 'g', {}, 'flower');
+        bloom.style.setProperty('--nod', `${0.2 + i * 0.09}s`);
         if (b.kind === 'bud') add(flower, 'ellipse', { cx: b.x, cy: b.y, rx: b.r * 0.75, ry: b.r * 1.1 }, 'petal');
         else for (const [x, y] of petals(b.x, b.y, b.r * (b.opening ? 0.9 : 1), b.spin)) add(flower, 'circle', { cx: x, cy: y, r: b.r * (b.opening ? 0.9 : 1) }, 'petal');
         when(b.v, b.v + 0.28, k => {
@@ -68,14 +76,14 @@ export function paint(svg, L, { onPoint = () => {}, animate = true } = {}) {
             const s = 0.25 + 0.75 * outBack(k);
             flower.setAttribute('transform', `translate(${b.x} ${b.y}) scale(${s}) rotate(${(1 - k) * -40}) translate(${-b.x} ${-b.y})`);
         });
-        const point = () => { links.forEach(l => l.classList.remove('on')); a.classList.add('on'); onPoint(b); };
-        a.addEventListener('pointerenter', point);
-        a.addEventListener('focus', point);
-        // On a touch screen the first tap reads the caption; a second tap opens the paper.
-        a.addEventListener('click', e => { if (held !== a && matchMedia('(hover: none)').matches) { e.preventDefault(); held = a; point(); } });
-        return a;
+        g.addEventListener('pointerenter', () => onPoint(b));
+        g.addEventListener('focus', () => onPoint(b));
+        g.addEventListener('click', () => onPick(b, g));
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(b, g); } });
     });
-    svg.addEventListener('pointerleave', () => { links.forEach(l => l.classList.remove('on')); onPoint(null); });
+    svg.addEventListener('pointerleave', () => onPoint(null));
+    // Once it's all painted, the blossoms nod one after another, so you can see they can be picked.
+    const beckon = () => { svg.classList.remove('beckon'); void svg.getBoundingClientRect(); svg.classList.add('beckon'); };
 
     // "2018" at the foot and "TODAY" at the top, where the layout left clear paper for them.
     const { start: s0, today: s1 } = L.labels;
@@ -102,7 +110,7 @@ export function paint(svg, L, { onPoint = () => {}, animate = true } = {}) {
 
     // Grow it, or show it finished for anyone who has asked for less motion.
     const top = L.height + 0.5;
-    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { parts.forEach(p => p.f(1)); return Promise.resolve(); }
+    if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { parts.forEach(p => p.f(1)); if (animate) beckon(); return Promise.resolve(beckon); }
     parts.forEach(p => p.f(0));
     return new Promise(done => {
         let start;
@@ -111,7 +119,7 @@ export function paint(svg, L, { onPoint = () => {}, animate = true } = {}) {
             // One growth front, rising smoothly from the ground to past the seal.
             const front = -0.05 + smooth(clamp((now - start) / 1000 / GROW)) * (top + 0.05);
             for (const p of parts) p.f(clamp((front - p.v0) / (p.v1 - p.v0)));
-            if (front < top) requestAnimationFrame(frame); else done();
+            if (front < top) requestAnimationFrame(frame); else { beckon(); done(beckon); }
         };
         requestAnimationFrame(frame);
     });
