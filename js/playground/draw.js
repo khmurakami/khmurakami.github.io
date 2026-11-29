@@ -1,7 +1,7 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1637';
-import { wallsOf } from './geometry.js?v=20261128-1637';
+import { WALL_H } from './house.js?v=20261128-1842';
+import { wallsOf } from './geometry.js?v=20261128-1842';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -184,7 +184,9 @@ export function drawSun(g, cam, sun, col, fade) {
 export function drawCompass(g, cam, sun, col, fade) {
     fade *= 1 - Math.min(1, cam.near * 3);
     if (fade <= 0) return;
-    const c = [11.25, -0.55], r = 0.42;
+    const c = [11.25, -0.55], r = 0.42, R = r * 1.8;
+    // Only when all of it is in front of the camera (on the way down into the house it may not be).
+    if (!ok(...[[-R, -R], [R, -R], [R, R], [-R, R]].map(([x, y]) => cam.project(c[0] + x, c[1] + y)))) return;
     g.save(); g.globalAlpha = fade;
     const pts = n => Array.from({ length: n + 1 }, (_, i) => i / n);
     g.strokeStyle = col.soft; g.lineWidth = 0.8;

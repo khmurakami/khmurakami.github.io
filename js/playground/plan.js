@@ -9,11 +9,11 @@
 //               and the work develops inside the room's outline before it fills
 //               the screen. Coming back out plays the same path in reverse.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H } from './house.js?v=20261128-1637';
-import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1637';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1637';
-import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1637';
-import { WORKS } from './works.js?v=20261128-1637';
+import { HOUSE, U, WALL_H } from './house.js?v=20261128-1842';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261128-1842';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261128-1842';
+import { palette, drawPlan, drawLabels, drawSun, drawCompass, drawStanding, drawCrosshair, drawHot, drawRoute, drawDoorway, sunNow } from './draw.js?v=20261128-1842';
+import { WORKS } from './works.js?v=20261128-1842';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -116,6 +116,9 @@ function visit(id) {
     for (const o of rooms) if (o.id !== id && o.hinge.some(h => h.to > 0)) fold(o, false);
     popped = null; active = id; place = 'room'; hot = null; hotK.to = 0;
     dim.to = 1;
+    // Start loading what the door will open on (the tall picture on a phone) while the panel is read,
+    // so it's there when you step through, not paper walls with nothing beyond them.
+    if (r.work && work(r.work)) poster(work(r.work));
     cam.stop();
     cam.glide(roomPose(r), calm.matches ? 1 : MOTION.glide);
     if (!r.hinge.some(h => h.to > 0)) fold(r, true, MOTION.foldAfter);
@@ -465,6 +468,8 @@ function render(T) {
     // At night the rooms that are lived in glow a little.
     if (!sun) for (const lived of rooms.filter(r => r.work)) {
         const q = [[lived.x, lived.y], [lived.x + lived.w, lived.y], [lived.x + lived.w, lived.y + lived.h], [lived.x, lived.y + lived.h]].map(p => cam.project(...p));
+        // Walking through the house, part of a room can be behind you: its glow is left out, not half drawn.
+        if (!q.every(Boolean)) continue;
         g.beginPath(); q.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.globalAlpha = 0.1 * fade; g.fillStyle = col.accent; g.fill(); g.globalAlpha = 1;
     }
     drawSun(g, cam, sun, col, fade * (1 - 0.6 * dim.v));
@@ -487,7 +492,8 @@ const how = document.getElementById('how');
 if (how && matchMedia('(pointer: coarse)').matches) how.textContent = 'Tap a room · pinch · drag';
 
 // For checks and the console.
-window.Playground = { visit, leaveRoom, stepIn, pop, skip: skipStory, get state() { return { place, active, hot, popped, story: story && story.way }; } };
+window.Playground = { visit, leaveRoom, stepIn, pop, skip: skipStory, get state() { return { place, active, hot, popped, story: story && story.way }; },
+    get pose() { return { ...now(), base: cam.base, C: cam.C }; } };
 
 // ── Start ───────────────────────────────────────────────────────────────
 addEventListener('resize', fit);
