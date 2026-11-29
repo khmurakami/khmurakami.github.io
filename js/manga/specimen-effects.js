@@ -44,9 +44,9 @@ function draw() {
         const cx = C.x + C.w / 2, cy = C.y + C.h / 2;
         drawBetaFlash(g, betaFlash({ cx, cy, r: 34, R: 118, reach: 300, count: 170, aspect: 0.8, seed: 11 }), { cx, cy, R: 118, aspect: 0.8, rect: C });
     });
-    label('focus lines: in from outside, bundled, a ragged clear middle', 60, 392, 11);
-    label('speed lines: fast, both ends tapered, uneven', 325, 392, 11);
-    label('beta flash: black spikes merging at the edge', 590, 392, 11);
+    label('focus lines: bundled, a ragged middle', 60, 392, 11);
+    label('speed lines: fast, tapered both ends', 325, 392, 11);
+    label('beta flash: spikes merging into black', 590, 392, 11);
 
     // ── 06 Hatching ──
     head('06', 'Hatching · one layer per step darker, each turned 50°', 440);
@@ -120,7 +120,7 @@ function draw() {
         });
         label('sparkle; white fringe over tone', 350, 1140, 11);
         // A page's guides: bleed (red), trim (black), inner frame (blue), and a slanted layout in them.
-        const p = sheet(160), ox = 640, oy = 925;
+        const p = sheet(150), ox = 684, oy = 928;
         g.save(); g.translate(ox, oy);
         g.fillStyle = '#ffffff'; g.fillRect(0, 0, p.bleed.w, p.bleed.h);
         const panels = layout(p, [{ h: 0.3, cols: [{ w: 1, bleed: 'top right left' }] }, { h: 0.38, tilt: -10, cols: [{ w: 0.55 }, { w: 0.45 }], lean: [10] }, { h: 0.32, cols: [{ w: 0.4 }, { w: 0.6, bleed: 'bottom left' }] }]);
@@ -130,6 +130,6 @@ function draw() {
         g.strokeStyle = INK; g.strokeRect(p.trim.x, p.trim.y, p.trim.w, p.trim.h);
         g.strokeStyle = BLUE; g.strokeRect(p.frame.x, p.frame.y, p.frame.w, p.frame.h);
         g.restore();
-        label('bleed · trim · frame', 818, 1000, 11); label('B4 manuscript', 818, 1016, 11); label('gutters 2.5', 818, 1040, 11); label('and 6 mm', 818, 1056, 11);
+        label('B4 manuscript', 580, 1000, 11); label('bleed (red)', 580, 1018, 11); label('trim (black)', 580, 1034, 11); label('frame (blue)', 580, 1050, 11); label('gutters 2.5', 580, 1074, 11); label('and 6 mm', 580, 1090, 11);
     }
 }

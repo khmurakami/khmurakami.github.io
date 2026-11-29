@@ -40,13 +40,13 @@ function draw(cv) {
     // brows, the sides past the ears, the back to the nape.
     const reach = phi => {
         const a = Math.abs(Math.atan2(Math.sin(phi), Math.cos(phi)));
-        return (a < 1.25 ? 72 + 40 * smooth(a / 1.25) : 112 + 18 * smooth((a - 1.25) / 1.9)) * DEG;
+        return (a < 1.25 ? 92 + 30 * smooth(a / 1.25) : 122 + 14 * smooth((a - 1.25) / 1.9)) * DEG;
     };
-    const FALL = 96 * DEG;   // past here the hair leaves the head and hangs
+    const FALL = 102 * DEG;   // past here the hair leaves the head and hangs
 
-    const N = 32, strands = 15;
+    const N = 34, strands = 18;
     for (let k = 0; k < N; k++) {
-        const phiK = (k / N) * Math.PI * 2 + (r() - 0.5) * 0.12, hw = (Math.PI / N) * 1.35;
+        const phiK = (k / N) * Math.PI * 2 + (r() - 0.5) * 0.12, hw = (Math.PI / N) * 2.1;
         const front = Math.abs(Math.atan2(Math.sin(phiK), Math.cos(phiK))) < 1.1;
         const tipV = reach(phiK) * (1 + (r() - 0.5) * 0.12), sweep = leftward * (front ? 0.2 : 0.05) + (r() - 0.5) * 0.08;
         for (let m = 0; m < strands; m++) {
@@ -56,12 +56,12 @@ function draw(cv) {
             const pts = [];
             let fallPt = null;
             for (let v = 0.02; v <= vEnd + 1e-9; v += 0.012) {
-                const u = v / vEnd, phi = phiK + o * (1 - 0.92 * u ** 1.6) + sweep * u * u;
+                const u = v / vEnd, phi = phiK + o * (1 - 0.9 * u ** 2.4) + sweep * u * u;
                 if (v <= FALL) { const p = at(phi, v); pts.push({ v, p, x: cx + R * p[0], y: cy + R * p[1] }); fallPt = pts[pts.length - 1]; }
                 else { const p = at(phi, FALL), dv = v - FALL; pts.push({ v, p: fallPt.p, x: cx + R * p[0] + (cx - (cx + R * p[0])) * 0.08 * dv, y: fallPt.y + R * dv * 1.1 }); }
             }
             // The shine: a band round the head where it faces the light, wider where it faces it more.
-            const vb = 40 * DEG, lit = smooth((dot(at(phiK, vb), LIGHT) - 0.15) / 0.5), bw = 11 * DEG * lit;
+            const vb = 52 * DEG, lit = smooth((dot(at(phiK, vb), LIGHT) - 0.05) / 0.5), bw = 6.5 * DEG * lit;
             const v1 = vb - bw * (0.25 + 0.75 * r()), v2 = vb + bw * (0.25 + 0.75 * r());
             // Draw each run of the strand that faces us, as its own strokes either side of the shine.
             const strokes = bw > 1.2 * DEG ? [pts.filter(q => q.v < v1), pts.filter(q => q.v > v2).reverse()] : [pts];
