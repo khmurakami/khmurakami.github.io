@@ -35,7 +35,7 @@ const FAST = {
     parse: ['every script the site loads parses', node('test-parse.mjs'), 60],
     house: ['every room of the house is fully built', node('test-house.mjs'), 30],
     experience: ['the house built in phases in the Experience room', node('test-experience.mjs'), 30],
-    research: ['the plum branch on the research page', node('test-research.mjs'), 30],
+    research: ['the plum tree on the research page, the same one as in the house', node('test-research.mjs'), 30],
     resume: ['the resume built from the record', node('test-resume.mjs'), 30],
     labels: ['front page room labels fit their rooms', node('test-labels.mjs'), 30],
     headless: ['the headless browser supervisor', node('test-headless.mjs'), 30],

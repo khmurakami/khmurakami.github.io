@@ -2,26 +2,30 @@
    The page frame, the small plan and the eyes are in work.css. */
 
 
-/* The painting. */
+/* The painting: the plum tree in the garden, drawn as the house draws it. Lines keep their
+   width on screen, so the tree handed over from the house is the same weight here. */
 .scroll { margin: 28px 0 0; }
-#branch { display: block; width: 100%; height: auto; }
-#branch .wood line { stroke: var(--ink); stroke-linecap: round; }
-#branch .moss { fill: var(--ink); }
-#branch .stem { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+#branch { display: block; width: 100%; height: auto; overflow: visible; }
+#branch .wood polyline { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#branch .stem { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
 #branch .hit { fill: transparent; }
-#branch .petal { fill: var(--paper); stroke: var(--ink); stroke-width: 1.1; transition: stroke-width 0.2s var(--ease); }
-#branch .red .petal, #branch .bud .petal { fill: var(--accent); fill-opacity: 0.88; stroke: var(--accent); }
-#branch .stamen { stroke: var(--ink); stroke-width: 0.7; }
-#branch .anther, #branch .heart { fill: var(--ink); }
-#branch .red .stamen { stroke: var(--paper); }
-#branch .red .anther, #branch .red .heart { fill: var(--paper); }
+#branch .petal { fill: var(--paper); stroke: var(--ink); stroke-width: 0.8; vector-effect: non-scaling-stroke; transition: stroke-width 0.2s var(--ease); }
+#branch .red .petal, #branch .bud .petal { fill: var(--accent); stroke: var(--accent); }
 #branch .blossom { cursor: pointer; outline: none; }
-#branch .blossom.on .petal { stroke-width: 2.4; }
+#branch .blossom.on .petal { stroke-width: 2; }
 #branch .blossom:focus-visible .hit { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
 #branch .note { font-family: var(--mono); font-size: 15px; letter-spacing: 0.1em; fill: var(--soft); }
 #branch .now { fill: var(--accent); }
 #branch .seal-mark rect { fill: var(--accent); }
-#branch .seal-mark text { fill: var(--paper); text-anchor: middle; font: 600 17px 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif; }
+#branch .seal-mark text { fill: var(--paper); text-anchor: middle; font: 600 17px 'Hiragino Mincho ProN', 'Yu Mincho', serif; }
+
+/* Coming from the garden, and going back: the tree stays above the bare paper while the
+   rest of the page is under it, and glides between where the house had it and here. */
+html.paper-first #branch, html.paper-hold #branch, html.leaving-paper #branch { visibility: visible; position: relative; z-index: 60; }
+html.paper-hold .wash { opacity: 1; }
+/* While it's handed over, it's the tree alone: the words and the seal come with the page. */
+#branch .note, #branch .seal-mark { transition: opacity 0.6s var(--ease); }
+html.paper-hold #branch .note, html.paper-hold #branch .seal-mark { opacity: 0; transition: none; }
 
 /* The caption: the legend, or the blossom pointed at. */
 .key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 6px 0 14px; vertical-align: -1px; border: 1px solid var(--ink); }

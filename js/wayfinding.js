@@ -9,7 +9,9 @@
  *    opens them: the page starts with the eyes shut, and Wayfinding.open() opens them.
  *    A work in the garden (data-wake="paper") has no door and no closing eyes: you
  *    leaned into the tree and the drawing went to bare paper, so the page starts as
- *    bare paper, which Wayfinding.open() lets give way; leaving goes back to paper.
+ *    bare paper, and the page itself takes the tree up from there (Wayfinding.reveal()
+ *    lets the paper go). Leaving goes back to paper; a page can set
+ *    Wayfinding.beforeLeave() to do something first, returning how long it takes.
  *  - A small plan of the house sits in the corner, drawn from the house's own
  *    data, this room marked "you are here". Click it and you leave the way you
  *    came: the eyes close, and the house opens them inside this room, then walks
@@ -82,21 +84,27 @@
         var href = HOUSE + '?from=' + ROOM;
         if (still) { location.href = href; return; }
         if (paper) { try { sessionStorage.setItem('leaving-by', 'paper'); } catch (err) { /* fine */ } }
+        var ms = 420;
+        if (paper) ms = (window.Wayfinding.beforeLeave && window.Wayfinding.beforeLeave()) || 650;
         root.classList.add(paper ? 'leaving-paper' : 'leaving-room');
-        setTimeout(function () { location.href = href; }, 420);
+        setTimeout(function () { location.href = href; }, ms);
     }
 
     /** Opens the eyes, if they're shut: resolves once they're open. */
     function open() {
         return new Promise(function (done) {
-            if (root.classList.contains('paper-first')) { setTimeout(function () { root.classList.remove('paper-first'); setTimeout(done, 500); }, 120); return; }
+            // On paper, the page takes it from here (and if it never does, the paper goes anyway).
+            if (root.classList.contains('paper-first')) { setTimeout(reveal, 4000); done(); return; }
             if (!root.classList.contains('eyes-shut')) { done(); return; }
             // A beat with the eyes shut, then they open.
             setTimeout(function () { root.classList.remove('eyes-shut'); setTimeout(done, 380); }, 260);
         });
     }
 
-    window.Wayfinding = { room: ROOM, arrived: arrived, open: open, leave: leave };
+    /** Lets the bare paper give way to the page. */
+    function reveal() { root.classList.remove('paper-first'); }
+
+    window.Wayfinding = { room: ROOM, arrived: arrived, open: open, leave: leave, reveal: reveal };
 
     addEventListener('DOMContentLoaded', function () {
         build();

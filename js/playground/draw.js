@@ -1,7 +1,8 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass.
-import { WALL_H } from './house.js?v=20261128-1928';
-import { wallsOf } from './geometry.js?v=20261128-1928';
+import { WALL_H } from './house.js?v=20261128-1947';
+import { wallsOf } from './geometry.js?v=20261128-1947';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261128-1947';
 
 // Line weights. `world` weights are in u (cut walls have real thickness);
 // the rest are in pixels, thickening a little as you zoom in.
@@ -290,38 +291,40 @@ export function drawCrosshair(g, cam, ptr, snap, col, info) {
 }
 
 /**
- * A tree in the garden standing up off the paper, as a pop-up book's cut-out: a plum
- * in elevation, its trunk turning at joints, branches, and blossoms, always facing you.
- * `lift` is 0 (flat on the plan) to 1 (standing).
+ * A tree in the garden standing up off the paper, as a pop-up book's cut-out: the plum
+ * tree of plum.js in elevation, always facing you, its blossoms the papers (`blooms`,
+ * from plum.js; the five it always had until the record comes). `lift` is 0 (flat on
+ * the plan) to 1 (standing). Returns where two points across its crown are on screen,
+ * so the research page can take the same tree up in the same place.
  */
-export function drawTree(g, cam, t, lift, col) {
-    if (lift <= 0.002) return;
+export function drawTree(g, cam, t, lift, col, blooms) {
+    if (lift <= 0.002) return null;
     const H = t.r * 2.6 * lift, R = cam.R || [1, 0, 0];
-    // A point on the cut-out: `u` across it (facing the camera), `v` up it, both in u.
-    const P = (u, v) => cam.project(t.x + R[0] * u, t.y + R[1] * u, v * lift);
-    const runs = [[[0, 0], [0.06, 0.55], [-0.08, 1.0], [0.1, 1.45], [0.02, 1.7]],   // the trunk
-        [[-0.08, 1.0], [-0.5, 1.25], [-0.62, 1.6]], [[0.1, 1.45], [0.55, 1.6], [0.7, 1.95]], [[0.06, 0.55], [0.42, 0.8]], [[0.02, 1.7], [-0.25, 2.05]]];
     const s = H / 2.05;
+    // A point on the cut-out, in tree units: `u` across it (facing the camera), `v` up it.
+    const P = (u, v) => cam.project(t.x + R[0] * u * s, t.y + R[1] * u * s, v * s * lift);
     g.save(); g.globalAlpha = Math.min(1, lift * 1.4); g.lineCap = 'round'; g.lineJoin = 'round';
-    runs.forEach((run, i) => {
-        const q = run.map(([u, v]) => P(u * s, v * s));
+    RUNS.forEach((run, i) => {
+        const q = run.map(([u, v]) => P(u, v));
         if (!ok(...q)) return;
-        g.strokeStyle = col.ink; g.lineWidth = i ? 1.4 : 3;
+        g.strokeStyle = col.ink; g.lineWidth = i ? STROKE.branch : STROKE.trunk;
         g.beginPath(); q.forEach(([x, y]) => g.lineTo(x, y)); g.stroke();
     });
-    // Blossoms at the ends of the runs: white plum, one red.
-    [[-0.62, 1.6], [0.7, 1.95], [0.42, 0.8], [-0.25, 2.05], [0.3, 1.52]].forEach(([u, v], i) => {
-        const c = P(u * s, v * s), e = P(u * s + 0.035, v * s);
+    (blooms || bloomsOf()).forEach(b => {
+        const c = P(b.u, b.v), e = P(b.u + PETAL, b.v);
         if (!ok(c, e)) return;
+        const rr = Math.max(1.2, Math.hypot(e[0] - c[0], e[1] - c[1])), red = b.kind !== 'white';
+        // Off the wood, it hangs on a short stem.
+        const w = nearestWood(b.u, b.v), foot = w.d > 0.02 && P(...w.at);
+        if (foot) { g.strokeStyle = col.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(...foot); g.lineTo(...c); g.stroke(); }
+        g.fillStyle = red ? col.accent : col.paper; g.strokeStyle = red ? col.accent : col.ink; g.lineWidth = 0.8;
+        if (b.kind === 'bud') { g.beginPath(); g.ellipse(c[0], c[1], rr * 0.75, rr * 1.1, 0, 0, Math.PI * 2); g.fill(); g.stroke(); return; }
         // Five petals round a heart, as in the painting.
-        const rr = Math.max(1.2, Math.hypot(e[0] - c[0], e[1] - c[1]));
-        for (let k = 0; k < 5; k++) {
-            const a = (k / 5) * Math.PI * 2 + i;
-            g.beginPath(); g.arc(c[0] + Math.cos(a) * rr * 1.1, c[1] + Math.sin(a) * rr * 1.1, rr, 0, Math.PI * 2);
-            g.fillStyle = i === 1 ? col.accent : col.paper; g.fill(); g.strokeStyle = i === 1 ? col.accent : col.ink; g.lineWidth = 0.8; g.stroke();
-        }
+        for (const [x, y] of petals(c[0], c[1], rr, b.spin)) { g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); g.stroke(); }
     });
     g.restore();
+    const [a, b] = CROWN.map(([u, v]) => P(u, v));
+    return a && b ? { a, b } : null;
 }
 
 /**
