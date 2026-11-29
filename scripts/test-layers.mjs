@@ -13,7 +13,7 @@ import { ShadowReference } from './shadow-reference.mjs';
 
 const ctx = {};
 const sandbox = { globalThis: ctx, Math, Map, Array, Object, Number, Error, Uint8ClampedArray, Float32Array, Int32Array, Uint8Array, Float64Array };
-for (const f of ['../js/stack.js', '../js/sky.js', '../js/layers.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), sandbox);
+for (const f of ['../js/stack.js', '../js/sky.js', '../js/layers.js', '../js/layers-paint.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), sandbox);
 const { Stack: S, Layers: L } = ctx;
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

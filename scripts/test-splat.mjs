@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
-for (const f of ['stack', 'layers', 'splat']) runInThisContext(readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8'));
+for (const f of ['stack', 'layers', 'layers-paint', 'splat']) runInThisContext(readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8'));
 const { Stack: S, Layers: L, Splat: G } = globalThis;
 const near = (a, b, e = 1e-7) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
 test('parallel stroke uses a finite tangent; invalid stroke fails early', () => {

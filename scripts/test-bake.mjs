@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../js/stack.js';
 import '../js/layers.js';
+import '../js/layers-paint.js';
 import '../js/baked.js';
 
 test('atlas packs all layer geometry without serializing pixel arrays', () => {

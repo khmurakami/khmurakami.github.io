@@ -1,10 +1,10 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=20261129-1129';
-import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-1129';
-import { wallsOf } from './geometry.js?v=20261129-1129';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-1129';
+import { WALL_H, HOUSE } from './house.js?v=20261129-1150';
+import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-1150';
+import { wallsOf } from './geometry.js?v=20261129-1150';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-1150';
 
 /** Draw part of a path: the first fraction f of its length. */
 function partial(g, cam, p, f, z = 0) {

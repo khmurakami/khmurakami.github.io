@@ -13,15 +13,15 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, U, WALL_H, gardenWorks, verandaWorks } from './house.js?v=20261129-1129';
-import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261129-1129';
-import { Camera, Spring, Glide, FAR } from './camera.js?v=20261129-1129';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-1129';
-import { palette } from './style.js?v=20261129-1129';
-import { drawLabels } from './labels.js?v=20261129-1129';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-1129';
-import { WORKS } from './works.js?v=20261129-1129';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-1129';
+import { HOUSE, U, WALL_H, gardenWorks, verandaWorks } from './house.js?v=20261129-1150';
+import { buildDrawing, doorOf as doorAt } from './geometry.js?v=20261129-1150';
+import { Camera, Spring, Glide, FAR } from './camera.js?v=20261129-1150';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-1150';
+import { palette } from './style.js?v=20261129-1150';
+import { drawLabels } from './labels.js?v=20261129-1150';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-1150';
+import { WORKS } from './works.js?v=20261129-1150';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-1150';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import '../js/stack.js';
 import '../js/layers.js';
+import '../js/layers-paint.js';
 import '../js/sky.js';
 import '../js/clock.js';
 import '../js/scene.js';

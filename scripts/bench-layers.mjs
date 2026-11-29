@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
 
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
-for (const f of ['../js/stack.js', '../js/sky.js', '../js/layers.js']) runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'));
+for (const f of ['../js/stack.js', '../js/sky.js', '../js/layers.js', '../js/layers-paint.js']) runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'));
 const { Stack: S, Layers: L } = globalThis;
 
 const slices = Number(arg('slices', 160)), res = Number(arg('res', 1)), seed = Number(arg('seed', 5));

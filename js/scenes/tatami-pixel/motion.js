@@ -1,8 +1,8 @@
 // Motion: how things answer a touch, bits that fly off, and rings on the paddies.
 
-import { Pixel, R, Stage, clamp } from './base.js?v=20261129-1129';
-import { onPlane } from './objects.js?v=20261129-1129';
-import { A, S, cam } from './state.js?v=20261129-1129';
+import { Pixel, R, Stage, clamp } from './base.js?v=20261129-1150';
+import { onPlane } from './objects.js?v=20261129-1150';
+import { A, S, cam } from './state.js?v=20261129-1150';
 
 // ── Motion: how things answer a touch ────────────────────────────────
 // The animator's kit in whole pixels: a crouch before a jump, a squash on
