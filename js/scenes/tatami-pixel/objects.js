@@ -1,9 +1,9 @@
 // The room and the things in it, each painted as its own pixel sprite.
 
 import { Pixel, R, clamp, lerp } from './base.js?v=06a0a4453c';
-import { sprite } from './camera.js?v=83bd421437';
-import { px } from './frame.js?v=f86c1acc3b';
-import { PAL } from './palette.js?v=f86c1acc3b';
+import { sprite } from './camera.js?v=0e02d3a832';
+import { px } from './frame.js?v=73594c034f';
+import { PAL } from './palette.js?v=73594c034f';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
 
 // ── The room ─────────────────────────────────────────────────────────
@@ -223,9 +223,14 @@ function futon(r) {
     // The pillow: stacked slices of a rounded block, the top slice lit, a blue band round its middle.
     const pcx = lerp(x0, x1, 0.5), pcz = 2.66, phw = (x1 - x0) * 0.3, phd = 0.16, ph = 0.1;
     const n = Math.max(4, Math.ceil((ph * f) / pcz) + 2);
+    // Each slice only looks where the pillow can be: the screen box round its block, inside the
+    // futon's (the same pixels as looking over the whole futon, a fraction of the work).
+    const block = [top, top + ph].flatMap(h => [-1, 1].flatMap(sx => [-1, 1].map(sz => p(pcx + sx * phw, h, pcz + sz * phd))));
+    const pillowBox = [Math.max(box[0], Math.floor(Math.min(...block.map(c => c.x))) - 1), Math.max(box[1], Math.floor(Math.min(...block.map(c => c.y))) - 1),
+        Math.min(box[2], Math.ceil(Math.max(...block.map(c => c.x))) + 1), Math.min(box[3], Math.ceil(Math.max(...block.map(c => c.y))) + 1)];
     for (let k = 0; k <= n; k++) {
         const t = k / n, h = top + ph * t, shrink = Math.sqrt(1 - 0.55 * t * t * t * t);
-        area((X, Y) => {
+        s.shape(pillowBox[0], pillowBox[1], pillowBox[2], pillowBox[3], (X, Y) => {
             const q = onPlane(X, Y, h), u = (q.x - pcx) / (phw * shrink), v = (q.z - pcz) / (phd * shrink);
             const e = u ** 4 + v ** 4;
             if (e > 1) return null;

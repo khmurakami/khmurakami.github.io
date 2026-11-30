@@ -84,7 +84,10 @@ export function bend(pts, width = 2) {
     // The swell builds over a few widths coming into the corner and eases off after it.
     const step = n > 1 ? (pts.total || 1) / (n - 1) : 1, r = Math.max(1, Math.round((width * 5) / step));
     const sharp = new Float64Array(n);
-    for (let k = 0; k < n; k++) { let m = 0, a = 0; for (let j = -r; j <= r; j++) { const i = pts.closed ? (k + j + (n - 1) * 4) % (n - 1) : k + j; if (i >= 0 && i < n) { m = Math.max(m, raw[i] * (0.5 + 0.5 * Math.cos((Math.PI * j) / (r + 1)))); a = Math.max(a, angle[i]); } } out[k] = m; sharp[k] = a; }
+    // The swell's weights, worked out once rather than at every point (the same numbers).
+    const weight = new Float64Array(2 * r + 1);
+    for (let j = -r; j <= r; j++) weight[j + r] = 0.5 + 0.5 * Math.cos((Math.PI * j) / (r + 1));
+    for (let k = 0; k < n; k++) { let m = 0, a = 0; for (let j = -r; j <= r; j++) { const i = pts.closed ? (k + j + (n - 1) * 4) % (n - 1) : k + j; if (i >= 0 && i < n) { m = Math.max(m, raw[i] * weight[j + r]); a = Math.max(a, angle[i]); } } out[k] = m; sharp[k] = a; }
     out.angle = sharp;
     return out;
 }

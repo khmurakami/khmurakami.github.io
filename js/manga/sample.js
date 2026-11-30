@@ -5,10 +5,10 @@
 //   3  The futon jolts, its tuft of hair on end: focus lines, a shout.
 //   4  The clock, in a beta flash: 4:04.
 //   5  A deadpan face over the quilt, one arm out, pointing: "404号室は、あっち。"
-import { ink, fill, clipTo } from './nib.js?v=871c47ecfd';
+import { ink, fill, clipTo } from './nib.js?v=0a079f43a9';
 import { tone } from './tone.js?v=be42b964cd';
-import { focusLines, speedLines, betaFlash, drawFocusLines, drawSpeedLines, drawBetaFlash, hairShine } from './effects.js?v=949bb71d13';
-import { balloon, burst, vertical, fit, drawOutline, drawVertical } from './balloon.js?v=2fb0cab13b';
+import { focusLines, speedLines, betaFlash, drawFocusLines, drawSpeedLines, drawBetaFlash, hairShine } from './effects.js?v=d70273f9a6';
+import { balloon, burst, vertical, fit, drawOutline, drawVertical } from './balloon.js?v=bf5235f146';
 import { sheet, layout, box, clipPanel, drawBorder } from './panels.js?v=98a41bc945';
 
 const INK = '#111111', WHITE = '#ffffff';

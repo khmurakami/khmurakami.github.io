@@ -1,14 +1,14 @@
 // Night: the stars and moon, the lantern, fireflies, Tanabata, the moon rabbit, and napping.
 
-import { relight } from './bake.js?v=f86c1acc3b';
+import { relight } from './bake.js?v=73594c034f';
 import { R, Stage, TAU, clamp, lerp, rng } from './base.js?v=06a0a4453c';
-import { sprite } from './camera.js?v=83bd421437';
-import { frame, px } from './frame.js?v=f86c1acc3b';
-import { since } from './motion.js?v=f86c1acc3b';
-import { PAL } from './palette.js?v=f86c1acc3b';
+import { sprite } from './camera.js?v=0e02d3a832';
+import { frame, px } from './frame.js?v=73594c034f';
+import { since } from './motion.js?v=73594c034f';
+import { PAL } from './palette.js?v=73594c034f';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
-import { down, glyph, showTip } from './things.js?v=f86c1acc3b';
-import { glow, gustAt } from './world.js?v=f86c1acc3b';
+import { down, glyph, showTip } from './things.js?v=73594c034f';
+import { glow, gustAt } from './world.js?v=73594c034f';
 
 // ── Tanabata ─────────────────────────────────────────────────────────
 // In the first week of July a cut bamboo stands in the garden past the
@@ -158,14 +158,20 @@ function lantern(o, t, w, glow) {
 function lamp(d, W, H, x, y, r, rgb, k) {
     if (k <= 0.01) return;
     const x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(W - 1, Math.ceil(x + r)), y0 = Math.max(0, Math.floor(y - r * 0.7)), y1 = Math.min(H - 1, Math.ceil(y + r));
-    for (let Y = y0; Y <= y1; Y++) for (let X = x0; X <= x1; X++) {
-        const e = Math.hypot(X - x, (Y - y) * 1.3) / r;
-        if (e >= 1) continue;
-        // Stepped falloff, as a pixel artist would band it, dithered where the bands meet.
-        const f = (1 - e) * (1 - e), band = Math.floor(f * 4 + (((X + Y) & 1) ? 0.25 : -0.25)) / 4;
-        if (band <= 0) continue;
-        const i = (Y * W + X) * 4, a = band * k;
-        d[i] = Math.min(255, d[i] + rgb[0] * a); d[i + 1] = Math.min(255, d[i + 1] + rgb[1] * a); d[i + 2] = Math.min(255, d[i + 2] + rgb[2] * a);
+    const r2 = r * r;
+    for (let Y = y0; Y <= y1; Y++) {
+        const dy = (Y - y) * 1.3, dy2 = dy * dy;
+        if (dy2 >= r2) continue;   // the whole row is outside the light
+        for (let X = x0; X <= x1; X++) {
+            const dx = X - x, d2 = dx * dx + dy2;
+            if (d2 >= r2) continue;
+            const e = Math.sqrt(d2) / r;
+            // Stepped falloff, as a pixel artist would band it, dithered where the bands meet.
+            const f = (1 - e) * (1 - e), band = Math.floor(f * 4 + (((X + Y) & 1) ? 0.25 : -0.25)) / 4;
+            if (band <= 0) continue;
+            const i = (Y * W + X) * 4, a = band * k;
+            d[i] = Math.min(255, d[i] + rgb[0] * a); d[i + 1] = Math.min(255, d[i + 1] + rgb[1] * a); d[i + 2] = Math.min(255, d[i + 2] + rgb[2] * a);
+        }
     }
 }
 

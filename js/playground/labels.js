@@ -30,6 +30,20 @@ export function upright(a) {
 /** Whether a label is said at all at a scale of `s` px per u: at a small scale, only the main words. */
 const keeps = (l, s) => (l.kind === 'room' || l.kind === 'room-planned' ? true : l.kind === 'tiny' || l.kind === 'dim' ? s >= LABEL.keep.notes : s >= LABEL.keep.other);
 
+/**
+ * How wide `text` is in `g`'s font and letter spacing, measured once and remembered: the labels
+ * are fitted every frame, and the words don't change. Forgotten when the browser finishes
+ * loading a font, since a word set in a stand-in font measures differently.
+ */
+const widths = new Map();
+if (typeof document !== 'undefined' && document.fonts) document.fonts.addEventListener('loadingdone', () => widths.clear());
+function widthOf(g, text) {
+    const key = `${g.font}|${g.letterSpacing || ''}|${text}`;
+    let w = widths.get(key);
+    if (w === undefined) { w = g.measureText(text).width; if (widths.size > 2000) widths.clear(); widths.set(key, w); }
+    return w;
+}
+
 /** The width a key (the red circled letter) takes beside a name set at `px`. */
 const keyWidth = px => Math.round(px * LABEL.key.width) + LABEL.key.gap;
 
@@ -56,7 +70,7 @@ export function drawLabels(g, cam, art, T, col, room) {
         if (walls && cam.w > 0 && (x < 0 || x > cam.w)) continue;
         if (walls) {
             // Said the shortest way needed to fit between the walls, then slid off a wall it would cross.
-            const measure = (t, px) => { g.font = font(big, px); return g.measureText(t).width + keyW(px); };
+            const measure = (t, px) => { g.font = font(big, px); return widthOf(g, t) + keyW(px); };
             const sizes = (big ? LABEL.sizes.name : LABEL.sizes.small).map(n => Math.round(n * up));
             const fit = fitLabel([l.text, ...(l.fits || [])], sizes, walls[1] - walls[0] - 2 * LABEL.margin, measure);
             if (!fit) continue;
@@ -74,7 +88,7 @@ export function drawLabels(g, cam, art, T, col, room) {
         g.globalAlpha = (l.room ? room(l.room) : room(null)) * fadeOut * (planned ? LABEL.planned : 1);
         g.textAlign = l.align || 'center';
         // With its key, the name and the key are centred together.
-        const kw = keyW(size), tw = g.measureText(text).width;
+        const kw = keyW(size), tw = widthOf(g, text);
         if (kw) x += kw / 2;
         // Words sit on a patch of clean paper, as on a real drawing, so lines never run through them.
         if (l.kind !== 'dim' || !l.turn) {

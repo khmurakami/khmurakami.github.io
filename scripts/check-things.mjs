@@ -107,7 +107,21 @@ async function check(SITE, port, ws) {
     if (process.argv.includes('--calm')) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     if (phone) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
     const pageUrl = `${SITE}/${(process.argv.find(a => a.startsWith('--page=')) || '--page=studio/pixel.html').slice(7)}${extra ? '?' + extra : ''}`;
+    // --profile=4: where the page's first 4 seconds of script go, the functions that take longest
+    // themselves (not counting what they call), then stop.
+    const profile = opt('profile');
+    if (profile) { await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 200 }); await send('Profiler.start'); }
     await send('Page.navigate', { url: pageUrl });
+    if (profile) {
+        await sleep(profile * 1000);
+        const { nodes, samples, timeDeltas } = (await send('Profiler.stop')).result.profile;
+        const self = new Map(), byId = new Map(nodes.map(n => [n.id, n]));
+        samples.forEach((id, i) => { const f = byId.get(id).callFrame, key = `${f.functionName || '(anonymous)'} ${f.url.split('/').pop().split('?')[0]}:${f.lineNumber + 1}`; self.set(key, (self.get(key) || 0) + (timeDeltas[i] || 0) / 1000); });
+        const top = [...self].filter(([k]) => !/^\((idle|program|garbage collector)\)/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 25);
+        for (const [k, ms] of top) console.log(`${ms.toFixed(0).padStart(6)} ms  ${k}`);
+        console.log(`${(self.get('(garbage collector)  :0') || 0).toFixed(0).padStart(6)} ms  (garbage collector)`);
+        return 0;
+    }
     // Ready when the room has its things, or the house (the playground) has started.
     for (let i = 0; i < 40; i++) { await sleep(250); if ((await evalJS('window.Playground ? 1 : window.TatamiPixel && TatamiPixel.things().length')) > 0) break; }
     // The page opens like eyes opening: shut as it loads, then open, before any tapping.

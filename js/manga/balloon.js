@@ -11,7 +11,7 @@
 //             kana and punctuation set where vertical type sets them.
 //
 // The shapes are plain point lists, so the tests can check them without a browser.
-import { rng } from './effects.js?v=949bb71d13';
+import { rng } from './effects.js?v=d70273f9a6';
 
 const TAU = Math.PI * 2;
 

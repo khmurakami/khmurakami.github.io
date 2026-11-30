@@ -72,10 +72,17 @@
     const identity = g => g.sat === 1 && g.gain.every(v => v === 1) && g.lift.every(v => v === 0);
 
     /** Grade RGBA pixels in place: a table per channel, then saturation about the luma. */
+    // The channel tables for the last grade: the light changes over minutes, not every frame.
+    let tables = null, tablesFor = '';
     function apply(px, g, swap = null) {
         if (identity(g) && !swap) return;
-        const T = [0, 1, 2].map(c => { const t = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) t[v] = Math.round((v / 255 * g.gain[c] + g.lift[c]) * 255); return t; });
-        const [tr, tg, tb] = T, s = g.sat;
+        const key = g.gain.join() + '|' + g.lift.join();
+        if (key !== tablesFor) {
+            tables = [0, 1, 2].map(c => { const t = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) t[v] = Math.round((v / 255 * g.gain[c] + g.lift[c]) * 255); return t; });
+            tablesFor = key;
+        }
+        const [tr, tg, tb] = tables, s = g.sat;
+        if (swap && !swap.size) swap = null;
         for (let k = 0; k < px.length; k += 4) {
             if (swap) { const to = swap.get((px[k] << 16) | (px[k + 1] << 8) | px[k + 2]); if (to) { px[k] = to[0]; px[k + 1] = to[1]; px[k + 2] = to[2]; continue; } }
             const r = tr[px[k]], gg = tg[px[k + 1]], b = tb[px[k + 2]];

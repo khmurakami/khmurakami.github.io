@@ -62,12 +62,15 @@
             this.v = new Float32Array(w * h).fill(NaN);
             this.m = new Uint8Array(w * h);
             this.lock = new Uint8Array(w * h); // pixels set exactly: never outlined or cleaned
+            // The box every pixel ever set lies in, so painting looks only there, not at the whole layer.
+            this.bx0 = w; this.by0 = h; this.bx1 = -1; this.by1 = -1;
         }
         has(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && !Number.isNaN(this.v[y * this.w + x]); }
         set(x, y, v, m = 0, lock = 0) {
             x = Math.floor(x); y = Math.floor(y);
             if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
             const k = y * this.w + x;
+            if (x < this.bx0) this.bx0 = x; if (x > this.bx1) this.bx1 = x; if (y < this.by0) this.by0 = y; if (y > this.by1) this.by1 = y;
             // A value function may answer [v, m, lock] to pick the material per pixel.
             const got = typeof v === 'function' ? v(x, y) : v;
             if (Array.isArray(got)) { this.v[k] = got[0]; this.m[k] = got[1]; this.lock[k] = got[2] || 0; }
@@ -201,16 +204,19 @@
          */
         paint(ramps, { outline = 'sel', light = [-1, -1], clean = true, rim = false } = {}) {
             const { w, h, v, m, lock } = this;
+            // Only the box the pixels were set in is looked at: everywhere else is empty, and stays so.
+            const X0 = this.bx0, X1 = this.bx1, Y0 = this.by0, Y1 = this.by1;
             const idx = new Int16Array(w * h).fill(-1), dith = new Uint8Array(w * h);
-            for (let k = 0; k < w * h; k++) {
+            for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+                const k = y * w + x;
                 if (Number.isNaN(v[k])) continue;
-                const x = k % w, y = (k - x) / w, r = ramps[m[k]];
+                const r = ramps[m[k]];
                 idx[k] = r.index(v[k], x, y);
                 dith[k] = r.dithered ? 1 : 0;
             }
             if (clean) {
                 const src = idx.slice();
-                for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+                for (let y = Math.max(1, Y0); y < Math.min(h - 1, Y1 + 1); y++) for (let x = Math.max(1, X0); x < Math.min(w - 1, X1 + 1); x++) {
                     const k = y * w + x;
                     if (src[k] < 0 || dith[k] || lock[k]) continue;
                     const a = src[k - 1], b = src[k + 1], c = src[k - w], d = src[k + w];
@@ -227,7 +233,7 @@
             }
             if (outline !== 'none') {
                 const src = idx.slice(), lx = Math.sign(light[0]), ly = Math.sign(light[1]);
-                for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
                     const k = y * w + x;
                     if (src[k] < 0 || lock[k]) continue;
                     let away = false, toward = false;
@@ -243,13 +249,21 @@
                 }
             }
             const canvas = root.document.createElement('canvas'); canvas.width = w; canvas.height = h;
-            const g = canvas.getContext('2d'), img = g.createImageData(w, h), d = img.data;
-            for (let k = 0; k < w * h; k++) {
-                if (idx[k] < 0) continue;
-                const c = ramps[m[k]].colors[idx[k]];
-                d[k * 4] = c[0]; d[k * 4 + 1] = c[1]; d[k * 4 + 2] = c[2]; d[k * 4 + 3] = 255;
+            // Where its pixels are, exactly, for cropping it without reading it back (see `bounds`).
+            let x0 = w, y0 = h, x1 = -1, y1 = -1;
+            if (X1 >= X0) {
+                const g = canvas.getContext('2d'), bw = X1 - X0 + 1, img = g.createImageData(bw, Y1 - Y0 + 1), d = img.data;
+                for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+                    const k = y * w + x;
+                    if (idx[k] < 0) continue;
+                    const c = ramps[m[k]].colors[idx[k]], o = ((y - Y0) * bw + (x - X0)) * 4;
+                    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+                    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+                }
+                g.putImageData(img, X0, Y0);
             }
-            g.putImageData(img, 0, 0);
+            // The canvas is handed over finished: nothing draws into it after (so this stays true).
+            canvas.bounds = x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
             return canvas;
         }
     }

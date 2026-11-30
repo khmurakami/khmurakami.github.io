@@ -24,9 +24,15 @@ function makeCamera(W, H, M) {
 /** A painted sprite cropped to its pixels: { canvas, x, y, w, h } in layer pixels. */
 function crop(canvas) {
     const { width: w, height: h } = canvas;
-    const d = canvas.getContext('2d').getImageData(0, 0, w, h).data;
     let x0 = w, x1 = -1, y0 = h, y1 = -1;
-    for (let k = 0; k < w * h; k++) if (d[k * 4 + 3]) { const x = k % w, y = (k - x) / w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if ('bounds' in canvas) {
+        // Fresh from a sprite's paint, which knows where its pixels are: no reading it back.
+        if (!canvas.bounds) return null;
+        ({ x: x0, y: y0 } = canvas.bounds); x1 = x0 + canvas.bounds.w - 1; y1 = y0 + canvas.bounds.h - 1;
+    } else {
+        const d = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+        for (let k = 0; k < w * h; k++) if (d[k * 4 + 3]) { const x = k % w, y = (k - x) / w; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    }
     if (x1 < 0) return null;
     const c = Pixel.layer(x1 - x0 + 1, y1 - y0 + 1);
     c.g.drawImage(canvas, -x0, -y0);

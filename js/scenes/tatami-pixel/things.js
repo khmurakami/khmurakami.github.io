@@ -1,13 +1,13 @@
 // Things you can touch: declaring them, finding what a finger or mouse is on, taps and swipes.
 
-import { lanternLit } from './bake.js?v=f86c1acc3b';
+import { lanternLit } from './bake.js?v=73594c034f';
 import { Pixel, R, Stage, chime, clamp, lerp } from './base.js?v=06a0a4453c';
-import { crop } from './camera.js?v=83bd421437';
-import { BITS, burst, poke, ripple, since } from './motion.js?v=f86c1acc3b';
-import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=f86c1acc3b';
-import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=f86c1acc3b';
+import { crop } from './camera.js?v=0e02d3a832';
+import { BITS, burst, poke, ripple, since } from './motion.js?v=73594c034f';
+import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=73594c034f';
+import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=73594c034f';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
-import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=f86c1acc3b';
+import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=73594c034f';
 
 // ── Things you can touch ─────────────────────────────────────────────
 // Each is its own sprite at the room's depth, with its own outline for when

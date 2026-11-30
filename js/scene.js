@@ -412,13 +412,14 @@
                 for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
                     const dx = (x + 0.5 - cx) / r, dy = -(y + 0.5 - cy) / r, d2 = dx * dx + dy * dy;
                     if (d2 > 1) continue;
-                    const dz = Math.sqrt(1 - d2), n = [0, 1, 2].map(i => dx * R[i] + dy * U[i] + dz * F[i]);
-                    const py = q.y + q.r * n[1];
+                    // (Written out, not mapped: this runs for every pixel of every puff.)
+                    const dz = Math.sqrt(1 - d2), n1 = dx * R[1] + dy * U[1] + dz * F[1];
+                    const py = q.y + q.r * n1;
                     if (py < 0) continue;
                     const z = cz + q.r * dz, k = y * w + x;
                     if (z <= depth[k]) continue;
                     depth[k] = z; sphere[k] = si; covered[k] = 1; heights[k] = py / top;
-                    N[k * 3] = n[0]; N[k * 3 + 1] = n[1]; N[k * 3 + 2] = n[2];
+                    N[k * 3] = dx * R[0] + dy * U[0] + dz * F[0]; N[k * 3 + 1] = n1; N[k * 3 + 2] = dx * R[2] + dy * U[2] + dz * F[2];
                 }
             });
             return { covered, normals: N, heights, sphere, depth };
