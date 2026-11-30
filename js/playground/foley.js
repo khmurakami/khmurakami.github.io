@@ -11,7 +11,7 @@ const AC = typeof window !== 'undefined' && (window.AudioContext || window.webki
 let ac = null, out = null, last = null;
 
 /** How loud, overall and each sound. */
-export const FOLEY = { volume: 0.5, brush: 0.5, pen: 0.16, paper: 0.35, slide: 0.3, clack: 0.4, seal: 0.6 };
+export const FOLEY = { step: 0.5, bump: 0.6, volume: 0.5, brush: 0.5, pen: 0.16, paper: 0.35, slide: 0.3, clack: 0.4, seal: 0.6 };
 
 function wake() {
     if (!AC) return;
@@ -59,10 +59,10 @@ export const SOUNDS = {
         }
     },
     /** Wood sliding on a wooden track: a low, dry rub, slowing as it goes. */
-    slide(a, to, at, len = 0.4) {
-        const s = noise(a, len + 0.02), bp = filter(a, 'bandpass', 420, 1.1), lp = filter(a, 'lowpass', 1100);
-        bp.frequency.setValueAtTime(520, at); bp.frequency.linearRampToValueAtTime(300, at + len);
-        s.connect(bp).connect(lp).connect(env(a, at, [[0.04, FOLEY.slide], [len * 0.8, FOLEY.slide * 0.6], [len, 0.0001]])).connect(to);
+    slide(a, to, at, len = 0.4, band = 1, loud = 1) {
+        const s = noise(a, len + 0.02), bp = filter(a, 'bandpass', 420 * band, 1.1), lp = filter(a, 'lowpass', 1100 * band);
+        bp.frequency.setValueAtTime(520 * band, at); bp.frequency.linearRampToValueAtTime(300 * band, at + len);
+        s.connect(bp).connect(lp).connect(env(a, at, [[0.04, FOLEY.slide * loud], [len * 0.8, FOLEY.slide * 0.6 * loud], [len, 0.0001]])).connect(to);
         s.start(at); s.stop(at + len + 0.02);
     },
     /** The frame meeting the post: a short, hollow knock of wood on wood. */
@@ -73,6 +73,28 @@ export const SOUNDS = {
         }
         const c = noise(a, 0.015), hp = filter(a, 'bandpass', 2500, 0.9);
         c.connect(hp).connect(env(a, at, [[0.001, FOLEY.clack * 0.6], [0.012, 0.0001]])).connect(to); c.start(at);
+    },
+    /** A stockinged foot on tatami: a soft, dry pat of rush, a little different each time. */
+    step(a, to, at) {
+        const n = noise(a, 0.07), lp = filter(a, 'lowpass', 700 + Math.random() * 300), bp = filter(a, 'bandpass', 1800 + Math.random() * 600, 0.7);
+        n.connect(lp).connect(env(a, at, [[0.006, FOLEY.step], [0.06, 0.0001]])).connect(to); n.start(at);
+        const r = noise(a, 0.04);
+        r.connect(bp).connect(env(a, at + 0.012, [[0.004, FOLEY.step * 0.25], [0.035, 0.0001]])).connect(to); r.start(at + 0.012);
+    },
+    /** A fusuma meeting its post: the frame's knock, muffled by the paper over it. */
+    pad(a, to, at) {
+        const o = a.createOscillator(); o.type = 'triangle'; o.frequency.value = 430;
+        o.connect(env(a, at, [[0.003, FOLEY.clack * 0.55], [0.06, 0.0001]])).connect(to); o.start(at); o.stop(at + 0.08);
+        const n = noise(a, 0.04), lp = filter(a, 'lowpass', 900);
+        n.connect(lp).connect(env(a, at, [[0.002, FOLEY.clack * 0.4], [0.03, 0.0001]])).connect(to); n.start(at);
+    },
+    /** Walking into a wall: a dull, padded knock of a shoulder on a plastered wall. */
+    bump(a, to, at) {
+        const o = a.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(95, at); o.frequency.exponentialRampToValueAtTime(60, at + 0.09);
+        o.connect(env(a, at, [[0.004, FOLEY.bump], [0.1, 0.0001]])).connect(to); o.start(at); o.stop(at + 0.12);
+        const n = noise(a, 0.05), lp = filter(a, 'lowpass', 260);
+        n.connect(lp).connect(env(a, at, [[0.003, FOLEY.bump * 0.6], [0.045, 0.0001]])).connect(to); n.start(at);
     },
     /** The seal pressed down: a deep, padded thunk through the paper into the desk, and the paper's tick. */
     seal(a, to, at) {
@@ -86,17 +108,34 @@ export const SOUNDS = {
     }
 };
 
+// On a phone, the knocks are felt too: a short tap of the motor, where the phone has one to give.
+const TAPS = { clack: 6, seal: 14, bump: 18 };
+const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+export const tap = ms => { if (touch && navigator.vibrate) try { navigator.vibrate(ms); } catch { /* fine */ } };
+
 /** Plays a sound now, if the visitor has let the page make sounds. */
 export function play(name, ...args) {
     if (!ready()) return;
+    if (TAPS[name]) tap(TAPS[name]);
     SOUNDS[name](ac, out, ac.currentTime + 0.005, ...args);
 }
 
-/** A sliding door: it runs along its track, and stops with a clack. */
-export function door(len = 0.45) {
+/**
+ * How each kind of sliding door sounds: its run along the track (the band of the rub, and how
+ * loud) and how it stops. Shoji are light lattice and paper, and stop with a crisp clack; fusuma
+ * are paper over a frame, and stop with a muffled tap. The rooms' doors are fusuma.
+ */
+export const DOORS = {
+    shoji: { band: 1, loud: 1, stop: 'clack' },
+    fusuma: { band: 0.8, loud: 0.7, stop: 'pad' }
+};
+
+/** A sliding door of `kind` (DOORS): it runs along its track, and stops. */
+export function door(len = 0.45, kind = 'fusuma') {
     if (!ready()) return;
-    const t = ac.currentTime + 0.005;
-    SOUNDS.slide(ac, out, t, len); SOUNDS.clack(ac, out, t + len);
+    const D = DOORS[kind] || DOORS.fusuma, t = ac.currentTime + 0.005;
+    SOUNDS.slide(ac, out, t, len, D.band, D.loud); SOUNDS[D.stop](ac, out, t + len);
+    setTimeout(() => tap(TAPS.clack), len * 1000);
 }
 
 /**

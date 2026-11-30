@@ -136,6 +136,8 @@ export function storiesFor(h) {
         state.place = 'inside'; where();
         hidePanel();
         try { sessionStorage.setItem('entering', w.id); } catch { /* fine */ }
+        // The plan as you left it (panned, zoomed), so coming back out you find it the same.
+        try { sessionStorage.setItem('plan-view', JSON.stringify({ ...state.view, w: innerWidth, h: innerHeight })); } catch { /* fine */ }
         if (calm.matches) { document.body.classList.add('leaving'); setTimeout(() => (location.href = w.href), 300); return; }
         if (r.tree) { stepGarden(r, w); return; }
         poster(w);
@@ -169,6 +171,12 @@ export function storiesFor(h) {
         const r = roomById(id), w = r && r.work && work(r.work);
         history.replaceState(null, '', location.pathname);
         state.T0 = performance.now() - 99000;
+        // Back where you'd panned and zoomed the plan to, if the screen is the one you left from.
+        try {
+            const v = JSON.parse(sessionStorage.getItem('plan-view') || 'null');
+            sessionStorage.removeItem('plan-view');
+            if (v && v.w === innerWidth && v.h === innerHeight && [v.x, v.y, v.zoom].every(Number.isFinite)) state.view = { x: v.x, y: v.y, zoom: Math.max(0.65, Math.min(3, v.zoom)) };
+        } catch { /* fine: the plan as it first lay */ }
         if (!r) { lids.classList.remove('closed'); return; }
         state.active = id; dim.set(1);
         if (!w || calm.matches) { lids.classList.remove('closed'); paperK.set(0); state.place = 'room'; cam.jump(roomPose(r)); fold(r, true); showPanel(r); where(); return; }

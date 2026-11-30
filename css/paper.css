@@ -10,9 +10,9 @@
     color-scheme: light dark;
     --paper: light-dark(#f1efe9, #141413);
     --ink: light-dark(#1a1917, #e9e6de);
-    --soft: light-dark(#77736b, #8e8a81);
+    --soft: light-dark(#6d6a62, #8e8a81);   /* 4.7:1 on the day paper, 5.4:1 on the night: small words stay readable */
     --faint: light-dark(#b9b4aa, #4a4843);
-    --accent: light-dark(#d9462b, #f0623f);  /* vermilion: the seal, the sun, the lit room, the red plum */
+    --accent: light-dark(#c33f27, #f0623f);  /* vermilion: the seal, the sun, the lit room, the red plum (4.5:1 with paper, so the letters on it read) */
     --wash: light-dark(#f0a46c, #f08a4a);
     --rule: light-dark(rgba(26, 25, 23, 0.14), rgba(233, 230, 222, 0.14));
     --ease: cubic-bezier(0.22, 1, 0.36, 1);

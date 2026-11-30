@@ -5,7 +5,7 @@
 // takes the sheet inside its border and left of the title block, as large as fits with room
 // for its words, centred there. On a tall screen (a phone) the plan is laid on its side above
 // the title block, which runs along the bottom. Plain geometry: no page, so it can be tested.
-import { LABEL, textUp } from './style.js?v=20261129-2007';
+import { LABEL, textUp } from './style.js?v=20261129-2124';
 
 export const SHEET = {
     tall: 1.1,                       // a screen is tall when it's more than this times as high as wide

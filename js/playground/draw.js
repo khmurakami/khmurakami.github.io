@@ -1,10 +1,10 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=20261129-2007';
-import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-2007';
-import { wallsOf } from './geometry.js?v=20261129-2007';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-2007';
+import { WALL_H, HOUSE } from './house.js?v=20261129-2124';
+import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-2124';
+import { wallsOf } from './geometry.js?v=20261129-2124';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-2124';
 
 /** Draw part of a path: the first fraction f of its length. */
 function partial(g, cam, p, f, z = 0) {
@@ -355,6 +355,67 @@ export function drawDrift(g, cam, from, s, col, seed = 0) {
     g.globalAlpha = Math.min(1, s * 3, (D.fly + D.rest - s) / 0.6);
     g.beginPath(); g.ellipse(c[0], c[1], r, r * (0.3 + 0.5 * turn), p * 6 + seed, 0, Math.PI * 2);
     g.fillStyle = col.paper; g.fill(); g.strokeStyle = col.soft; g.lineWidth = 0.8; g.stroke();
+    g.restore();
+}
+
+/** How moving round the house by keyboard feels: the ring's glide, the steps, the bump at a wall. */
+export const KEYWALK = { glide: 0.45, steps: 0.6, stepEvery: 0.16, fade: 1.1, bump: 0.32 };
+
+/** The ring's box round a room, in u: a little outside its walls, or round a tree's crown (`round`). */
+export const focusBox = r => (r.tree
+    ? { x: r.tree.x - r.tree.r * 1.3, y: r.tree.y - r.tree.r * 1.3, w: r.tree.r * 2.6, h: r.tree.r * 2.6, round: 1 }
+    : { x: r.x - 0.14, y: r.y - 0.14, w: r.w + 0.28, h: r.h + 0.28, round: 0 });
+
+/**
+ * The room reached by keyboard: a red pencil ring drawn round it, over everything (a room standing
+ * up included), the focus marked as an architect marks a revision, so it can't be missed.
+ * `walk` is the move that brought it here: { from: box | null, s: seconds since } — the ring
+ * slides over from the last room, overshooting a touch and settling, its dashes running as it
+ * goes. `bump` (seconds since, or null) shakes it when there's no room that way, as against a wall.
+ */
+export function drawFocus(g, cam, r, k, col, walk = null, bump = null) {
+    if (!r || k <= 0.01) return;
+    const K = KEYWALK, to = focusBox(r);
+    let b = to, run = 0;
+    if (walk && walk.from && walk.s < K.glide) {
+        const p = walk.s / K.glide, e = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);   // out, past, and back
+        const f = walk.from, m = (a, c) => a + (c - a) * e;
+        b = { x: m(f.x, to.x), y: m(f.y, to.y), w: m(f.w, to.w), h: m(f.h, to.h), round: m(f.round, to.round) };
+        run = walk.s * 60;
+    }
+    const q = [[b.x, b.y], [b.x + b.w, b.y + b.h]].map(([x, y]) => cam.project(x, y));
+    if (!ok(...q)) return;
+    let x0 = Math.min(q[0][0], q[1][0]), y0 = Math.min(q[0][1], q[1][1]);
+    const w = Math.abs(q[1][0] - q[0][0]), h = Math.abs(q[1][1] - q[0][1]);
+    if (bump !== null && bump < K.bump) { const u = bump / K.bump; x0 += Math.sin(u * 28) * 7 * (1 - u); }
+    g.save();
+    g.beginPath(); g.roundRect(x0, y0, w, h, (Math.min(w, h) / 2) * Math.max(0, Math.min(1, b.round)));
+    g.globalAlpha = Math.min(1, k * 1.5); g.strokeStyle = col.accent; g.lineWidth = 2; g.setLineDash([8, 5]); g.lineDashOffset = -run; g.stroke();
+    g.restore();
+}
+
+/**
+ * Footsteps across the plan from the room you were on to the one you've moved to, as a walk
+ * leaves them on a drawing: small inked prints, left and right, set down one after another
+ * and fading behind you. `walk.a`, `walk.b`: where from and to (u); `s`: seconds since.
+ */
+export function drawSteps(g, cam, walk, col) {
+    const K = KEYWALK;
+    if (!walk || !walk.a || walk.s > K.steps + K.fade) return;
+    const [ax, ay] = walk.a, [bx, by] = walk.b, L = Math.hypot(bx - ax, by - ay);
+    if (L < 0.5) return;
+    const n = Math.max(3, Math.min(9, Math.round(L / 0.55))), ux = (bx - ax) / L, uy = (by - ay) / L;
+    g.save(); g.fillStyle = col.ink;
+    for (let i = 1; i < n; i++) {
+        const born = (i / n) * K.steps, age = walk.s - born;
+        if (age < 0) break;
+        const side = i % 2 ? 1 : -1, t = i / n;
+        const c = cam.project(ax + (bx - ax) * t - uy * 0.09 * side, ay + (by - ay) * t + ux * 0.09 * side), e = cam.project(ax + (bx - ax) * t + ux * 0.07, ay + (by - ay) * t + uy * 0.07);
+        if (!ok(c, e)) continue;
+        const len = Math.max(2.5, Math.hypot(e[0] - c[0], e[1] - c[1]));
+        g.globalAlpha = 0.55 * Math.min(1, age * 8) * Math.max(0, 1 - (age - 0.25) / K.fade);
+        g.beginPath(); g.ellipse(c[0], c[1], len, len * 0.45, Math.atan2(e[1] - c[1], e[0] - c[0]), 0, Math.PI * 2); g.fill();
+    }
     g.restore();
 }
 

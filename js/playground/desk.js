@@ -15,7 +15,7 @@ export const DESK = {
     first: { ms: 1500, lift: 0.93, tilt: 7, turn: -1.4, drop: '2.5%' },   // first visit: lifted, tilted, settling
     again: { ms: 650, lift: 0.985, tilt: 2, turn: -0.3, drop: '0.6%' },   // later visits: a brief settle
     ease: 'cubic-bezier(0.2, 0.9, 0.25, 1)',
-    lamp: { follow: 0.08 }                                                // how quickly the sheen follows the hand
+    lamp: { follow: 0.08, tilt: 60 }                                      // how quickly the sheen follows the hand; degrees of tilt across the sheet
 };
 
 function settle() {
@@ -35,7 +35,12 @@ function settle() {
 
 // The lamp: a sheen on the paper where the hand is, eased so it drifts rather than jumps.
 function lamp() {
-    if (calm || !matchMedia('(pointer: fine)').matches) return;
+    const fine = matchMedia('(pointer: fine)').matches;
+    // On a phone or tablet, tilting it moves the light instead, as tilting a sheet under a lamp
+    // does. Only where the tilt is given freely: where a browser would ask the visitor first
+    // (iOS), the lamp just stays put rather than interrupt with a question.
+    const tilt = !fine && 'DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function';
+    if (calm || (!fine && !tilt)) return;
     const sheen = Object.assign(document.createElement('div'), { id: 'sheen' });
     sheen.setAttribute('aria-hidden', 'true');
     sheet.append(sheen);
@@ -45,7 +50,14 @@ function lamp() {
         sheen.style.setProperty('--lx', `${(x * 100).toFixed(2)}%`); sheen.style.setProperty('--ly', `${(y * 100).toFixed(2)}%`);
         raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(step) : 0;
     };
-    addEventListener('pointermove', e => { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+    const go = () => { if (!raf) raf = requestAnimationFrame(step); };
+    if (fine) addEventListener('pointermove', e => { tx = e.clientX / innerWidth; ty = e.clientY / innerHeight; go(); }, { passive: true });
+    else addEventListener('deviceorientation', e => {
+        if (e.beta === null) return;
+        // Held as it's usually held (tipped back about 40°): the light sits a little above the middle.
+        const clamp = v => Math.max(0.05, Math.min(0.95, v));
+        tx = clamp(0.5 + (e.gamma || 0) / DESK.lamp.tilt); ty = clamp(0.4 + ((e.beta || 0) - 40) / DESK.lamp.tilt); go();
+    });
     step();
 }
 

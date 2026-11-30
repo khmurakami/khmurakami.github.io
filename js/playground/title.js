@@ -7,8 +7,8 @@
 // seal are hidden. The words not yet typed keep their place (set in clear ink), so nothing moves.
 // Later visits, reduced motion and any moment past the end leave the block exactly as written.
 
-import './today.js?v=20261129-2007';   // the date is in the block before it's written
-import { keyLit } from './style.js?v=20261129-2007';
+import './today.js?v=20261129-2124';   // the date is in the block before it's written
+import { keyLit } from './style.js?v=20261129-2124';
 
 /** When, on the drawing's clock (seconds), and how long. */
 export const TITLE = {

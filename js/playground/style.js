@@ -30,7 +30,7 @@ export const LABEL = {
     grow: { from: 60, most: 1.5 },
     // A work's name carries its revision letter in a red circle: its width and the letter, as shares of the name's size.
     key: { width: 1.3, gap: 5, radius: 0.62, letter: 0.68 },
-    planned: 0.72,                // how present a planned room's words are
+    planned: 1,                   // how present a planned room's words are (set in soft ink already; any fainter and they don't read)
     paper: { x: 8, y: 3 },        // the patch of clean paper behind a word, beyond the word itself
     weight: { name: 600, small: 400 }
 };

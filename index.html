@@ -23,10 +23,10 @@
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<script src="js/playground/early.js?v=20261129-2007"></script>
-<script src="js/theme.js?v=20261129-2007"></script>
-<link rel="stylesheet" href="css/paper.css?v=20261129-2007">
-<link rel="stylesheet" href="css/playground.css?v=20261129-2007">
+<script src="js/playground/early.js?v=20261129-2124"></script>
+<script src="js/theme.js?v=20261129-2124"></script>
+<link rel="stylesheet" href="css/paper.css?v=20261129-2124">
+<link rel="stylesheet" href="css/playground.css?v=20261129-2124">
 </head>
 <body>
     <!-- Sheet 01, the plan. Sheet 02, the specification, lies under it: turn this one aside to read it. -->
@@ -84,6 +84,7 @@
         </table></div>
         <div class="tb-foot mono">
             <span id="how">Hover · drag</span>
+            <button type="button" class="tour">Tour ▸</button>
             <a href="#overview" class="turn" data-to="2">Sheet 02 · Overview <span aria-hidden="true">→</span></a>
         </div>
     </aside>
@@ -171,14 +172,17 @@
     <div id="lids" aria-hidden="true"><i></i><i></i></div>
     <div id="wash" aria-hidden="true"></div>
 
+    <!-- What the plan says as you move through it by keyboard (input.js). -->
+    <p id="said" class="visually-hidden" aria-live="polite"></p>
+
     <nav class="visually-hidden" aria-label="Works">
-        <ul><li><a href="room/">01 · Engawa: my projects as things on a pixel-art veranda</a></li><li><a href="research/">02 · Research: my papers, as the plum tree in the garden</a></li><li><a href="experience/">03 · Experience: where I have worked, as a house built in phases</a></li></ul>
+        <ul><li><a href="room/">01 · Engawa: my projects as things on a pixel-art veranda</a></li><li><a href="research/">02 · Research: my papers, as the plum tree in the garden</a></li><li><a href="experience/">03 · Experience: where I have worked, played as a game of riichi mahjong with three plushes</a></li></ul>
     </nav>
 
-    <script type="module" src="js/playground/plan.js?v=20261129-2007"></script>
-    <script type="module" src="js/playground/today.js?v=20261129-2007"></script>
-    <script type="module" src="js/playground/spec.js?v=20261129-2007"></script>
-    <script type="module" src="js/playground/lights.js?v=20261129-2007"></script>
-    <script type="module" src="js/playground/desk.js?v=20261129-2007"></script>
+    <script type="module" src="js/playground/plan.js?v=20261129-2124"></script>
+    <script type="module" src="js/playground/today.js?v=20261129-2124"></script>
+    <script type="module" src="js/playground/spec.js?v=20261129-2124"></script>
+    <script type="module" src="js/playground/lights.js?v=20261129-2124"></script>
+    <script type="module" src="js/playground/desk.js?v=20261129-2124"></script>
 </body>
 </html>

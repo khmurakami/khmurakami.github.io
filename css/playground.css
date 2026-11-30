@@ -266,7 +266,13 @@ html.from-garden #lids i { transform: translateY(-101%); }
 html.from-garden #lids i:last-child { transform: translateY(101%); }
 
 @keyframes settle { from { opacity: 0; transform: translateY(10px); } }
-@media (prefers-reduced-motion: reduce) { .titleblock, .sheet-frame { animation: none; } }
+/* With reduced motion nothing draws itself in or moves into place: the drawing and its block
+   simply come up out of the paper together, a calm fade. */
+@keyframes calm-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .titleblock, .sheet-frame { animation: none; }
+    #sheet-1 #plan, #sheet-1 .titleblock, #sheet-1 .sheet-frame { animation: calm-in 0.9s ease-out both; }
+}
 
 /* A tall screen: the title block runs along the bottom. */
 @media (max-aspect-ratio: 10 / 11) {

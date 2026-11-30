@@ -99,7 +99,12 @@ async function check(SITE, port, ws) {
         ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.method === 'Runtime.exceptionThrown') console.log('page error:', m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); });
         await send('Runtime.enable');
     }
-    await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: phone });
+    // --dpr=3: a phone's sharper screen; --cpu=4: a CPU that many times slower, as on a phone.
+    const opt = name => { const a = process.argv.find(x => x.startsWith(`--${name}=`)); return a ? Number(a.split('=')[1]) : null; };
+    await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: opt('dpr') || 1, mobile: phone });
+    if (opt('cpu')) await send('Emulation.setCPUThrottlingRate', { rate: opt('cpu') });
+    // --calm: as for a visitor who asks for reduced motion.
+    if (process.argv.includes('--calm')) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     if (phone) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
     const pageUrl = `${SITE}/${(process.argv.find(a => a.startsWith('--page=')) || '--page=studio/pixel.html').slice(7)}${extra ? '?' + extra : ''}`;
     await send('Page.navigate', { url: pageUrl });

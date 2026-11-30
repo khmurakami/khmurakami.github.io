@@ -16,20 +16,22 @@ export const BRUSH = {
     paint: { from: 0.05, each: 0.085 },               // when the first stroke lands, and the time each takes
     hold: 0.18,                                        // a breath with the name painted
     morph: 0.75,                                       // the strokes sliding into the walls
+    hook: 0.05,                                        // the flick of a hooked stroke, after its stroke is down
     width: 0.34,                                       // the brush, in u, at full pressure
     points: 48                                         // points along each stroke, as it changes shape
 };
 
 // The strokes of 村 and 上, each a run of points in its character's unit box (x right, y down),
 // in the order they're written, with how each ends, as a brush ends it: a firm stop (止め), a
-// sweep away (払い) or a hook flicked back (はね). Every stroke lands pressed, ink pooling.
+// sweep away (払い) or a hook flicked back (はね): the brush pressed down full at the foot, then
+// pushed off up and to the left, thinning to a point. Every stroke lands pressed, ink pooling.
 const STROKES = [
     [0, 'stop', [[0.06, 0.34], [0.24, 0.335], [0.42, 0.33]]],                    // 村: 木's crossbar
     [0, 'stop', [[0.235, 0.1], [0.24, 0.5], [0.24, 0.96]]],                     // 木's upright
     [0, 'sweep', [[0.225, 0.37], [0.15, 0.55], [0.05, 0.72]]],                  // its left-falling sweep
     [0, 'stop', [[0.28, 0.45], [0.33, 0.51], [0.38, 0.59]]],                    // its right dot
     [0, 'stop', [[0.47, 0.33], [0.72, 0.32], [0.96, 0.31]]],                    // 寸's crossbar
-    [0, 'flick', [[0.79, 0.1], [0.8, 0.55], [0.8, 0.92]]],                      // its upright, hooked at the foot
+    [0, 'stop', [[0.79, 0.1], [0.8, 0.55], [0.8, 0.92]], [[0.8, 0.9], [0.76, 0.885], [0.71, 0.85], [0.66, 0.8]]],   // its upright, and the hook flicked up-left off its foot
     [0, 'stop', [[0.57, 0.52], [0.62, 0.57], [0.66, 0.64]]],                    // its dot
     [1, 'stop', [[0.44, 0.07], [0.445, 0.5], [0.45, 0.88]]],                    // 上: the upright
     [1, 'stop', [[0.47, 0.45], [0.62, 0.448], [0.78, 0.445]]],                  // its short stroke
@@ -62,12 +64,13 @@ export function brushwork(art, turned = false) {
     const B = BRUSH, n = B.points;
     const walls = art.paths.filter(p => p.kind === 'outer' || p.kind === 'inner').map(p => ({ p, len: lengthOf(p.pts), across: across(p.pts) }))
         .sort((a, b) => b.len - a.len);
-    const strokes = STROKES.map(([c, end, pts], i) => {
+    const strokes = STROKES.map(([c, end, pts, hook], i) => {
         // Across the plan; or, turned (the plan's x running down the screen), one under the other, upright.
-        const world = turned
-            ? pts.map(([u, v]) => [B.tall.x + 2 * B.tall.size + B.tall.gap - c * (B.tall.size + B.tall.gap) - v * B.tall.size, B.tall.y - B.tall.size / 2 + u * B.tall.size])
-            : pts.map(([u, v]) => [B.box.x + c * (B.box.size + B.box.gap) + u * B.box.size, B.box.y + v * B.box.size]);
-        return { i, end, world, len: lengthOf(world), across: across(world) };
+        const place = run => (turned
+            ? run.map(([u, v]) => [B.tall.x + 2 * B.tall.size + B.tall.gap - c * (B.tall.size + B.tall.gap) - v * B.tall.size, B.tall.y - B.tall.size / 2 + u * B.tall.size])
+            : run.map(([u, v]) => [B.box.x + c * (B.box.size + B.box.gap) + u * B.box.size, B.box.y + v * B.box.size]));
+        const world = place(pts);
+        return { i, end, world, hook: hook && place(hook), len: lengthOf(world), across: across(world) };
     });
     // The longest strokes take the longest walls of their own direction; the rest, any left.
     const free = [...walls];
@@ -100,6 +103,12 @@ export function drawBrush(g, cam, work, T, col) {
         const screen = pts.map(([x, y]) => cam.project(x, y)).filter(Boolean);
         if (screen.length < 2) continue;
         const width = (B.width + (st.thin - B.width) * m) * s;
+        // The hook, flicked off the foot once the stroke is down; drawn back in as the stroke becomes a wall.
+        const h = st.hook ? Math.min(1, (T - start - B.paint.each) / B.hook) * (1 - Math.min(1, m * 2.5)) : 0;
+        if (h > 0) {
+            const run = even(st.hook, 12).slice(0, Math.max(2, Math.round(12 * h))).map(([x, y]) => cam.project(x, y)).filter(Boolean);
+            if (run.length > 1) ink(g, `M ${run.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ')}`, { pen: ROUND, width, color: col.ink, seed: st.i + 7, start: 'stop', end: 'sweep', hand: 0.2 });
+        }
         ink(g, `M ${screen.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ')}`, {
             pen: m > 0.5 ? 'maru' : ROUND, width, color: col.ink, seed: st.i + 3,
             start: m > 0.6 ? 'stop' : 'blob', end: m > 0.6 || f < 1 ? 'stop' : st.end, hand: 0.4 * (1 - m)

@@ -13,27 +13,30 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-2007';
-import { buildDrawing, plumBranches } from './geometry.js?v=20261129-2007';
-import { Camera, Spring, Glide } from './camera.js?v=20261129-2007';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=20261129-2007';
-import { palette } from './style.js?v=20261129-2007';
-import { drawLabels } from './labels.js?v=20261129-2007';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-2007';
-import { posesFor } from './poses.js?v=20261129-2007';
-import { storiesFor } from './story.js?v=20261129-2007';
-import { handsOn } from './input.js?v=20261129-2007';
-import { brushwork, drawBrush, BRUSH } from './brush.js?v=20261129-2007';
-import { drawPopup } from './popups.js?v=20261129-2007';
-import { writeTitle, TITLE } from './title.js?v=20261129-2007';
-import { cueList, cue, door, play as foley } from './foley.js?v=20261129-2007';
-import { WORKS } from './works.js?v=20261129-2007';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-2007';
+import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-2124';
+import { buildDrawing, plumBranches } from './geometry.js?v=20261129-2124';
+import { Camera, Spring, Glide } from './camera.js?v=20261129-2124';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=20261129-2124';
+import { palette, font } from './style.js?v=20261129-2124';
+import { drawLabels } from './labels.js?v=20261129-2124';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-2124';
+import { posesFor } from './poses.js?v=20261129-2124';
+import { storiesFor } from './story.js?v=20261129-2124';
+import { handsOn } from './input.js?v=20261129-2124';
+import { brushwork, drawBrush, BRUSH } from './brush.js?v=20261129-2124';
+import { drawPopup } from './popups.js?v=20261129-2124';
+import { writeTitle, TITLE } from './title.js?v=20261129-2124';
+import { cueList, cue, door, tap, play as foley } from './foley.js?v=20261129-2124';
+import { WORKS } from './works.js?v=20261129-2124';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-2124';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
 
 const canvas = document.getElementById('plan'), g = canvas.getContext('2d');
+// The drawing's words, set once while nothing is drawn yet, so the first time they appear (the
+// Japanese ones from a font of their own) a phone doesn't stall over finding their glyphs.
+for (const big of [true, false]) { g.font = font(big, 12); g.measureText('Engawa 縁側 梅 畳 m² · 村上'); }
 const panel = document.getElementById('room-panel'), here = document.getElementById('here');
 const query = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,7 +57,7 @@ const roomById = id => rooms.find(r => r.id === id);
 const state = {
     place: 'house', active: null, hot: null, popped: null, story: null,
     view: { x: 5, y: 3.4, zoom: 1 }, home: { x: 0, y: 0, zoom: 1 }, middle: { cx: 0.5, cy: 0.5 },
-    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null, spunAt: null
+    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null, spunAt: null, walk: null, bumpAt: null
 };
 let col = palette();
 const hotK = new Spring(0, 160, 22), dim = new Spring(0, 50, 14);
@@ -67,6 +70,8 @@ if (!drawnBefore) document.documentElement.classList.add('first-visit');
 // the rest of the drawing waits for it, starting as the walls take over.
 const brush = !drawnBefore && !calm.matches && !query.has('at') && !query.has('from') ? brushwork(art, innerHeight > innerWidth * 1.1) : null;
 const LATER = brush ? brush.end - 0.9 : 0;
+// How long the drawing takes to come in, on its own clock (after the brushwork): the last key is lit by then.
+const ENTRANCE = 3.2;
 // The entrance's sounds, heard once the visitor has clicked or tapped (foley.js).
 const CUES = cueList(art, brush, BRUSH, TITLE, LATER);
 // The house draws itself in on the first visit; after that it's simply there.
@@ -162,6 +167,15 @@ function visit(id) {
     const r = roomById(id);
     if (!r || state.place === 'inside') return;
     clearLater(); clearTimeout(popTimer);
+    // From one room straight to the next: you walk across, the fusuma sliding as you pass through,
+    // your footsteps left on the plan behind you.
+    const prev = state.place === 'room' && state.active && state.active !== id ? roomById(state.active) : null;
+    if (prev && !calm.matches) {
+        const mid = o => [o.x + o.w / 2, o.y + o.h / 2];
+        state.walk = { at: performance.now(), from: null, a: mid(prev), b: mid(r) };
+        door(0.4);
+        for (let i = 1; i <= 4; i++) setTimeout(() => foley('step'), 120 + i * KEYWALK.steps * 250);
+    }
     for (const o of rooms) if (o.id !== id && o.hinge.some(h => h.to > 0)) fold(o, false);
     state.popped = null; state.active = id; state.place = 'room'; state.hot = null; hotK.to = 0;
     dim.to = 1;
@@ -236,7 +250,18 @@ panel.querySelector('.in').addEventListener('click', stepIn);
 panel.querySelector('.back').addEventListener('click', leaveRoom);
 
 // ── The visitor's hands: pointer and keys (input.js) ───────────────────
-handsOn({ canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose, visit, leaveRoom, stepIn, pop, skipStory, wake, calm, foley });
+/** A click or a key while the house is still drawing itself: straight to the end, everything in place. */
+function skipEntrance() {
+    if (query.has('at') || (performance.now() - state.T0) / 1000 - LATER >= ENTRANCE) return false;
+    state.T0 = performance.now() - (LATER + ENTRANCE) * 1000;
+    wake();
+    return true;
+}
+
+const { tour } = handsOn({ canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose, visit, leaveRoom, stepIn, pop, skipStory, skipEntrance, wake, calm, foley, tap, where });
+// The title block's Tour: the house walks you round its works (input.js).
+const tourButton = document.querySelector('#sheet-1 .tour');
+if (tourButton) tourButton.addEventListener('click', () => tour());
 
 // ── The loop ────────────────────────────────────────────────────────────
 function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -254,7 +279,8 @@ function frame(now) {
     render(T);
     const drifting = state.drift && (now - state.drift.at) / 1000 < DRIFT.fly + DRIFT.rest;
     const spinning = state.spunAt !== null && (now - state.spunAt) / 1000 < RECENTRE.done;
-    raf = moving || T - LATER < 3.2 || state.story || drifting || spinning ? requestAnimationFrame(frame) : 0;
+    const walking = (state.walk && (now - state.walk.at) / 1000 < KEYWALK.steps + KEYWALK.fade) || (state.bumpAt && (now - state.bumpAt) / 1000 < KEYWALK.bump);
+    raf = moving || T - LATER < ENTRANCE || state.story || drifting || spinning || walking ? requestAnimationFrame(frame) : 0;
 }
 
 function settleAll() {
@@ -305,6 +331,11 @@ function render(clock) {
         if (state.story && state.story.r === r && !r.tree) drawDoorway(g, cam, doorOf(r), poster(state.story.w), Math.max(0, r.open.v), col);
     }
     if (state.drift && state.place === 'house') drawDrift(g, cam, state.drift.from, (performance.now() - state.drift.at) / 1000, col, state.drift.seed);
+    const since = at => (at ? (performance.now() - at) / 1000 : null);
+    if ((state.keyed && state.place === 'house') || state.place === 'room') drawSteps(g, cam, state.walk && { ...state.walk, s: since(state.walk.at) }, col);
+    if (state.keyed && state.place === 'house') {
+        drawFocus(g, cam, roomById(state.hot), hotK.v, col, state.walk && { from: state.walk.from, s: since(state.walk.at) }, since(state.bumpAt));
+    }
     if (state.story && state.story.r.tree && state.story.petals) drawPetals(g, cam, state.story.r.tree, (performance.now() - state.petalsAt) / 1000, col, state.story.petals === 'toward');
     // Going to the garden's work: everything but the tree goes to paper, and the tree is left alone on it.
     if (state.story && state.story.r.tree && paperK.v > 0.001) {
@@ -317,10 +348,10 @@ function render(clock) {
 
 // How to use it, in the title block's notes: hover with a mouse, tap with a finger.
 const how = document.getElementById('how');
-if (how && matchMedia('(pointer: coarse)').matches) how.textContent = 'Tap · pinch';
+if (how && matchMedia('(pointer: coarse)').matches) how.textContent = 'Tap · hold · pinch';
 
 // For checks and the console.
-window.Playground = { drift: (s = 0) => { state.drift = { at: performance.now() - s * 1000, from: plumBranches(plum)[0].end, seed: 1 }; wake(); }, visit, leaveRoom, stepIn, pop, skip: skipStory, cues: CUES, get state() { return { place: state.place, active: state.active, hot: state.hot, popped: state.popped, story: state.story && state.story.way }; },
+window.Playground = { tour: () => tour(), drift: (s = 0) => { state.drift = { at: performance.now() - s * 1000, from: plumBranches(plum)[0].end, seed: 1 }; wake(); }, visit, leaveRoom, stepIn, pop, skip: skipStory, cues: CUES, get state() { return { place: state.place, active: state.active, hot: state.hot, popped: state.popped, story: state.story && state.story.way }; },
     get pose() { return { ...now(), base: cam.base, C: cam.C }; },
     get tree() { return state.treeAt && { a: [state.treeAt.a[0] / cam.w, state.treeAt.a[1] / cam.h], b: [state.treeAt.b[0] / cam.w, state.treeAt.b[1] / cam.h], w: cam.w, h: cam.h }; } };
 
