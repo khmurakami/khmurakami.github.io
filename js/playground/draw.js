@@ -1,10 +1,10 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=20261129-1954';
-import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-1954';
-import { wallsOf } from './geometry.js?v=20261129-1954';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-1954';
+import { WALL_H, HOUSE } from './house.js?v=20261129-2007';
+import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-2007';
+import { wallsOf } from './geometry.js?v=20261129-2007';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-2007';
 
 /** Draw part of a path: the first fraction f of its length. */
 function partial(g, cam, p, f, z = 0) {
@@ -118,8 +118,47 @@ export function drawSun(g, cam, sun, col, fade) {
     g.restore();
 }
 
+/** Pressing the compass: how the needle spins, and the ink that rings out from it. */
+export const RECENTRE = { turns: 2, spin: 1.15, wobble: 0.32, rings: 3, ringGap: 0.13, ringFor: 1.6, done: 2.4 };
+
+/** The needle's turn (radians) `s` seconds after the press: whirled round, slowing, swinging past north and settling. */
+function needleTurn(s) {
+    if (s === null || s < 0 || s > RECENTRE.done) return 0;
+    const R = RECENTRE, p = Math.min(1, s / R.spin), u = Math.max(0, s - R.spin);
+    return R.turns * Math.PI * 2 * (1 - Math.pow(1 - p, 3)) + R.wobble * Math.sin(u * 13) * Math.exp(-u * 4.5);
+}
+
+/**
+ * Rings of vermilion ink running out from the compass across the whole sheet, `s` seconds after
+ * it's pressed, as from a stone dropped in still water: each brushed, a little uneven, thick and
+ * wet where it starts and thinning to nothing as it reaches the edges. The first leaves a faint wash.
+ */
+export function drawRipple(g, cam, s, col) {
+    const R = RECENTRE, C = HOUSE.compass, q = cam.project(C.x, C.y);
+    if (!q || s < 0 || s > R.ringFor + R.ringGap * R.rings) return;
+    const far = Math.hypot(Math.max(q[0], cam.w - q[0]), Math.max(q[1], cam.h - q[1]));
+    g.save();
+    g.strokeStyle = g.fillStyle = col.accent;
+    for (let k = 0; k < R.rings; k++) {
+        const p = (s - k * R.ringGap) / R.ringFor;
+        if (p <= 0 || p >= 1) continue;
+        const e = 1 - Math.pow(1 - p, 2.2), rad = 14 + e * far * (1 - k * 0.12);
+        g.beginPath();
+        for (let i = 0; i <= 96; i++) {
+            const t = (i / 96) * Math.PI * 2, w = 1 + 0.018 * Math.sin(t * 5 + k * 2) + 0.01 * Math.sin(t * 11 + k);
+            g.lineTo(q[0] + Math.cos(t) * rad * w, q[1] + Math.sin(t) * rad * w);
+        }
+        g.closePath();
+        if (k === 0) { g.globalAlpha = 0.07 * (1 - p); g.fill(); }
+        g.globalAlpha = 0.85 * Math.pow(1 - p, 1.3);
+        g.lineWidth = (k === 0 ? 5 : 2.5) * (1 - p) + 0.6;
+        g.stroke();
+    }
+    g.restore();
+}
+
 /** A compass at the house's north-east corner, with today's sun path and where the sun is now. */
-export function drawCompass(g, cam, sun, col, fade) {
+export function drawCompass(g, cam, sun, col, fade, spin = null) {
     fade *= 1 - Math.min(1, cam.near * 3);
     if (fade <= 0) return;
     const c = [HOUSE.compass.x, HOUSE.compass.y], r = HOUSE.compass.r, R = r * HOUSE.compass.reach;
@@ -130,7 +169,9 @@ export function drawCompass(g, cam, sun, col, fade) {
     g.strokeStyle = col.soft; g.lineWidth = 0.8;
     g.beginPath(); for (const k of pts(48)) { const [x, y] = cam.project(c[0] + Math.cos(k * Math.PI * 2) * r, c[1] + Math.sin(k * Math.PI * 2) * r); g.lineTo(x, y); } g.stroke();
     // North: a needle, ink, and the letter.
-    const [nx, ny] = cam.project(c[0], c[1] - r * 1.25), [sx, sy] = cam.project(c[0], c[1] + r * 0.6), [lx, ly] = cam.project(c[0] - 0.09, c[1]), [rx, ry] = cam.project(c[0] + 0.09, c[1]);
+    // Pressed, the needle spins and swings back to north (`spin`: seconds since the press).
+    const a = needleTurn(spin), ca = Math.cos(a), sa = Math.sin(a), at = (dx, dy) => cam.project(c[0] + dx * ca - dy * sa, c[1] + dx * sa + dy * ca);
+    const [nx, ny] = at(0, -r * 1.25), [sx, sy] = at(0, r * 0.6), [lx, ly] = at(-0.09, 0), [rx, ry] = at(0.09, 0);
     g.fillStyle = col.ink; g.beginPath(); g.moveTo(nx, ny); g.lineTo(rx, ry); g.lineTo(sx, sy); g.lineTo(lx, ly); g.closePath(); g.fill();
     const [tx, ty] = cam.project(c[0], c[1] - r * 1.65);
     g.font = `400 ${Math.round(10 * textUp(cam.ppu * cam.zoom.v))}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', tx, ty);

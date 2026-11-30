@@ -1,13 +1,26 @@
 // The visitor's hands on the plan: hovering and the drafting crosshair, dragging and flinging
 // the paper, zooming with the wheel or a pinch, clicking a room, and the keys (arrows between
 // rooms, Enter in, Escape out, + and - to zoom). Part of plan.js, which hands over the house.
-import { U } from './house.js?v=20261129-1954';
+import { U, HOUSE } from './house.js?v=20261129-2007';
 
 export function handsOn(h) {
     const { canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose } = h;
-    const { visit, leaveRoom, stepIn, pop, skipStory, wake } = h;
+    const { visit, leaveRoom, stepIn, pop, skipStory, wake, calm, foley } = h;
 
     const roomAt = ([x, y]) => rooms.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    // The compass, with the sun's path round it: pressing it puts everything back as it was.
+    const C = HOUSE.compass, onCompass = ([x, y]) => Math.hypot(x - C.x, y - C.y) < C.r * 1.5;
+
+    /** Back to the plan as it first lay: out of any room, the paper unpanned and unzoomed. */
+    function recentre(spin = true) {
+        // The needle whirls and ink rings out across the sheet as it all comes home (draw.js), with a knock of wood.
+        if (spin && !calm.matches) { state.spunAt = performance.now(); foley('clack'); }
+        state.view = { ...state.home };
+        state.hot = null; hotK.to = 0; pop(null);
+        if (state.place === 'room') leaveRoom();
+        else if (state.place === 'house') cam.glide(housePose(), 700);
+        wake();
+    }
 
     let pinchStart = null;
 
@@ -46,7 +59,8 @@ export function handsOn(h) {
             if (e.timeStamp - d.t < 80) { state.view.x += d.vx * 220; state.view.y += d.vy * 220; clampView(); cam.glide({ x: state.view.x, y: state.view.y }, 700, t => 1 - Math.pow(1 - t, 3)); }
             return wake();
         }
-        const r = roomAt(cam.unproject(e.clientX, e.clientY));
+        const at = cam.unproject(e.clientX, e.clientY), r = roomAt(at);
+        if (!r && onCompass(at)) return recentre();
         if (state.place === 'house') { if (r) visit(r.id); }
         else if (state.place === 'room') { if (!r) leaveRoom(); else if (r.id !== state.active) visit(r.id); }
     });
@@ -55,7 +69,7 @@ export function handsOn(h) {
 
     canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { state.ptr = null; state.snap = null; state.hot = null; hotK.to = 0; pop(null); wake(); } });
 
-    canvas.addEventListener('dblclick', () => { if (state.place !== 'house') return; state.view = { ...state.home }; cam.glide(housePose(), 700); wake(); });
+    canvas.addEventListener('dblclick', () => { if (state.place === 'house') recentre(false); });
 
     function hover() {
         const at = cam.unproject(state.ptr.x, state.ptr.y), r = roomAt(at);
@@ -69,7 +83,7 @@ export function handsOn(h) {
         if (next !== state.hot) { state.hot = next; hotK.set(0); }
         hotK.to = state.hot ? 1 : 0;
         if (state.place === 'house') pop(r ? r.id : null);
-        canvas.style.cursor = r && (state.place === 'house' || r.id !== state.active) ? 'pointer' : state.drag ? 'grabbing' : 'crosshair';
+        canvas.style.cursor = (r && (state.place === 'house' || r.id !== state.active)) || (!r && onCompass(at)) ? 'pointer' : state.drag ? 'grabbing' : 'crosshair';
     }
 
     /** The nearest wall line to the pointer, if it's within a few pixels. */

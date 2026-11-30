@@ -13,22 +13,22 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-1954';
-import { buildDrawing, plumBranches } from './geometry.js?v=20261129-1954';
-import { Camera, Spring, Glide } from './camera.js?v=20261129-1954';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, sunNow } from './draw.js?v=20261129-1954';
-import { palette } from './style.js?v=20261129-1954';
-import { drawLabels } from './labels.js?v=20261129-1954';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-1954';
-import { posesFor } from './poses.js?v=20261129-1954';
-import { storiesFor } from './story.js?v=20261129-1954';
-import { handsOn } from './input.js?v=20261129-1954';
-import { brushwork, drawBrush, BRUSH } from './brush.js?v=20261129-1954';
-import { drawPopup } from './popups.js?v=20261129-1954';
-import { writeTitle, TITLE } from './title.js?v=20261129-1954';
-import { cueList, cue, door, play as foley } from './foley.js?v=20261129-1954';
-import { WORKS } from './works.js?v=20261129-1954';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-1954';
+import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-2007';
+import { buildDrawing, plumBranches } from './geometry.js?v=20261129-2007';
+import { Camera, Spring, Glide } from './camera.js?v=20261129-2007';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=20261129-2007';
+import { palette } from './style.js?v=20261129-2007';
+import { drawLabels } from './labels.js?v=20261129-2007';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-2007';
+import { posesFor } from './poses.js?v=20261129-2007';
+import { storiesFor } from './story.js?v=20261129-2007';
+import { handsOn } from './input.js?v=20261129-2007';
+import { brushwork, drawBrush, BRUSH } from './brush.js?v=20261129-2007';
+import { drawPopup } from './popups.js?v=20261129-2007';
+import { writeTitle, TITLE } from './title.js?v=20261129-2007';
+import { cueList, cue, door, play as foley } from './foley.js?v=20261129-2007';
+import { WORKS } from './works.js?v=20261129-2007';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-2007';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -54,7 +54,7 @@ const roomById = id => rooms.find(r => r.id === id);
 const state = {
     place: 'house', active: null, hot: null, popped: null, story: null,
     view: { x: 5, y: 3.4, zoom: 1 }, home: { x: 0, y: 0, zoom: 1 }, middle: { cx: 0.5, cy: 0.5 },
-    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null
+    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null, spunAt: null
 };
 let col = palette();
 const hotK = new Spring(0, 160, 22), dim = new Spring(0, 50, 14);
@@ -236,7 +236,7 @@ panel.querySelector('.in').addEventListener('click', stepIn);
 panel.querySelector('.back').addEventListener('click', leaveRoom);
 
 // ── The visitor's hands: pointer and keys (input.js) ───────────────────
-handsOn({ canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose, visit, leaveRoom, stepIn, pop, skipStory, wake });
+handsOn({ canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose, visit, leaveRoom, stepIn, pop, skipStory, wake, calm, foley });
 
 // ── The loop ────────────────────────────────────────────────────────────
 function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -253,7 +253,8 @@ function frame(now) {
     const T = query.has('at') ? Number(query.get('at')) : calm.matches ? 99 : (now - state.T0) / 1000;
     render(T);
     const drifting = state.drift && (now - state.drift.at) / 1000 < DRIFT.fly + DRIFT.rest;
-    raf = moving || T - LATER < 3.2 || state.story || drifting ? requestAnimationFrame(frame) : 0;
+    const spinning = state.spunAt !== null && (now - state.spunAt) / 1000 < RECENTRE.done;
+    raf = moving || T - LATER < 3.2 || state.story || drifting || spinning ? requestAnimationFrame(frame) : 0;
 }
 
 function settleAll() {
@@ -291,7 +292,9 @@ function render(clock) {
     drawPlan(g, cam, art, T, col, presence, brush && { done: clock >= brush.end });
     drawLabels(g, cam, art, T, col, presence);
     drawBrush(g, cam, brush, clock, col);
-    drawCompass(g, cam, sun, col, fade * (1 - dim.v));
+    const spun = state.spunAt === null ? null : (performance.now() - state.spunAt) / 1000;
+    if (spun !== null && spun < RECENTRE.done) drawRipple(g, cam, spun, col);
+    drawCompass(g, cam, sun, col, fade * (1 - dim.v), spun);
     if (state.story || routeK.v > 0) drawRoute(g, cam, routeOf(state.story ? state.story.r : roomById(state.active) || rooms[1]), routeK.v, col);
     const pv = popView();
     for (const r of [...rooms].sort((a, b) => pv.depth(a.x + a.w / 2, a.y + a.h / 2) - pv.depth(b.x + b.w / 2, b.y + b.h / 2))) {
