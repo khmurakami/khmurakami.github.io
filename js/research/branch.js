@@ -4,8 +4,8 @@
 // blossom at its year, white plum for a paper, red where I led it, a red bud for a patent
 // still being applied for. Geometry only, no drawing, so it can be tested without a browser.
 
-import { ME } from '../record.js?v=20261129-2233';
-import { RUNS, STROKE, PETAL, REACH, HEIGHT, SPAN, CROWN, blossoms as bloomsOf, itemsOf, nearestWood } from '../plum.js?v=20261129-2233';
+import { ME } from '../record.js?v=4d8f0e53f8';
+import { RUNS, STROKE, PETAL, REACH, HEIGHT, SPAN, CROWN, blossoms as bloomsOf, itemsOf, nearestWood } from '../plum.js?v=96393e4163';
 
 /** The painting's size, in its own units, for each way of hanging it. */
 export const SIZE = { wide: { w: 1000, h: 560 }, tall: { w: 560, h: 1000 } };

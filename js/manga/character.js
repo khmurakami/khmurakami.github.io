@@ -6,7 +6,7 @@
 // fall past the ears, the back to the nape. Where the light catches the curve of the head the
 // pen lifts: strokes from the crown stop short of the shine, strokes from the tips run up into
 // it, each at its own place, so the white left between them is the gloss.
-import { sheet, pull, show } from './ink.js';
+import { sheet, pull, show } from './ink.js?v=b6c329ddce';
 
 function rng(seed) {
     let a = (seed * 2654435761) >>> 0;

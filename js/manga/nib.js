@@ -19,7 +19,7 @@
 // Line weights come in classes (WEIGHT): a thick outer silhouette, thin lines inside it.
 //
 //   const line = ink(ctx, 'M 0 0 C 20 -30 60 -30 80 0', { pen: 'gpen', width: WEIGHT.contour, end: 'sweep' });
-import { parse, flatten, resample } from './path.js';
+import { parse, flatten, resample } from './path.js?v=58b490adaf';
 
 export const PENS = {
     // inW, outW: how long the nib takes to come down and lift off, in widths of the line.

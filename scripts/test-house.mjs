@@ -37,6 +37,18 @@ for (const w of WORKS) {
         assert.deepEqual(pngSize(w.posterTall), [390, 844], `${w.posterTall} should be 390x844`);
     });
 
+    test(`${w.title}: each poster has its lossless WebP beside it, the size the door shows (scripts/posters.py)`, () => {
+        for (const [png, size] of [[w.poster, [1440, 900]], [w.posterTall, [390, 844]]]) {
+            const webp = png.replace(/\.png$/, '.webp');
+            assert.ok(existsSync(file(webp)), `missing ${webp}: run python scripts/posters.py`);
+            const b = readFileSync(file(webp));
+            // A lossless WebP is a RIFF holding a VP8L chunk, its size packed 14 bits each after a 0x2f.
+            assert.equal(b.toString('ascii', 12, 16), 'VP8L', `${webp} should be lossless`);
+            const bits = b.readUInt32LE(21);
+            assert.deepEqual([(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1], size, `${webp} should be ${size.join('x')}`);
+        }
+    });
+
     test(`${w.title}: its page knows which room it is, so the way back out leads to it`, () => {
         const page = `${w.href}index.html`;
         assert.ok(existsSync(file(page)), `missing ${page}`);

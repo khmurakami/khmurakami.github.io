@@ -1,6 +1,6 @@
 // A study of Nib's strokes (studio/manga.html?show=nib): black hair laid in with gloss, a lock
 // of hair in line with its ink pools, a ball lit from the upper left, a fold with sharp corners.
-import { ink, fill, gloss, pools, WEIGHT } from './nib.js';
+import { ink, fill, gloss, pools, WEIGHT } from './nib.js?v=871c47ecfd';
 
 const INK = '#111111', WHITE = '#ffffff', NOTE = '#8a857b';
 const LIGHT = [-1, -1.2];   // the light comes from the upper left

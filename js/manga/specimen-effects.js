@@ -1,11 +1,11 @@
 // The manga engine's second specimen sheet (studio/manga.html?show=effects): effect lines,
 // hatching, balloons and lettering, white on black, and a page's panel guides, each on its own
 // so it can be judged by eye before it's used on a page.
-import { ink, fill, clipTo } from './nib.js';
-import { tone } from './tone.js';
-import { focusLines, speedLines, betaFlash, hatchLines, drawFocusLines, drawSpeedLines, drawBetaFlash, drawHatch, hairShine, sparkle } from './effects.js';
-import { balloon, burst, cloud, vertical, fit, drawOutline, drawCloud, drawVertical } from './balloon.js';
-import { sheet, layout, drawBorder } from './panels.js';
+import { ink, fill, clipTo } from './nib.js?v=871c47ecfd';
+import { tone } from './tone.js?v=be42b964cd';
+import { focusLines, speedLines, betaFlash, hatchLines, drawFocusLines, drawSpeedLines, drawBetaFlash, drawHatch, hairShine, sparkle } from './effects.js?v=949bb71d13';
+import { balloon, burst, cloud, vertical, fit, drawOutline, drawCloud, drawVertical } from './balloon.js?v=2fb0cab13b';
+import { sheet, layout, drawBorder } from './panels.js?v=98a41bc945';
 
 const show = new URLSearchParams(location.search).get('show');
 const cv = document.getElementById('effects');

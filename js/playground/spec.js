@@ -12,7 +12,8 @@
 // slides the plan back over it; so does the browser's Back, and a room on the card turns the plan
 // back and walks you to that room. A link to #overview opens straight onto it. Printing prints the
 // resume, plainly, with the same words as the PDF (never a phone number: that's only on the PDF).
-import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=20261129-2233';
+import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=c68d77e039';
+import { loadRecord } from '../record.js?v=4d8f0e53f8';
 
 const body = document.body, plan = document.getElementById('sheet-1'), under = document.getElementById('sheet-2');
 const spec = document.getElementById('specification'), card = document.getElementById('ov');
@@ -159,7 +160,7 @@ spec.addEventListener('pointermove', e => {
 spec.addEventListener('pointerleave', () => { card.style.transform = ''; });
 
 // ── Reading the record: the card's counts, and the resume behind it for printing ──
-fetch(new URL('data/record.json', location.href)).then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(record => {
+loadRecord().then(record => {
     O = overview(record);
     washi();
     const yearsLabel = card.querySelector('[data-l="years"]'), papersLabel = card.querySelector('[data-l="papers"]');

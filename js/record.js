@@ -56,3 +56,14 @@ export function shown(record) {
         projects: ready(record.projects).filter(p => p.public)
     };
 }
+
+/**
+ * The record itself, fetched once per page however many parts of it ask (`href` is relative to
+ * the page). Each asker gets the same promise.
+ */
+const loading = new Map();
+export function loadRecord(href = 'data/record.json') {
+    const url = new URL(href, location.href).href;
+    if (!loading.has(url)) loading.set(url, fetch(url).then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))));
+    return loading.get(url);
+}

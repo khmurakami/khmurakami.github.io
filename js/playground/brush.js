@@ -3,7 +3,7 @@
 // straightening and thinning, into one of the house's walls, and the walls take over from there.
 // Strokes are inked with the brush pen of js/manga/nib.js; their shapes are written here, in a
 // unit box per character, and laid over the house in u.
-import { ink, PENS } from '../manga/nib.js?v=20261129-1232';
+import { ink, PENS } from '../manga/nib.js?v=871c47ecfd';
 
 // A round brush: as thick whichever way it's pulled, pooling where it lands.
 const ROUND = { ...PENS.brush, hair: 1, wave: 0.06 };

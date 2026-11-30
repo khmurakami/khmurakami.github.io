@@ -14,7 +14,7 @@
 //
 // The geometry (where every line goes) is plain data, so the tests run it without a browser;
 // the draw functions ink that data with the pens.
-import { ink } from './nib.js';
+import { ink } from './nib.js?v=871c47ecfd';
 
 /** A small seeded random number generator (mulberry32): the same seed always draws the same. */
 export function rng(seed = 1) {

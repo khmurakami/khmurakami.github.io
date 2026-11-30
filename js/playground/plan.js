@@ -13,22 +13,23 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-2233';
-import { buildDrawing, plumBranches } from './geometry.js?v=20261129-2233';
-import { Camera, Spring, Glide } from './camera.js?v=20261129-2233';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=20261129-2233';
-import { palette, font } from './style.js?v=20261129-2233';
-import { drawLabels } from './labels.js?v=20261129-2233';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-2233';
-import { posesFor } from './poses.js?v=20261129-2233';
-import { storiesFor } from './story.js?v=20261129-2233';
-import { handsOn } from './input.js?v=20261129-2233';
-import { brushwork, drawBrush, BRUSH } from './brush.js?v=20261129-2233';
-import { drawPopup } from './popups.js?v=20261129-2233';
-import { writeTitle, TITLE } from './title.js?v=20261129-2233';
-import { cueList, cue, door, tap, play as foley } from './foley.js?v=20261129-2233';
-import { WORKS } from './works.js?v=20261129-2233';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-2233';
+import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=ed2c082b53';
+import { buildDrawing, plumBranches } from './geometry.js?v=3809deaee8';
+import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=1f037e0536';
+import { palette, font } from './style.js?v=c6d42ebb8e';
+import { drawLabels } from './labels.js?v=f43ff6eab5';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=233c30b252';
+import { posesFor } from './poses.js?v=aaa19e7852';
+import { storiesFor } from './story.js?v=615def98d0';
+import { handsOn } from './input.js?v=cc398d94c0';
+import { brushwork, drawBrush, BRUSH } from './brush.js?v=0f7e8f49e8';
+import { drawPopup } from './popups.js?v=7af39add12';
+import { writeTitle, TITLE } from './title.js?v=2f5a3dfd5e';
+import { cueList, cue, door, tap, play as foley } from './foley.js?v=d294de998f';
+import { WORKS } from './works.js?v=7dad0e15dd';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=96393e4163';
+import { loadRecord } from '../record.js?v=4d8f0e53f8';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -213,12 +214,24 @@ const routeK = new Glide(0);
 const lids = document.getElementById('lids');
 const posters = {};
 // The work's picture as it'll look on this screen: wide, or tall on a phone.
-const poster = w => posters[w.id] || (posters[w.id] = Object.assign(new Image(), { src: tall() && w.posterTall ? w.posterTall : w.poster, decoding: 'async' }));
+const poster = w => posters[w.id] || (posters[w.id] = picture(new Image(), tall() && w.posterTall ? w.posterTall : w.poster));
+/**
+ * Shows a poster in `img`: the lossless WebP beside it (the same pixels in about half the bytes:
+ * scripts/posters.py), or, where that can't be shown, the PNG itself.
+ */
+function picture(img, png) {
+    img.decoding = 'async';
+    img.onerror = () => { img.onerror = null; img.src = png; };
+    img.src = png.replace(/\.png$/, '.webp');
+    return img;
+}
+// The panel's picture is hidden on a tall screen (playground.css): there it isn't fetched at all.
+const panelPicture = matchMedia('(max-aspect-ratio: 10 / 11)');
 
 const paperK = new Glide(0);
 // The blossoms are my papers, from the record; until it comes, the tree has the five it always had.
 let blooms = null;
-fetch(new URL('data/record.json', location.href)).then(r => (r.ok ? r.json() : null)).then(rec => { if (rec) { blooms = bloomsOf(itemsOf(rec)); wake(); } }).catch(() => {});
+loadRecord().then(rec => { if (rec) { blooms = bloomsOf(itemsOf(rec)); wake(); } }).catch(() => {});
 const { stepIn, arriveFrom, skipStory } = storiesFor({ cam, rooms, roomById, work, state, calm, lids, routeK, paperK, dim, poster, poses,
     later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom, door });
 
@@ -240,7 +253,7 @@ function showPanel(r) {
     const img = panel.querySelector('img'), go = panel.querySelector('.in');
     img.hidden = !w; go.hidden = !w;
     go.firstChild.nodeValue = r.tree ? 'Sit by the tree ' : r.spot ? 'Sit down ' : 'Step in ';   // a tree, or a place on the veranda, has no door to step through
-    if (w) img.src = w.poster;
+    if (w && !panelPicture.matches && !img.src.includes(w.poster.replace(/\.png$/, ''))) picture(img, w.poster);
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add('open'));
     (w ? go : panel.querySelector('.back')).focus({ preventScroll: true });

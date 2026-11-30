@@ -1,8 +1,8 @@
 // The manga engine's specimen sheet (studio/manga.html): each pen at each weight, the same
 // curves in each pen, closed shapes, and the screentones from light to dark, so the engine can
 // be judged by eye before anything is drawn with it.
-import { ink, fill, clipTo } from './nib.js';
-import { tone } from './tone.js';
+import { ink, fill, clipTo } from './nib.js?v=871c47ecfd';
+import { tone } from './tone.js?v=be42b964cd';
 
 const cv = document.getElementById('sheet'), g = cv.getContext('2d');
 const show = new URLSearchParams(location.search).get('show');

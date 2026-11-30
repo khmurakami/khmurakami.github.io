@@ -20,7 +20,7 @@
 <link rel="shortcut icon" href="../favicon.ico">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../js/wayfinding.js?v=20261129-2233" data-room="engawa" data-name="Engawa"></script>
+<script src="../js/wayfinding.js?v=0fd13fe007" data-room="engawa" data-name="Engawa"></script>
 <style>
     html, body {
         margin: 0;
@@ -156,6 +156,21 @@
         .card, .controls { animation: none; opacity: 1; transform: none; }
     }
 </style>
+<!-- Modules, fetched together (written by scripts/stamp.mjs) -->
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/bake.js?v=f86c1acc3b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/base.js?v=06a0a4453c">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/camera.js?v=83bd421437">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/draw.js?v=f86c1acc3b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/frame.js?v=f86c1acc3b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/motion.js?v=f86c1acc3b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/night.js?v=f86c1acc3b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/objects.js?v=f86c1acc3b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/palette.js?v=f86c1acc3b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/state.js?v=1d5f1ef3fb">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/things.js?v=f86c1acc3b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/view.js?v=da535f88a3">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/world.js?v=f86c1acc3b">
+<!-- /Modules -->
 </head>
 <body>
     <canvas id="room" aria-hidden="true"></canvas>
@@ -175,32 +190,21 @@
         <button id="sound" type="button" aria-pressed="false">sound off</button>
     </div>
 
-    <script src="../js/painter.js?v=20261129-2233" defer></script>
-    <script src="../js/painter-clouds.js?v=20261129-2233" defer></script>
-    <script src="../js/painter-bands.js?v=20261129-2233" defer></script>
-    <script src="../js/look.js?v=20261129-2233" defer></script>
-    <script src="../js/stage.js?v=20261129-2233" defer></script>
-    <script src="../js/stack.js?v=20261129-2233" defer></script>
-    <script src="../js/layers.js?v=20261129-2233" defer></script>
-    <script src="../js/layers-paint.js?v=20261129-2233" defer></script>
-    <script src="../js/sky.js?v=20261129-2233" defer></script>
-    <script src="../js/clock.js?v=20261129-2233" defer></script>
-    <script src="../js/scene.js?v=20261129-2233" defer></script>
-    <script src="../js/pixel.js?v=20261129-2233" defer></script>
-    <script src="../js/roomtime.js?v=20261129-2233" defer></script>
-    <script src="../js/soundscape.js?v=20261129-2233" defer></script>
-    <script src="../js/site.js?v=20261129-2233" defer></script>
-    <script src="../js/links.js?v=20261129-2233" defer></script>
-    <script src="../js/terminal.js?v=20261129-2233" defer></script>
-    <script src="../js/shelf.js?v=20261129-2233" defer></script>
-    <script src="../js/crane.js?v=20261129-2233" defer></script>
-    <script type="module" src="../js/scenes/tatami-pixel/index.js?v=20261129-2233"></script>
-    <script src="../js/scenes/tatami/room.js?v=20261129-2233" defer></script>
-    <script src="../js/scenes/tatami/air.js?v=20261129-2233" defer></script>
-    <script src="../js/scenes/tatami.js?v=20261129-2233" defer></script>
-    <script src="../js/scenes/futon/room.js?v=20261129-2233" defer></script>
-    <script src="../js/scenes/futon/air.js?v=20261129-2233" defer></script>
-    <script src="../js/scenes/futon.js?v=20261129-2233" defer></script>
-    <script src="../js/main.js?v=20261129-2233" defer></script>
+    <script src="../js/painter.js?v=14b0ab4f8e" defer></script>
+    <script src="../js/stage.js?v=d78d3dbe95" defer></script>
+    <script src="../js/stack.js?v=8e13783306" defer></script>
+    <script src="../js/sky.js?v=1ea97640dc" defer></script>
+    <script src="../js/clock.js?v=1ec29ca6d4" defer></script>
+    <script src="../js/scene.js?v=b8ffe0b97c" defer></script>
+    <script src="../js/pixel.js?v=1ac654b1b9" defer></script>
+    <script src="../js/roomtime.js?v=bcf933087a" defer></script>
+    <script src="../js/soundscape.js?v=2ef213c4c8" defer></script>
+    <script src="../js/site.js?v=4c24981728" defer></script>
+    <script src="../js/links.js?v=053fa7d62e" defer></script>
+    <script src="../js/terminal.js?v=8387197421" defer></script>
+    <script src="../js/shelf.js?v=5591e785d0" defer></script>
+    <script src="../js/crane.js?v=b0a3fd08b3" defer></script>
+    <script type="module" src="../js/scenes/tatami-pixel/index.js?v=f7b425a884"></script>
+    <script src="../js/main.js?v=f803590522" defer></script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 // Night: the stars and moon, the lantern, fireflies, Tanabata, the moon rabbit, and napping.
 
-import { relight } from './bake.js?v=20261129-2233';
-import { R, Stage, TAU, clamp, lerp, rng } from './base.js?v=20261129-2233';
-import { sprite } from './camera.js?v=20261129-2233';
-import { frame, px } from './frame.js?v=20261129-2233';
-import { since } from './motion.js?v=20261129-2233';
-import { PAL } from './palette.js?v=20261129-2233';
-import { A, S, cam } from './state.js?v=20261129-2233';
-import { down, glyph, showTip } from './things.js?v=20261129-2233';
-import { glow, gustAt } from './world.js?v=20261129-2233';
+import { relight } from './bake.js?v=f86c1acc3b';
+import { R, Stage, TAU, clamp, lerp, rng } from './base.js?v=06a0a4453c';
+import { sprite } from './camera.js?v=83bd421437';
+import { frame, px } from './frame.js?v=f86c1acc3b';
+import { since } from './motion.js?v=f86c1acc3b';
+import { PAL } from './palette.js?v=f86c1acc3b';
+import { A, S, cam } from './state.js?v=1d5f1ef3fb';
+import { down, glyph, showTip } from './things.js?v=f86c1acc3b';
+import { glow, gustAt } from './world.js?v=f86c1acc3b';
 
 // ── Tanabata ─────────────────────────────────────────────────────────
 // In the first week of July a cut bamboo stands in the garden past the

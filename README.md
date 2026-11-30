@@ -149,8 +149,12 @@ in [docs/how-it-works.md](docs/how-it-works.md).
 
 - **No source file over 1,400 lines.** `npm test` checks it; split a growing
   file into modules, as the room is.
-- **Run `npm run stamp` before pushing script changes.** It puts one version on
-  every script address, so phones fetch the new code instead of a cached copy.
+- **Run `npm run stamp` before pushing script changes.** It versions every script
+  and stylesheet address by its content (and its imports'), so phones fetch only
+  what changed after a deploy, and lists each page's modules in its head so they
+  are fetched together, not a level at a time.
+- **Run `python scripts/posters.py` after drawing a poster again.** It writes the
+  lossless WebP the house shows (the same pixels in about half the bytes).
 - **Open the room through `npm run serve`,** not from disk: its modules don't
   load from `file://`.
 - Every page has a Content Security Policy: its own scripts, styles and

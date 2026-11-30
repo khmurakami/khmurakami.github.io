@@ -5,11 +5,11 @@
 //   3  The futon jolts, its tuft of hair on end: focus lines, a shout.
 //   4  The clock, in a beta flash: 4:04.
 //   5  A deadpan face over the quilt, one arm out, pointing: "404号室は、あっち。"
-import { ink, fill, clipTo } from './nib.js';
-import { tone } from './tone.js';
-import { focusLines, speedLines, betaFlash, drawFocusLines, drawSpeedLines, drawBetaFlash, hairShine } from './effects.js';
-import { balloon, burst, vertical, fit, drawOutline, drawVertical } from './balloon.js';
-import { sheet, layout, box, clipPanel, drawBorder } from './panels.js';
+import { ink, fill, clipTo } from './nib.js?v=871c47ecfd';
+import { tone } from './tone.js?v=be42b964cd';
+import { focusLines, speedLines, betaFlash, drawFocusLines, drawSpeedLines, drawBetaFlash, hairShine } from './effects.js?v=949bb71d13';
+import { balloon, burst, vertical, fit, drawOutline, drawVertical } from './balloon.js?v=2fb0cab13b';
+import { sheet, layout, box, clipPanel, drawBorder } from './panels.js?v=98a41bc945';
 
 const INK = '#111111', WHITE = '#ffffff';
 const SFX = '"Hiragino Kaku Gothic StdN", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif';

@@ -3,10 +3,10 @@
 // oldest first, and the job I'm in now is still being played. The jobs are listed again
 // under the table as plain text.
 
-import { shown } from '../record.js?v=20261129-2233';
-import { game, doraFacts } from './hands.js?v=20261129-2233';
-import { Table } from './table.js?v=20261129-2233';
-import * as sound from './sound.js?v=20261129-2233';
+import { shown } from '../record.js?v=4d8f0e53f8';
+import { game, doraFacts } from './hands.js?v=b03c9f417e';
+import { Table } from './table.js?v=49854c1244';
+import * as sound from './sound.js?v=21bddaf891';
 
 const stage = document.getElementById('stage'), card = document.getElementById('card'), nav = document.getElementById('rounds');
 const list = document.getElementById('jobs'), note = document.getElementById('dora-note'), soundBtn = document.getElementById('sound');
