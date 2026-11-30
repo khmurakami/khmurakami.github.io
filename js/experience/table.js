@@ -10,10 +10,10 @@
 //
 //   const t = new Table(stage); await t.walkIn(); await t.play(hand); t.look(0, 0)
 
-import { add, face } from './tiles.js?v=20261129-2124';
-import { plush, mood } from './pets.js?v=20261129-2124';
-import * as sound from './sound.js?v=20261129-2124';
-import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261129-2124';
+import { add, face } from './tiles.js?v=20261129-2233';
+import { plush, mood } from './pets.js?v=20261129-2233';
+import * as sound from './sound.js?v=20261129-2233';
+import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261129-2233';
 
 const CANCEL = Symbol('cancel');
 const R = 1500, FLOOR = 470, CEIL = -1150;      // the room: half its width, the floor and ceiling heights
@@ -148,10 +148,14 @@ export class Table {
     /** Moves the camera to a pose over `ms`; `bob` makes it walk. */
     move(to, ms, { bob = 0 } = {}) {
         const from = { ...this.cam };
+        // A newer move takes the camera: this one stops where it is, and never finishes (so what
+        // was waiting on it, a walk in cut short by walking out, doesn't carry on afterwards).
+        const mine = this.moving = (this.moving || 0) + 1;
         if (ms <= 0) { Object.assign(this.cam, to); this.render(); return Promise.resolve(); }
         return new Promise(done => {
             let t0;
             const step = now => {
+                if (mine !== this.moving) return;
                 t0 ??= now;
                 const k = Math.min(1, (now - t0) / ms), e = ease(k);
                 for (const key in to) this.cam[key] = from[key] + (to[key] - from[key]) * e;
@@ -164,10 +168,11 @@ export class Table {
     }
     /** Turns your head to look `yaw` right and `pitch` down, from facing the table. */
     look(yaw, pitch, ms = 600) {
-        const from = { ...this.lookAt };
+        const from = { ...this.lookAt }, mine = this.looking = (this.looking || 0) + 1;
         return new Promise(done => {
             let t0;
             const step = now => {
+                if (mine !== this.looking) return done();   // a newer turn of the head has it
                 t0 ??= now;
                 const k = ms ? Math.min(1, (now - t0) / ms) : 1, e = ease(k);
                 this.lookAt.yaw = from.yaw + (yaw - from.yaw) * e; this.lookAt.pitch = from.pitch + (pitch - from.pitch) * e;

@@ -26,10 +26,13 @@ function settle() {
     const from = { scale: String(k.lift), rotate: `1 0 0 ${k.tilt}deg`, translate: `0 ${k.drop}`, transform: `rotateZ(${k.turn}deg)` };
     const to = { scale: '1', rotate: '1 0 0 0deg', translate: '0 0', transform: 'rotateZ(0deg)', boxShadow: '0 0 0 0 rgba(20, 14, 6, 0)' };
     const a = sheet.animate([from, to], { duration: k.ms, easing: DESK.ease, fill: 'forwards' });
-    const done = () => { root.classList.remove('on-desk'); delete root.dataset.desk; a.cancel(); };
-    a.finished.then(done, done);
     // A click or a key sets it straight down.
-    const skip = () => { a.finish(); removeEventListener('pointerdown', skip, true); removeEventListener('keydown', skip, true); };
+    const skip = () => a.finish();
+    const done = () => {
+        root.classList.remove('on-desk'); delete root.dataset.desk; a.cancel();
+        removeEventListener('pointerdown', skip, true); removeEventListener('keydown', skip, true);
+    };
+    a.finished.then(done, done);
     addEventListener('pointerdown', skip, true); addEventListener('keydown', skip, true);
 }
 

@@ -8,7 +8,7 @@
 // (a paw on the table, for a discard), wow (eyes wide, a little "!"), pout (ears down, a
 // puff of cloud), sleep (eyes shut, z z z) and cheer (a happy hop).
 
-import { add } from './tiles.js?v=20261129-2124';
+import { add } from './tiles.js?v=20261129-2233';
 
 const eyes = (g, y, open = 'eye', spread = 13) => {
     for (const x of [-spread, spread]) {
@@ -89,7 +89,7 @@ export function plush(parent, kind, x, y, size = 1) {
     DRAW[kind](g);
     g.dataset.kind = kind;
     // A blink now and then, each on its own clock.
-    const blink = () => { g.classList.add('blink'); setTimeout(() => g.classList.remove('blink'), 150); setTimeout(blink, 2400 + Math.random() * 3600); };
+    const blink = () => { if (!g.isConnected) return; g.classList.add('blink'); setTimeout(() => g.classList.remove('blink'), 150); setTimeout(blink, 2400 + Math.random() * 3600); };
     setTimeout(blink, 800 + Math.random() * 2400);
     return g;
 }

@@ -1,9 +1,9 @@
 // The visitor's hands on the plan: hovering and the drafting crosshair, dragging and flinging
 // the paper, zooming with the wheel or a pinch, clicking a room, and the keys (arrows between
 // rooms, Enter in, Escape out, + and - to zoom). Part of plan.js, which hands over the house.
-import { focusBox, KEYWALK } from './draw.js?v=20261129-2124';
-import { WORKS } from './works.js?v=20261129-2124';
-import { U, HOUSE } from './house.js?v=20261129-2124';
+import { focusBox, KEYWALK } from './draw.js?v=20261129-2233';
+import { WORKS } from './works.js?v=20261129-2233';
+import { U, HOUSE } from './house.js?v=20261129-2233';
 
 /** The tour round the works: how long it stays at each (ms). */
 export const TOUR = { each: 2800 };
@@ -175,12 +175,13 @@ export function handsOn(h) {
         const stops = rooms.filter(r => r.work).sort((a, b) => a.rev.localeCompare(b.rev));
         document.body.classList.add('touring');
         stops.forEach((r, i) => touring.push(setTimeout(() => {
+            if (state.place !== 'house') { stopTour(); return; }
             walkTo(r.id);
             const w = WORKS.find(x => x.id === r.work);
             if (here) here.textContent = `${r.rev} · ${w ? w.title : r.name} · ${i + 1} / ${stops.length}`;
             if (said && w) said.textContent = `${w.title}. ${w.line}`;
         }, 300 + i * TOUR.each)));
-        touring.push(setTimeout(() => { state.hot = null; hotK.to = 0; pop(null); state.keyed = false; stopTour(); wake(); }, 300 + stops.length * TOUR.each));
+        touring.push(setTimeout(() => { if (state.place !== 'house') { stopTour(); return; } state.hot = null; hotK.to = 0; pop(null); state.keyed = false; stopTour(); wake(); }, 300 + stops.length * TOUR.each));
     }
 
     // Footfalls for a walk of `L` u: one for each print drawn (draw.js), the first one at once.

@@ -12,13 +12,13 @@
 // slides the plan back over it; so does the browser's Back, and a room on the card turns the plan
 // back and walks you to that room. A link to #overview opens straight onto it. Printing prints the
 // resume, plainly, with the same words as the PDF (never a phone number: that's only on the PDF).
-import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=20261129-2124';
+import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=20261129-2233';
 
 const body = document.body, plan = document.getElementById('sheet-1'), under = document.getElementById('sheet-2');
 const spec = document.getElementById('specification'), card = document.getElementById('ov');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const TURN = 800;   // ms for a sheet to slide aside or back, as in css/playground.css
-let on = 1, timer = 0, O = null;
+let on = 1, timer = 0, O = null, turns = 0;
 
 // ── Little tools ─────────────────────────────────────────────────────────
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -132,13 +132,14 @@ function page(d) { fi = (fi + d + O.facts.length) % O.facts.length; typed = 0; h
 card.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => page(Number(b.dataset.page))));
 
 // ── Playing it: from the moment the sheet is turned to, and only while it's up ──
-let t0 = 0, raf = 0;
+let t0 = 0, raf = 0, stampTimer = 0;
 const stamp = card.querySelector('.ov-stamp');
 function play() {
     if (!O) return;
     t0 = performance.now(); fi = 0; typed = 0;
     stamp.classList.remove('on', 'done'); void stamp.offsetWidth;
-    if (calm.matches) stamp.classList.add('done'); else setTimeout(() => stamp.classList.add('on'), 380);
+    clearTimeout(stampTimer);
+    if (calm.matches) stamp.classList.add('done'); else stampTimer = setTimeout(() => stamp.classList.add('on'), 380);
     cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
 function frame(now) {
@@ -183,6 +184,7 @@ function turn(to, { instant = false, then } = {}) {
     if (to === on) { if (then) then(); return; }
     on = to;
     clearTimeout(timer);
+    const mine = ++turns;
     const quick = instant || calm.matches;
     if (to === 2) {
         under.hidden = false;
@@ -196,7 +198,7 @@ function turn(to, { instant = false, then } = {}) {
     } else {
         plan.style.visibility = '';
         plan.classList.toggle('quick', quick);
-        requestAnimationFrame(() => requestAnimationFrame(() => plan.classList.remove('aside')));
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (mine === turns) plan.classList.remove('aside'); }));
         timer = setTimeout(() => {
             under.hidden = true;
             body.dataset.sheet = '1';

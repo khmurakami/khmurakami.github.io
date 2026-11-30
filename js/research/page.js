@@ -1,9 +1,9 @@
 // The research page: reads the record, paints the plum branch, and writes the list of
 // papers under it as plain linked text.
 
-import { ME, shown, shortList } from '../record.js?v=20261129-2124';
-import { layout } from './branch.js?v=20261129-2124';
-import { paint } from './paint.js?v=20261129-2124';
+import { ME, shown, shortList } from '../record.js?v=20261129-2233';
+import { layout } from './branch.js?v=20261129-2233';
+import { paint } from './paint.js?v=20261129-2233';
 
 const svg = document.getElementById('branch'), caption = document.getElementById('caption'), list = document.getElementById('papers');
 const legend = caption.innerHTML;
@@ -128,10 +128,14 @@ function houseView(at) {
 }
 const ease = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 /** Moves the painting's view from one viewBox to another over `ms`. */
+// Each glide is one of a kind: hung again (the phone turned) part way, the old glide lets go.
+let glides = 0;
 function glide(from, to, ms) {
+    const mine = ++glides;
     return new Promise(done => {
         let t0;
         const step = now => {
+            if (mine !== glides) return;
             t0 ??= now;
             const k = ease(Math.min(1, (now - t0) / ms));
             svg.setAttribute('viewBox', from.map((v, i) => v + (to[i] - v) * k).join(' '));
@@ -170,6 +174,6 @@ Promise.all([fetch('../data/record.json').then(r => { if (!r.ok) throw new Error
         writeList(record);
         if (root.classList.contains('paper-first')) arriveFromGarden(); else draw(!posterView);
         // Turning the phone re-hangs the scroll, finished, without painting it again.
-        tall.addEventListener('change', () => draw(false));
+        tall.addEventListener('change', () => { glides++; draw(false); });
     })
     .catch(() => { if (window.Wayfinding) window.Wayfinding.reveal(); caption.textContent = 'The painting could not be loaded. The papers are on Google Scholar.'; });

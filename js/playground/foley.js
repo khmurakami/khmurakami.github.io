@@ -8,7 +8,7 @@
 // that gesture comes while it's still drawing; later, a room's paper and its sliding door are.
 
 const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
-let ac = null, out = null, last = null;
+let ac = null, out = null, last = null, doorTap = 0;
 
 /** How loud, overall and each sound. */
 export const FOLEY = { step: 0.5, bump: 0.6, volume: 0.5, brush: 0.5, pen: 0.16, paper: 0.35, slide: 0.3, clack: 0.4, seal: 0.6 };
@@ -19,8 +19,10 @@ function wake() {
     if (ac.state === 'suspended') ac.resume();
 }
 if (typeof window !== 'undefined') {
-    const first = () => { wake(); removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); };
-    addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+    // Every gesture, not just the first: a context the browser suspended again (the page kept for
+    // Back, a phone call, a locked screen) is woken by the next one. Cheap when it's running.
+    const again = () => { if (!ac || ac.state !== 'running') wake(); };
+    addEventListener('pointerdown', again, true); addEventListener('keydown', again, true);
 }
 const ready = () => ac && ac.state === 'running';
 
@@ -135,7 +137,7 @@ export function door(len = 0.45, kind = 'fusuma') {
     if (!ready()) return;
     const D = DOORS[kind] || DOORS.fusuma, t = ac.currentTime + 0.005;
     SOUNDS.slide(ac, out, t, len, D.band, D.loud); SOUNDS[D.stop](ac, out, t + len);
-    setTimeout(() => tap(TAPS.clack), len * 1000);
+    clearTimeout(doorTap); doorTap = setTimeout(() => tap(TAPS.clack), len * 1000);
 }
 
 /**

@@ -267,6 +267,8 @@ export function storiesFor(h) {
         const { r, w, way } = state.story;
         clearLater();
         if (way === 'in') {
+            if (state.story.going) return true;   // already on its way: a second click waits with it
+            state.story.going = true;
             if (r.tree) { paperK.go(1, STORY.blink); setTimeout(() => { rememberTree(); location.href = w.href; }, STORY.blink + 30); wake(); return true; }
             lids.classList.add('closed'); setTimeout(() => (location.href = w.href), STORY.blink); return true;
         }
@@ -280,6 +282,7 @@ export function storiesFor(h) {
 
     addEventListener('pageshow', e => {
         if (!e.persisted) return;
+        try { sessionStorage.removeItem('plan-view'); } catch { /* fine */ }
         document.body.classList.remove('leaving');
         lids.classList.remove('closed'); paperK.set(0);
         state.story = null;

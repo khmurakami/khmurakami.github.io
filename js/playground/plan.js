@@ -13,22 +13,22 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-2124';
-import { buildDrawing, plumBranches } from './geometry.js?v=20261129-2124';
-import { Camera, Spring, Glide } from './camera.js?v=20261129-2124';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=20261129-2124';
-import { palette, font } from './style.js?v=20261129-2124';
-import { drawLabels } from './labels.js?v=20261129-2124';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-2124';
-import { posesFor } from './poses.js?v=20261129-2124';
-import { storiesFor } from './story.js?v=20261129-2124';
-import { handsOn } from './input.js?v=20261129-2124';
-import { brushwork, drawBrush, BRUSH } from './brush.js?v=20261129-2124';
-import { drawPopup } from './popups.js?v=20261129-2124';
-import { writeTitle, TITLE } from './title.js?v=20261129-2124';
-import { cueList, cue, door, tap, play as foley } from './foley.js?v=20261129-2124';
-import { WORKS } from './works.js?v=20261129-2124';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-2124';
+import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-2233';
+import { buildDrawing, plumBranches } from './geometry.js?v=20261129-2233';
+import { Camera, Spring, Glide } from './camera.js?v=20261129-2233';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=20261129-2233';
+import { palette, font } from './style.js?v=20261129-2233';
+import { drawLabels } from './labels.js?v=20261129-2233';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-2233';
+import { posesFor } from './poses.js?v=20261129-2233';
+import { storiesFor } from './story.js?v=20261129-2233';
+import { handsOn } from './input.js?v=20261129-2233';
+import { brushwork, drawBrush, BRUSH } from './brush.js?v=20261129-2233';
+import { drawPopup } from './popups.js?v=20261129-2233';
+import { writeTitle, TITLE } from './title.js?v=20261129-2233';
+import { cueList, cue, door, tap, play as foley } from './foley.js?v=20261129-2233';
+import { WORKS } from './works.js?v=20261129-2233';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-2233';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -174,7 +174,7 @@ function visit(id) {
         const mid = o => [o.x + o.w / 2, o.y + o.h / 2];
         state.walk = { at: performance.now(), from: null, a: mid(prev), b: mid(r) };
         door(0.4);
-        for (let i = 1; i <= 4; i++) setTimeout(() => foley('step'), 120 + i * KEYWALK.steps * 250);
+        for (let i = 1; i <= 4; i++) later(() => foley('step'), 120 + i * KEYWALK.steps * 250);
     }
     for (const o of rooms) if (o.id !== id && o.hinge.some(h => h.to > 0)) fold(o, false);
     state.popped = null; state.active = id; state.place = 'room'; state.hot = null; hotK.to = 0;
