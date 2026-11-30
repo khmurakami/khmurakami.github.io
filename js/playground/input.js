@@ -1,7 +1,7 @@
 // The visitor's hands on the plan: hovering and the drafting crosshair, dragging and flinging
 // the paper, zooming with the wheel or a pinch, clicking a room, and the keys (arrows between
 // rooms, Enter in, Escape out, + and - to zoom). Part of plan.js, which hands over the house.
-import { U } from './house.js?v=20261129-1256';
+import { U } from './house.js?v=20261129-1954';
 
 export function handsOn(h) {
     const { canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose } = h;

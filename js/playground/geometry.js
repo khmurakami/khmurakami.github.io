@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=20261129-1256';
+import { HOUSE, U, matsOf } from './house.js?v=20261129-1954';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -53,24 +53,31 @@ export function buildDrawing() {
     path([[c.x, c.y], [c.x + c.w, c.y]], 'inner', 0.7, 0.25);
     path([[c.x + 0.1, c.y + 0.5], [c.x + c.w - 0.1, c.y + 0.5]], 'hidden', 1.4, 0.3, { dash: [4, 4] });
 
-    // The shoji along the south: a light double line, then the veranda's edge.
-    path([[0, 5], [W, 5]], 'shoji', 0.8, 0.45);
-    path([[0, 5.06], [W, 5.06]], 'shoji', 0.85, 0.45);
+    // The shoji along the south: a panel to each mat's width, on two tracks. The outer ones are
+    // drawn in place; each inner one starts stacked behind its neighbour and slides shut, west to
+    // east, stopping against the next with a clack (`slide`, drawn in draw.js).
+    for (let i = 0; i < W; i++) {
+        const outer = i % 2 === 0, y = outer ? 5.06 : 5;
+        if (outer) path([[i - 0.02, y], [i + 1.02, y]], 'shoji', 0.8 + i * 0.02, 0.12);
+        else path([[i - 0.02, y], [i + 1.02, y]], 'shoji', 1.05 + (i >> 1) * 0.1, 0.42, { slide: -0.96 });
+    }
     path([[0, 6], [W, 6]], 'edge', 0.95, 0.4);
     for (let x = 0; x <= W; x += 2.5) loop(rect(x - 0.07, 5.93, 0.14, 0.14), 'post', 1.05 + x * 0.01, 0.1);
     // Floorboards: the veranda's run along it, the corridor's too.
     for (let y = 5.25; y < 6; y += 0.25) path([[0.05, y], [W - 0.05, y]], 'board', 1.15 + (y - 5) * 0.2, 0.5);
     for (let y = 0.25; y < 1; y += 0.25) path([[0.2, y], [W - 0.05, y]], 'board', 1.2 + y * 0.2, 0.5);
 
-    // Mats, room by room, one after another as if they were being laid.
+    // Mats, laid in a ripple running out from the middle of the house: each one set down whole
+    // (`lay`, drawn in draw.js), its cloth borders with it.
     rooms.forEach((r, i) => {
-        matsOf(r).forEach(([x, y, w, h], j) => {
-            loop(rect(x + 0.02, y + 0.02, w - 0.04, h - 0.04), r.work ? 'mat' : 'mat-planned', 0.95 + i * 0.12 + j * 0.05, 0.25, { room: r.id, dash: r.work ? null : [3, 4] });
+        matsOf(r).forEach(([x, y, w, h]) => {
+            const lay = { x: x + w / 2, y: y + h / 2 }, t = 0.95 + Math.hypot(lay.x - W / 2, lay.y - 3) * 0.1;
+            loop(rect(x + 0.02, y + 0.02, w - 0.04, h - 0.04), r.work ? 'mat' : 'mat-planned', t, 0.32, { room: r.id, dash: r.work ? null : [3, 4], lay });
             // The cloth border (heri) on a mat's long sides.
             if (r.work) {
                 const long = w > h ? [[[x + 0.06, y + 0.06], [x + w - 0.06, y + 0.06]], [[x + 0.06, y + h - 0.06], [x + w - 0.06, y + h - 0.06]]]
                     : [[[x + 0.06, y + 0.06], [x + 0.06, y + h - 0.06]], [[x + w - 0.06, y + 0.06], [x + w - 0.06, y + h - 0.06]]];
-                long.forEach(seg => path(seg, 'heri', 1.0 + i * 0.12 + j * 0.05, 0.2, { room: r.id }));
+                long.forEach(seg => path(seg, 'heri', t, 0.32, { room: r.id, lay }));
             }
         });
         // A planned room is hatched, like ground still to be built on.
@@ -198,6 +205,12 @@ export function buildDrawing() {
  * angular, because plum wood grows in straight runs that turn at a joint; a trunk;
  * branches out to the crown; and blossoms along them.
  */
+/** The plan's plum tree: its five branches, each out from the trunk with one turn, a blossom at its end. */
+export const plumBranches = g => [0.4, 1.7, 2.9, 4.3, 5.4].map((a, k) => {
+    const l = g.r * 0.72, mid = [g.x + Math.cos(a) * l * 0.5, g.y + Math.sin(a) * l * 0.5];
+    return { mid, end: [mid[0] + Math.cos(a + 0.5) * l * 0.5, mid[1] + Math.sin(a + 0.5) * l * 0.5], red: k === 1 };
+});
+
 export function plumTree(g, t, more) {
     const out = [], n = 9;
     const crown = Array.from({ length: n }, (_, k) => {
@@ -207,8 +220,7 @@ export function plumTree(g, t, more) {
     out.push({ pts: crown, kind: 'garden', t, d: 0.5, closed: true, more });
     out.push({ pts: circle(g.x, g.y, 0.06, 10), kind: 'garden', t: t + 0.15, d: 0.1, closed: true, more });
     // Branches: straight runs out from the trunk, each with one turn.
-    [0.4, 1.7, 2.9, 4.3, 5.4].forEach((a, k) => {
-        const l = g.r * 0.72, mid = [g.x + Math.cos(a) * l * 0.5, g.y + Math.sin(a) * l * 0.5], end = [mid[0] + Math.cos(a + 0.5) * l * 0.5, mid[1] + Math.sin(a + 0.5) * l * 0.5];
+    plumBranches(g).forEach(({ mid, end }, k) => {
         out.push({ pts: [[g.x, g.y], mid, end], kind: 'garden-fine', t: t + 0.2 + k * 0.04, d: 0.15, more });
         // One blossom red, as in the painting: the work I led.
         out.push({ pts: circle(end[0], end[1], k === 1 ? 0.08 : 0.06, 8), kind: k === 1 ? 'plum-red' : 'garden-fine', t: t + 0.4 + k * 0.05, d: 0.08, closed: true, more });

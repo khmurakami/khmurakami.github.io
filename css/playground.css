@@ -59,7 +59,7 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .tb-head p { margin: 1px 0 0; color: var(--soft); font-size: var(--tb-text); }
 .tb-head .tb-of { margin: 0 0 1px; color: var(--soft); font-size: var(--tb-of); }
 .tb-head .tb-role { margin-top: 2px; color: var(--ink); font-size: var(--tb-text); }
-.tb-field { white-space: nowrap; }   /* "human-centered AI" wraps as one, never at its hyphen */
+.tb-field, .tb-keep { white-space: nowrap; }   /* "human-centered AI" wraps as one, never at its hyphen, and "Engineer" goes with it */
 .tb-head .tb-name { color: var(--ink); }
 .tb-label { margin: 0; color: var(--soft); }
 /* The light switch on the wall, beside the owner's name: a rocker in a plate, drawn as the
@@ -108,8 +108,12 @@ body[data-place="inside"] .sheet-frame { opacity: 0; transition: opacity 0.4s; }
 .revs td:nth-child(2) { width: var(--tb-date); color: var(--soft); font-family: var(--mono); font-size: var(--tb-small); }
 .revs tr.planned td { color: var(--soft); }
 /* A revision that's a work carries the same key as its name on the plan: its letter, in paper, on a red circle. */
-.revs tr:not(.planned) td:first-child { position: relative; z-index: 0; color: var(--paper); font-weight: 600; padding-left: 0.42em; }
-.revs tr:not(.planned) td:first-child::before { content: ''; position: absolute; z-index: -1; left: 0; top: 50%; width: 1.5em; height: 1.5em; transform: translateY(-50%); border-radius: 50%; background: var(--accent); }
+/* Each key lights on the first visit (title.js sets --lit from 0 to 1): a pencil ring, then the red floods it. */
+.revs tr:not(.planned) td:first-child { position: relative; z-index: 0; color: color-mix(in oklab, var(--paper) calc(var(--lit, 1) * 100%), var(--soft)); font-weight: 600; padding-left: 0.42em; }
+.revs tr:not(.planned) td:first-child::before { content: ''; position: absolute; z-index: -1; left: 0; top: 50%; width: 1.5em; height: 1.5em; transform: translateY(-50%); border-radius: 50%;
+    background: radial-gradient(circle closest-side, var(--accent) calc(min(1, var(--lit, 1) * 1.5) * 100%), transparent calc(min(1, var(--lit, 1) * 1.5) * 100% + 0.5px));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--soft) calc((1 - var(--lit, 1)) * 100%), transparent); }
+html.tb-unwritten .revs tr:not(.planned) td:first-child::before { opacity: 0; }
 .revs a { color: inherit; text-decoration: none; }
 .revs a:hover, .revs a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .tb-foot { display: flex; justify-content: space-between; color: var(--soft); }
@@ -305,3 +309,8 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
     .spec-print a { color: inherit; text-decoration: none; }
     .spec-print .tag { font-size: 7pt; text-transform: uppercase; color: #b3342b; border: 0.6pt solid #e2b3ae; padding: 0 2pt; }
 }
+
+/* The title block, written in on the first visit (title.js): its seal and words wait for the house. */
+html.tb-unwritten .titleblock:not(.tb-2) .seal { opacity: 0; }
+html.tb-unwritten .titleblock:not(.tb-2) :is(p, h1, li, dt, dd, a, span, caption, td) { color: transparent; }
+.untyped { color: transparent; }

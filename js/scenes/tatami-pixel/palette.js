@@ -1,8 +1,8 @@
 // Palettes: one colour ramp per material, and how each season repaints them.
 
-import { Ramp } from './base.js?v=20261129-1256';
-import { px } from './frame.js?v=20261129-1256';
-import { S } from './state.js?v=20261129-1256';
+import { Ramp } from './base.js?v=20261129-1954';
+import { px } from './frame.js?v=20261129-1954';
+import { S } from './state.js?v=20261129-1954';
 
 // ── Palettes: one ramp per material, dark to light ────────────────────
 // Cobalt summer light: shadows lean indigo, lights lean cyan-white.

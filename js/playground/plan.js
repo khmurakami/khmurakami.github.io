@@ -13,19 +13,22 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-1256';
-import { buildDrawing } from './geometry.js?v=20261129-1256';
-import { Camera, Spring, Glide } from './camera.js?v=20261129-1256';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, sunNow } from './draw.js?v=20261129-1256';
-import { palette } from './style.js?v=20261129-1256';
-import { drawLabels } from './labels.js?v=20261129-1256';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-1256';
-import { posesFor } from './poses.js?v=20261129-1256';
-import { storiesFor } from './story.js?v=20261129-1256';
-import { handsOn } from './input.js?v=20261129-1256';
-import { brushwork, drawBrush } from './brush.js?v=20261129-1256';
-import { WORKS } from './works.js?v=20261129-1256';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-1256';
+import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=20261129-1954';
+import { buildDrawing, plumBranches } from './geometry.js?v=20261129-1954';
+import { Camera, Spring, Glide } from './camera.js?v=20261129-1954';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, sunNow } from './draw.js?v=20261129-1954';
+import { palette } from './style.js?v=20261129-1954';
+import { drawLabels } from './labels.js?v=20261129-1954';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=20261129-1954';
+import { posesFor } from './poses.js?v=20261129-1954';
+import { storiesFor } from './story.js?v=20261129-1954';
+import { handsOn } from './input.js?v=20261129-1954';
+import { brushwork, drawBrush, BRUSH } from './brush.js?v=20261129-1954';
+import { drawPopup } from './popups.js?v=20261129-1954';
+import { writeTitle, TITLE } from './title.js?v=20261129-1954';
+import { cueList, cue, door, play as foley } from './foley.js?v=20261129-1954';
+import { WORKS } from './works.js?v=20261129-1954';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=20261129-1954';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };
@@ -51,7 +54,7 @@ const roomById = id => rooms.find(r => r.id === id);
 const state = {
     place: 'house', active: null, hot: null, popped: null, story: null,
     view: { x: 5, y: 3.4, zoom: 1 }, home: { x: 0, y: 0, zoom: 1 }, middle: { cx: 0.5, cy: 0.5 },
-    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0
+    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null
 };
 let col = palette();
 const hotK = new Spring(0, 160, 22), dim = new Spring(0, 50, 14);
@@ -64,6 +67,8 @@ if (!drawnBefore) document.documentElement.classList.add('first-visit');
 // the rest of the drawing waits for it, starting as the walls take over.
 const brush = !drawnBefore && !calm.matches && !query.has('at') && !query.has('from') ? brushwork(art, innerHeight > innerWidth * 1.1) : null;
 const LATER = brush ? brush.end - 0.9 : 0;
+// The entrance's sounds, heard once the visitor has clicked or tapped (foley.js).
+const CUES = cueList(art, brush, BRUSH, TITLE, LATER);
 // The house draws itself in on the first visit; after that it's simply there.
 state.T0 = performance.now() + (drawnBefore ? -99000 : 250);
 
@@ -119,7 +124,7 @@ const zoneAt = (x, y) => zoneName(x, y, sheet.getBoundingClientRect(), parseFloa
 function popView() {
     const k = Math.max(0, 1 - cam.pitch.v / 0.6), s = cam.ppu * cam.zoom.v;
     const project = (x, y, z = 0) => { const q = cam.project(x, y, z); return q && [q[0] + z * k * s * 0.16, q[1] - z * k * s * 0.5]; };
-    return { project, depth: (x, y, z = 0) => cam.depth(x, y, z), near: cam.near, R: cam.R };
+    return { project, depth: (x, y, z = 0) => cam.depth(x, y, z), near: cam.near, R: cam.R, scale: s };
 }
 
 // ── Moving between places ───────────────────────────────────────────────
@@ -147,7 +152,7 @@ function pop(id) {
         if (state.place !== 'house' || id === state.popped) return;
         if (state.popped) fold(roomById(state.popped), false);
         state.popped = id;
-        if (id && !calm.matches) fold(roomById(id), true);
+        if (id && !calm.matches) { fold(roomById(id), true); foley('paper'); }
         wake();
     }, id ? MOTION.popDwell : MOTION.popDwell * 2);
 }
@@ -201,7 +206,7 @@ const paperK = new Glide(0);
 let blooms = null;
 fetch(new URL('data/record.json', location.href)).then(r => (r.ok ? r.json() : null)).then(rec => { if (rec) { blooms = bloomsOf(itemsOf(rec)); wake(); } }).catch(() => {});
 const { stepIn, arriveFrom, skipStory } = storiesFor({ cam, rooms, roomById, work, state, calm, lids, routeK, paperK, dim, poster, poses,
-    later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom });
+    later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom, door });
 
 // ── Saying where you are ────────────────────────────────────────────────
 function where(override) {
@@ -247,7 +252,8 @@ function frame(now) {
     // ?at=1.2 holds the drawing at that moment of drawing itself in, for looking at the motion frame by frame.
     const T = query.has('at') ? Number(query.get('at')) : calm.matches ? 99 : (now - state.T0) / 1000;
     render(T);
-    raf = moving || T - LATER < 3.2 || state.story ? requestAnimationFrame(frame) : 0;
+    const drifting = state.drift && (now - state.drift.at) / 1000 < DRIFT.fly + DRIFT.rest;
+    raf = moving || T - LATER < 3.2 || state.story || drifting ? requestAnimationFrame(frame) : 0;
 }
 
 function settleAll() {
@@ -259,6 +265,8 @@ function settleAll() {
 function render(clock) {
     // The drawing's own clock, and the rest of the drawing's, which waits for the brushwork.
     const T = clock - LATER;
+    writeTitle(T);
+    cue(CUES, T);
     const { w: W, h: H } = cam;
     g.clearRect(0, 0, W, H);
     // A dot every 91 cm, the mat module, faint, under everything.
@@ -290,8 +298,10 @@ function render(clock) {
         const lift = Math.max(...r.hinge.map(h => h.v));
         if (r.tree) drawTree(g, pv, r.tree, Math.min(1, lift), col, blooms);   // a tree in the garden stands up as a cut-out
         else if (!r.spot) drawStanding(g, pv, r, r.hinge.map(h => Math.max(0, h.v)), Math.max(0, r.open.v), Math.min(1, lift * 3), col);   // a place on the veranda has no walls
+        if (!state.story) drawPopup(g, pv, r, Math.min(1, lift), col);   // a work's own thing stands up with it, as the tree does
         if (state.story && state.story.r === r && !r.tree) drawDoorway(g, cam, doorOf(r), poster(state.story.w), Math.max(0, r.open.v), col);
     }
+    if (state.drift && state.place === 'house') drawDrift(g, cam, state.drift.from, (performance.now() - state.drift.at) / 1000, col, state.drift.seed);
     if (state.story && state.story.r.tree && state.story.petals) drawPetals(g, cam, state.story.r.tree, (performance.now() - state.petalsAt) / 1000, col, state.story.petals === 'toward');
     // Going to the garden's work: everything but the tree goes to paper, and the tree is left alone on it.
     if (state.story && state.story.r.tree && paperK.v > 0.001) {
@@ -307,9 +317,25 @@ const how = document.getElementById('how');
 if (how && matchMedia('(pointer: coarse)').matches) how.textContent = 'Tap · pinch';
 
 // For checks and the console.
-window.Playground = { visit, leaveRoom, stepIn, pop, skip: skipStory, get state() { return { place: state.place, active: state.active, hot: state.hot, popped: state.popped, story: state.story && state.story.way }; },
+window.Playground = { drift: (s = 0) => { state.drift = { at: performance.now() - s * 1000, from: plumBranches(plum)[0].end, seed: 1 }; wake(); }, visit, leaveRoom, stepIn, pop, skip: skipStory, cues: CUES, get state() { return { place: state.place, active: state.active, hot: state.hot, popped: state.popped, story: state.story && state.story.way }; },
     get pose() { return { ...now(), base: cam.base, C: cam.C }; },
     get tree() { return state.treeAt && { a: [state.treeAt.a[0] / cam.w, state.treeAt.a[1] / cam.h], b: [state.treeAt.b[0] / cam.w, state.treeAt.b[1] / cam.h], w: cam.w, h: cam.h }; } };
+
+// Now and then, while the house is just being looked at, a petal lets go of the plum tree.
+const plum = HOUSE.garden.find(g => g.kind === 'plum');
+function driftLater() {
+    const [a, b] = DRIFT.every;
+    setTimeout(() => {
+        const settled = (performance.now() - state.T0) / 1000 - LATER > 4;
+        if (plum && settled && !calm.matches && !query.has('at') && state.place === 'house' && !state.story && document.visibilityState === 'visible') {
+            const ends = plumBranches(plum).filter(b => !b.red);
+            state.drift = { at: performance.now(), from: ends[Math.floor(Math.random() * ends.length)].end, seed: Math.random() * 6 };
+            wake();
+        }
+        driftLater();
+    }, (a + Math.random() * (b - a)) * 1000);
+}
+driftLater();
 
 // ── Start ───────────────────────────────────────────────────────────────
 addEventListener('resize', fit);

@@ -21,7 +21,7 @@
 /** The stories for one house. Returns stepIn, arriveFrom (back from a work) and skipStory. */
 export function storiesFor(h) {
     const { cam, rooms, roomById, work, state, calm, lids, routeK, paperK, dim, poster, poses: p } = h;
-    const { later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom } = h;
+    const { later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom, door } = h;   // door: its sound (foley.js)
     const { roomPose, eyePose, cranePose, gardenPose, full, now, around, backOf, SIT, SILL, SIT_BACK } = p;
 
     // 1. The route: a dashed line draws from ENTRY along the corridor to the room's
@@ -158,7 +158,7 @@ export function storiesFor(h) {
             ...inside
         ]);
         routeK.go(1, IN.route);
-        later(() => { r.open.to = 1; }, IN.open);
+        later(() => { r.open.to = 1; door(); }, IN.open);
         later(() => lids.classList.add('closed'), w.doorway ? DOOR_IN.blink : IN.blink);
         later(() => (location.href = w.href), w.doorway ? DOOR_IN.leave : IN.leave);
         wake();
@@ -192,7 +192,7 @@ export function storiesFor(h) {
             { t: OUT.room, pose: full(room) }
         ], () => { state.story = null; cam.jump(roomPose(r)); showPanel(r); wake(); });
         later(() => lids.classList.remove('closed'), OUT.open);
-        later(() => { r.open.to = 0; }, OUT.shut);
+        later(() => { r.open.to = 0; door(); }, OUT.shut);
         later(() => { state.place = 'room'; where(); routeK.go(0, OUT.route); }, OUT.rise);
         later(() => fold(r, true, 0, roomPose(r).yaw), OUT.crane);
         where();
@@ -247,7 +247,7 @@ export function storiesFor(h) {
             { t: DOOR_OUT.room, pose: full(room) }
         ], () => { state.story = null; cam.jump(roomPose(r)); showPanel(r); wake(); });
         later(() => lids.classList.remove('closed'), DOOR_OUT.open);
-        later(() => { r.open.to = 0; }, DOOR_OUT.shut);
+        later(() => { r.open.to = 0; door(); }, DOOR_OUT.shut);
         later(() => { state.place = 'room'; where(); routeK.go(0, DOOR_OUT.route); }, DOOR_OUT.rise);
         later(() => fold(r, true, 0, roomPose(r).yaw), DOOR_OUT.crane);
         where();

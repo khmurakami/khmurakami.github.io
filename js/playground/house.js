@@ -35,6 +35,7 @@ export const HOUSE = {
         {
             // Behind the cupboard, so its door is in its west wall: you reach it through the middle room.
             id: 'experience', name: 'Experience', mats: 4.5, x: 7, y: 2, w: 3, h: 3, work: 'experience', rev: 'C', door: 'w',
+            pop: 'mahjong',   // hovered, a mahjong table and a hand of tiles stand up (popups.js)
             // A drafting room: the table against the east wall, a stool at it, the drawings rolled in a box.
             things: [
                 { kind: 'drafting', x: 9.05, y: 3.15, w: 0.8, h: 1.5 },
@@ -55,6 +56,7 @@ export const HOUSE = {
             // the plum ahead on the left. Its things, as plan symbols, are where the picture has them:
             // facing out, the radio and laptop on your right, the watermelon, the crane game, the books and the cat on your left.
             id: 'engawa', name: 'Engawa', work: 'engawa', rev: 'A', x: 2.5, y: 5, w: 2.5, h: 1, view: { x: 3.75, y: 6 },
+            pop: 'things',    // hovered, its paper crane and its cat get up (popups.js)
             things: [
                 { kind: 'cushion', x: 3.48, y: 5.3, w: 0.54, h: 0.54 },
                 { kind: 'radio', x: 2.62, y: 5.14, w: 0.3, h: 0.2 },

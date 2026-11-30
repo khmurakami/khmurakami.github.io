@@ -15,5 +15,7 @@
         try { seen = !!localStorage.getItem('plan-drawn'); } catch (e) { /* fine */ }
         document.documentElement.classList.add('on-desk');
         document.documentElement.dataset.desk = seen ? 'again' : 'first';
+        // The first time, the title block is written in once the house is drawn (title.js).
+        if (!seen) document.documentElement.classList.add('tb-unwritten');
     }
 })();

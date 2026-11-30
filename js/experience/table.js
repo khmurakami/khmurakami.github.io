@@ -10,10 +10,10 @@
 //
 //   const t = new Table(stage); await t.walkIn(); await t.play(hand); t.look(0, 0)
 
-import { add, face } from './tiles.js?v=20261129-1256';
-import { plush, mood } from './pets.js?v=20261129-1256';
-import * as sound from './sound.js?v=20261129-1256';
-import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261129-1256';
+import { add, face } from './tiles.js?v=20261129-1954';
+import { plush, mood } from './pets.js?v=20261129-1954';
+import * as sound from './sound.js?v=20261129-1954';
+import { RUNS, blossoms as bloomsOf } from '../plum.js?v=20261129-1954';
 
 const CANCEL = Symbol('cancel');
 const R = 1500, FLOOR = 470, CEIL = -1150;      // the room: half its width, the floor and ceiling heights

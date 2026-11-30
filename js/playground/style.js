@@ -37,6 +37,16 @@ export const LABEL = {
 /** How much larger the drawing's words are set at a scale of `s` px per u. */
 export const textUp = s => Math.min(LABEL.grow.most, Math.max(1, s / LABEL.grow.from));
 
+/**
+ * When the works' keys light, on the drawing's clock: A, then B, then C, each on the plan and in
+ * the title block's revisions together, once the block is written. `keyLit` says how far (0 to 1).
+ */
+export const KEYS = { order: 'ABC', at: 2.55, each: 0.17, dur: 0.2 };
+export const keyLit = (letter, T) => {
+    const i = KEYS.order.indexOf(letter);
+    return i < 0 ? 1 : Math.min(1, Math.max(0, (T - KEYS.at - i * KEYS.each) / KEYS.dur));
+};
+
 /** Eases a fraction in, quickly then slowly. */
 export const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 

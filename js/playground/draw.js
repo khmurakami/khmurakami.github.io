@@ -1,10 +1,10 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=20261129-1256';
-import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-1256';
-import { wallsOf } from './geometry.js?v=20261129-1256';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-1256';
+import { WALL_H, HOUSE } from './house.js?v=20261129-1954';
+import { STYLE, ease, textUp, MONO } from './style.js?v=20261129-1954';
+import { wallsOf } from './geometry.js?v=20261129-1954';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=20261129-1954';
 
 /** Draw part of a path: the first fraction f of its length. */
 function partial(g, cam, p, f, z = 0) {
@@ -43,18 +43,40 @@ export function drawPlan(g, cam, art, T, col, room, handover = null) {
     g.lineCap = 'square'; g.lineJoin = 'miter';
     for (const p of art.paths) {
         if (p.morph && handover && !handover.done) continue;
-        const f = p.morph && handover ? 1 : ease((T - p.t) / p.d);
+        const v = (T - p.t) / p.d;
+        let f = p.morph && handover ? 1 : ease(v), q = p, a = 1;
         if (f <= 0) continue;
+        if ((p.lay || p.slide) && v < 1.3) [q, a, f] = [settling(p, v), Math.min(1, v * 3), 1];
         const st = STYLE[p.kind];
-        g.globalAlpha = (st.alpha ?? 1) * (p.room ? room(p.room) : room(null));
+        g.globalAlpha = (st.alpha ?? 1) * a * (p.room ? room(p.room) : room(null));
         g.strokeStyle = g.fillStyle = col[st.ink];
         g.lineWidth = st.world ? Math.min(st.world * cam.ppu * z, cam.near > 0.2 ? 3 : 1e9) : st.px * Math.min(1.8, Math.sqrt(z));
         g.setLineDash(p.dash ? p.dash.map(d => d * Math.min(1.6, Math.sqrt(z))) : []);
-        partial(g, cam, p, f);
+        partial(g, cam, q, f);
         if (st.fill && f >= 1 && cam.near < 0.2) { g.closePath(); g.fill(); } else g.stroke();
     }
     g.setLineDash([]);
     g.globalAlpha = 1;
+}
+
+/**
+ * A path on its way into place, `v` of the way through its time (1.3 once settled).
+ * A mat (`lay`) is set down from a little above: it comes in larger and settles to its size.
+ * A shoji panel (`slide`) runs along its track, slowing with the friction but still moving when
+ * it meets the stop, so it knocks and gives back a hair before it rests.
+ */
+function settling(p, v) {
+    let pts;
+    if (p.lay) {
+        const s = 1 + 0.08 * Math.pow(1 - Math.min(1, v), 2);
+        pts = p.pts.map(([x, y]) => [p.lay.x + (x - p.lay.x) * s, p.lay.y + (y - p.lay.y) * s]);
+    } else {
+        const k = Math.min(1, v), r = Math.max(0, Math.min(1, (v - 1) / 0.3));
+        const off = p.slide * (1 - k) * (1 - 0.7 * k) - p.slide * 0.035 * Math.sin(Math.PI * r) * (1 - r);
+        // Kept between the end walls while it's still stacked behind its neighbour.
+        pts = p.pts.map(([x, y]) => [Math.max(0, Math.min(HOUSE.w, x + off)), y]);
+    }
+    return { ...p, pts, len: Infinity };   // drawn whole
 }
 
 /** Where the sun is now, roughly, for wherever the visitor is: azimuth from north, and height. */
@@ -269,6 +291,29 @@ export function drawPetals(g, cam, t, k, col, toward) {
         g.fillStyle = red ? col.accent : col.paper; g.fill();
         g.strokeStyle = red ? col.accent : col.ink; g.lineWidth = Math.min(1.4, 0.6 + rr * 0.02); g.stroke();
     }
+    g.restore();
+}
+
+/** How a petal drifts off the plum tree now and then (plan.js chooses when). */
+export const DRIFT = { every: [14, 28], fly: 5.5, rest: 1.4, wind: [1.15, 0.22], size: 0.05 };
+
+/**
+ * One petal drifting off the plum tree on the plan, `s` seconds after it let go of blossom
+ * `from` (in u): carried east on the breeze, swaying and turning over as it goes, then lying on
+ * the ground a moment before it's gone. Ink outline on paper, flat, like the tree.
+ */
+export function drawDrift(g, cam, from, s, col, seed = 0) {
+    const D = DRIFT, p = Math.min(1, s / D.fly);
+    if (s < 0 || s > D.fly + D.rest) return;
+    const e = 1 - Math.pow(1 - p, 1.6), sway = Math.sin(p * 10 + seed) * 0.12 * (1 - p);
+    const x = from[0] + D.wind[0] * e, y = from[1] + D.wind[1] * e + sway;
+    const c = cam.project(x, y), edge = cam.project(x + D.size, y);
+    if (!ok(c, edge)) return;
+    const r = Math.max(1.6, Math.hypot(edge[0] - c[0], edge[1] - c[1])), turn = p < 1 ? Math.abs(Math.cos(p * 9 + seed)) : 0.7;
+    g.save();
+    g.globalAlpha = Math.min(1, s * 3, (D.fly + D.rest - s) / 0.6);
+    g.beginPath(); g.ellipse(c[0], c[1], r, r * (0.3 + 0.5 * turn), p * 6 + seed, 0, Math.PI * 2);
+    g.fillStyle = col.paper; g.fill(); g.strokeStyle = col.soft; g.lineWidth = 0.8; g.stroke();
     g.restore();
 }
 

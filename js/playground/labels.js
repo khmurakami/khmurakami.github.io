@@ -2,7 +2,7 @@
 // paper, said in the shortest way needed to fit inside its room, and kept off the sheet's edge.
 // A work's name is set in full ink with its revision letter in a red circle (its key, as in the
 // title block); everything else steps back. Measures are in style.js (LABEL).
-import { LABEL, textUp, ease, font, MONO } from './style.js?v=20261129-1256';
+import { LABEL, textUp, ease, font, MONO, keyLit } from './style.js?v=20261129-1954';
 
 /**
  * The way to say a label that fits in `room` pixels: the full text at its own size first,
@@ -83,7 +83,7 @@ export function drawLabels(g, cam, art, T, col, room) {
             const keep = g.fillStyle;
             g.fillStyle = col.paper; g.fillRect(x0, y - h / 2, w, h); g.fillStyle = keep;
         }
-        if (kw && g.arc && f >= 1) drawKey(g, key, x - tw / 2 - kw + Math.round(size * LABEL.key.radius), y, size, col);
+        if (kw && g.arc && f >= 1) drawKey(g, key, x - tw / 2 - kw + Math.round(size * LABEL.key.radius), y, size, col, keyLit(key, T));
         if (l.turn) { g.save(); g.translate(x, y); g.rotate(upright(-Math.PI / 2 + cam.base)); g.fillText(text, 0, 0); g.restore(); }
         else { g.font = font(big, size); g.fillText(text, x, y); }
     }
@@ -91,10 +91,21 @@ export function drawLabels(g, cam, art, T, col, room) {
     g.globalAlpha = 1;
 }
 
-/** A work's key: its revision letter, in paper, on a red circle, beside a name set at `size` px. */
-function drawKey(g, letter, cx, cy, size, col) {
-    const keep = g.fillStyle;
-    g.fillStyle = col.accent; g.beginPath(); g.arc(cx, cy, Math.round(size * LABEL.key.radius), 0, Math.PI * 2); g.fill();
-    g.fillStyle = col.paper; g.font = `${LABEL.weight.name} ${Math.round(size * LABEL.key.letter)}px ${MONO}`; g.fillText(letter, cx, cy + 0.5);
-    g.fillStyle = keep;
+/**
+ * A work's key: its revision letter, in paper, on a red circle, beside a name set at `size` px.
+ * Until it's lit (`lit` 0 to 1) it's a ring in pencil; lighting, the red floods it from the
+ * middle, spreads a hair past the ring, and draws back to it.
+ */
+function drawKey(g, letter, cx, cy, size, col, lit = 1) {
+    const keep = g.fillStyle, keepA = g.globalAlpha, r = Math.round(size * LABEL.key.radius);
+    if (lit < 1) {
+        g.globalAlpha = keepA * (1 - lit); g.strokeStyle = col.soft; g.lineWidth = 1;
+        g.beginPath(); g.arc(cx, cy, r - 0.5, 0, Math.PI * 2); g.stroke(); g.globalAlpha = keepA;
+    }
+    if (lit > 0) {
+        const rr = r * Math.min(1, lit * 1.5) * (1 + 0.08 * Math.sin(Math.PI * lit));
+        g.fillStyle = col.accent; g.beginPath(); g.arc(cx, cy, rr, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = lit > 0.5 ? col.paper : col.soft; g.font = `${LABEL.weight.name} ${Math.round(size * LABEL.key.letter)}px ${MONO}`; g.fillText(letter, cx, cy + 0.5);
+    g.fillStyle = keep; g.globalAlpha = keepA;
 }
