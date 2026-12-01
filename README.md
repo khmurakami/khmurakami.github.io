@@ -51,7 +51,8 @@ navigation.
 ![The room on a summer morning: the door open onto rice paddies, a cat asleep on the veranda, a laptop on the futon](docs/images/room-day.png)
 
 Plain HTML, CSS and JavaScript: no framework, no build step, no bundler.
-GitHub Pages serves `main` directly, so **a push to `main` is a deploy**.
+Push directly to `main`. GitHub Actions publishes that commit to GitHub Pages
+after the portfolio tests and browser checks pass.
 
 ## What's in the room
 
@@ -193,7 +194,7 @@ What the site uses, all of it free:
 - **Studio tools:** Python with [NumPy](https://numpy.org) and
   [Pillow](https://python-pillow.org) for measuring renders; headless
   Chrome for taking pictures.
-- **Hosting:** [GitHub Pages](https://pages.github.com), straight from `main`.
+- **Hosting:** [GitHub Pages](https://pages.github.com), from `main` after the checks pass.
 
 No images, sounds or code from anywhere else are in the room: every pixel and
 every sound is made by the code in `js/`. The reference pictures used while
