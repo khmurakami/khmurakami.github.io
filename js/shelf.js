@@ -95,7 +95,7 @@
 
     // ── The window ───────────────────────────────────────────────────────
     let box = null, cv = null, g = null, hits = null, words = null, foot = null, opener = null;
-    let list = [], books = layout(list), hover = -1, chosen = -1, busy = false;
+    let list = [], books = layout(list), hover = -1, chosen = -1, busy = false, generation = 0;
     const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -170,11 +170,17 @@
         if (typeof i === 'string') i = list.findIndex(r => r.name === i);
         if (busy || i < 0 || i >= list.length) return;
         busy = true; chosen = i; hover = -1; hits.textContent = '';
-        const b = books[i], r = list[i];
+        const b = books[i], r = list[i], mine = ++generation;
         if (!reduce()) {
             // Off the shelf in three steps, then the cover, half open, open.
-            for (const by of [4, 12, 24, b.h + 1]) { drawShelf(g, books, -1, { i, by }); await sleep(70); }
-            for (const step of [0, 1]) { drawBook(g, b, step); await sleep(110); }
+            for (const by of [4, 12, 24, b.h + 1]) {
+                drawShelf(g, books, -1, { i, by }); await sleep(70);
+                if (mine !== generation) return;
+            }
+            for (const step of [0, 1]) {
+                drawBook(g, b, step); await sleep(110);
+                if (mine !== generation) return;
+            }
         }
         drawBook(g, b, 2);
         words.innerHTML = '';
@@ -198,20 +204,21 @@
     }
 
     function back() {
-        if (busy) return;
+        generation++; busy = false;
         const i = chosen;
         showShelf();
         const btn = hits.children[i];
         if (btn) btn.focus();
     }
 
-    async function load() {
+    async function load(mine) {
         if (!window.Terminal || !Terminal.repos) return;
         const got = await Terminal.repos();
-        if (!got || !got.length || chosen >= 0 || box.hidden) return;
+        if (mine !== generation || !got || !got.length || chosen >= 0 || box.hidden) return;
         list = got.slice(0, 8);
         books = layout(list);
         showShelf();
+        if (document.activeElement === box.querySelector('.bar button')) hits.firstElementChild?.focus({ preventScroll: true });
     }
 
     function open() {
@@ -222,11 +229,11 @@
         box.showModal();
         showShelf();
         (hits.querySelector('button') || box.querySelector('.bar button')).focus({ preventScroll: true });
-        if (!list.length) load();
+        if (!list.length) load(++generation);
     }
     function close() {
         if (!box || box.hidden) return;
-        box.close();
+        generation++; box.close();
         box.hidden = true; busy = false;
         if (opener && opener.focus) opener.focus();
     }

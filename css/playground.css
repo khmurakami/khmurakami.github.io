@@ -1,7 +1,7 @@
 /* The playground: the house plan. Its paper, ink and seal are in paper.css. */
 
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); touch-action: none; }
-#plan { position: fixed; inset: 0; display: block; cursor: crosshair; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); }
+#plan { position: fixed; inset: 0; display: block; cursor: crosshair; touch-action: none; }
 #plan.panning { cursor: grabbing; }
 
 /* The sheet: a drawing's border, with its zone references (numbers along the top and bottom,
@@ -180,12 +180,12 @@ html[data-desk="again"].on-desk #sheet-1 { scale: 0.985; rotate: 1 0 0 2deg; tra
     position: absolute; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; outline: none;
     scrollbar-width: thin; scrollbar-color: var(--faint) transparent;
     top: calc(var(--inner) + 1.5px); left: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px); right: calc(var(--inner) + 1.5px + var(--tb-w));
-    padding: 28px 20px; display: grid; place-items: center; perspective: 1200px;
+    padding: 28px 20px; display: flex; perspective: 1200px;
 }
 /* The card is an object on the table: it keeps its own colours in either theme, so it reads as a thing. */
 .ov {
     --ov-ink: #151412; --ov-card: #f6f4ef; --ov-red: #c63a1f; --ov-indigo: #1f3360; --ov-hinoki: #e8cf9f; --ov-lacquer: #1f1816; --ov-washi: #f2ecdf; --ov-soft: #6b665c;
-    width: min(100%, 440px); background: var(--ov-card); color: var(--ov-ink);
+    flex: none; align-self: flex-start; margin: auto; width: min(100%, 440px); background: var(--ov-card); color: var(--ov-ink);
     border: 2.5px solid var(--ov-ink); border-radius: 12px; overflow: hidden;
     display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 22px 40px -18px rgba(30, 22, 12, 0.45);
@@ -275,7 +275,7 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
 }
 
 /* A tall screen: the title block runs along the bottom. */
-@media (max-aspect-ratio: 10 / 11) {
+@media (max-aspect-ratio: 10 / 11), (vertical-viewport-segments: 2) {
     /* A narrower margin and strip; the title block runs along the bottom, inside the border. */
     :root { --edge: 6px; --strip: 12px; }
     .titleblock { left: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-left) + var(--strip) + 1.5px)); width: auto; border-left: 0; }
@@ -283,7 +283,7 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
     /* A room's panel takes the title block's place, along the bottom. */
     #room-panel { top: auto; left: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-left) + var(--strip) + 1.5px)); bottom: max(calc(var(--inner) + 1.5px), calc(env(safe-area-inset-bottom) + var(--strip) + 1.5px)); width: auto; border: 0; border-top: 1px solid var(--ink); }
     #room-panel img { display: none; }
-    body[data-place="room"] .titleblock, body[data-place="inside"] .titleblock { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    body:is([data-place="room"], [data-place="inside"]) #sheet-1 .titleblock { visibility: hidden; }
     #room-panel .actions { flex-direction: row; }
     #room-panel button { flex: 1; justify-content: center; padding: 12px; }
     /* Along the bottom there's room for who and where, not the notes; the specification says the rest. */
@@ -291,6 +291,42 @@ html.from-garden #lids i:last-child { transform: translateY(101%); }
     .tb-notes, #sheet-1 .tb-here, .tb-field { display: none; }
     :root { --tb-text: 12px; --tb-pad-y: 7px; }
     .spec { right: calc(var(--inner) + 1.5px); bottom: calc(var(--inner) + 1.5px + var(--tb-h, 120px)); padding: 18px 12px 24px; place-items: start center; }
+}
+
+/* Each column scrolls inside the frame, including on a short landscape display. */
+@media screen {
+    :root { --frame-y: calc(var(--inner) + 2px); --top-edge: max(var(--frame-y), calc(env(safe-area-inset-top) + var(--strip) + 2px)); --bottom-edge: max(var(--frame-y), calc(env(safe-area-inset-bottom) + var(--strip) + 2px)); }
+    .titleblock, #room-panel { max-height: calc(100dvh - var(--top-edge) - var(--bottom-edge)); overflow-y: auto; overscroll-behavior: contain; }
+    .titleblock :is(a, button), .ov-pager button { min-height: 24px; }
+    .titleblock a, .tb-foot button, .replay { display: inline-flex; align-items: center; }
+    .tb-contact, .tb-here { align-items: center; }
+    .lights { display: grid; place-items: center; min-width: 36px; }
+    .tb-foot { gap: 6px; flex-wrap: wrap; align-items: center; }
+    .ov-pager { gap: 2px; padding: 5px 3px; }
+    .ov-pager button { min-width: 26px; }
+    .titleblock :is(a, button):focus-visible, #room-panel button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+@media (pointer: coarse) {
+    .titleblock :is(a, button), .ov-pager button { min-height: 36px; }
+    .ov-pager button { min-width: 30px; }
+    .titleblock > * { padding-block: min(5px, var(--tb-pad-y)); }
+    .revs td { padding-block: 0; vertical-align: middle; }
+}
+@media (max-aspect-ratio: 10 / 11) {
+    #sheet-1 .titleblock { max-height: min(58dvh, calc(100dvh - var(--top-edge) - var(--bottom-edge))); }
+    #sheet-2 .titleblock { max-height: 38dvh; }
+}
+@media (max-height: 720px) and (min-aspect-ratio: 10 / 11), (horizontal-viewport-segments: 2) {
+    body:is([data-place="room"], [data-place="inside"]) #sheet-1 .titleblock { visibility: hidden; }
+    #room-panel img { max-height: 30dvh; object-fit: contain; background: var(--paper); }
+}
+@media (horizontal-viewport-segments: 2) {
+    .titleblock, #room-panel { left: auto; width: min(var(--tb-w), calc(env(viewport-segment-width 1 0) - var(--inner) - 10px)); }
+    .spec { right: calc(100% - env(viewport-segment-right 0 0)); bottom: var(--bottom-edge); padding-inline: 10px; }
+}
+@media (vertical-viewport-segments: 2) {
+    .spec { bottom: calc(100% - env(viewport-segment-bottom 0 0)); }
+    #sheet-1 .titleblock, #sheet-2 .titleblock, #room-panel { max-height: calc(env(viewport-segment-height 0 1) - var(--bottom-edge) - 4px); }
 }
 
 /* Printed, the specification is the resume: just its words, on plain paper. */

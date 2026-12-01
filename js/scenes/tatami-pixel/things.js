@@ -1,13 +1,13 @@
 // Things you can touch: declaring them, finding what a finger or mouse is on, taps and swipes.
 
-import { lanternLit } from './bake.js?v=ba4181297f';
+import { lanternLit } from './bake.js?v=be3854757e';
 import { Pixel, R, Stage, chime, clamp, lerp } from './base.js?v=06a0a4453c';
 import { crop } from './camera.js?v=0e02d3a832';
-import { BITS, burst, poke, ripple, since } from './motion.js?v=ba4181297f';
-import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=ba4181297f';
-import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=ba4181297f';
+import { BITS, burst, poke, ripple, since } from './motion.js?v=be3854757e';
+import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=be3854757e';
+import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=be3854757e';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
-import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=ba4181297f';
+import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=be3854757e';
 
 // ── Things you can touch ─────────────────────────────────────────────
 // Each is its own sprite at the room's depth, with its own outline for when
@@ -314,29 +314,36 @@ function showTip(t, cx, cy, hold) {
     if (hold) tipTimer = setTimeout(() => { tip.style.opacity = 0; if (S) S.hover = null; }, hold);
 }
 
-/** One real button per thing, out of sight, so a keyboard or a screen reader can use them too. */
+/** The same objects as buttons, available even when the artwork is covered or out of reach. */
 function accessibleThings(T) {
     let box = document.getElementById('things');
     if (!box) {
         box = document.createElement('nav');
         box.id = 'things'; box.setAttribute('aria-label', 'Things in the room');
-        Object.assign(box.style, { position: 'fixed', left: '-9999px', top: 0 });
-        document.body.appendChild(box);
+        const menu = document.createElement('details'), toggle = document.createElement('summary');
+        menu.id = 'room-objects'; toggle.textContent = 'Room objects';
+        menu.append(toggle, box); document.body.append(menu);
+        menu.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { menu.open = false; toggle.focus(); }
+        });
     }
-    box.textContent = '';
+    const existing = new Map([...box.children].map(b => [b.dataset.object, b]));
     const seen = new Set();
     for (const t of T) {
         if (t.hit) continue;
         const name = labelOf(t);
         if (seen.has(name)) continue;
         seen.add(name);
-        const b = document.createElement('button');
+        const key = t.plant ? name : t.id;
+        const b = existing.get(key) || document.createElement('button');
+        existing.delete(key); b.dataset.object = key;
         b.type = 'button'; b.textContent = name;
-        b.addEventListener('click', () => { activate(t); b.textContent = labelOf(t); });
-        b.addEventListener('focus', () => { S.hover = t; Stage.redraw(); });
-        b.addEventListener('blur', () => { if (S.hover === t) { S.hover = null; Stage.redraw(); } });
-        box.appendChild(b);
+        b.onclick = () => { activate(t); b.textContent = labelOf(t); };
+        b.onfocus = () => { S.hover = t; Stage.redraw(); };
+        b.onblur = () => { if (S.hover === t) { S.hover = null; Stage.redraw(); } };
+        if (!b.parentNode) box.appendChild(b);
     }
+    for (const b of existing.values()) b.remove();
 }
 
 // A press on a phone lights up what the finger is on before it lifts; moving

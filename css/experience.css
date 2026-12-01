@@ -5,6 +5,9 @@
 .game { position: relative; margin: 22px 0 0; display: grid; gap: 12px; }
 .rounds { display: flex; flex-wrap: wrap; gap: 6px; }
 .board { position: relative; }
+.table-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.table-controls .dora-note { position: static; max-width: 100%; }
+@media (pointer: coarse) { .game :is(.chip, .sound, .face-table, .card-nav button) { min-height: 44px; } }
 .sound { justify-self: start; }
 
 /* The chips: one per hand. The one being played is inked in; the hand still going has a red dot. */
@@ -206,7 +209,7 @@
 .card-round { margin: 0; color: var(--accent); font-size: 12px; letter-spacing: 0.04em; }
 .card h2 { margin: 6px 0 0; font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
 .card-org { margin: 3px 0 0; color: var(--soft); font-size: 13px; }
-.card-hint { margin: 14px 0 0; color: var(--soft); font-size: 12px; }
+.card.pending button { margin-top: 12px; }
 .card.pending h2, .card.pending .card-org { opacity: 0.65; }
 .yaku { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
 .yaku li { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--rule); }

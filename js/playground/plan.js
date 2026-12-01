@@ -19,7 +19,7 @@ import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
 import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=0437bc7596';
 import { palette, font } from './style.js?v=c6d42ebb8e';
 import { drawLabels } from './labels.js?v=4170270f84';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=233c30b252';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=75d7c3a936';
 import { posesFor } from './poses.js?v=aaa19e7852';
 import { storiesFor } from './story.js?v=615def98d0';
 import { handsOn } from './input.js?v=95f8ba53dd';
@@ -80,7 +80,8 @@ state.T0 = performance.now() + (drawnBefore ? -99000 : 250);
 
 // ── Fitting the drawing to the screen (sheet.js) ────────────────────────
 const EXTENT = extentOf(art, HOUSE.compass);
-const tall = () => isTall(innerWidth, innerHeight);
+const book = matchMedia('(horizontal-viewport-segments: 2)'), tabletop = matchMedia('(vertical-viewport-segments: 2)');
+const tall = () => tabletop.matches || (!book.matches && isTall(innerWidth, innerHeight));
 // Where the camera stands for each place, and the way to each door (poses.js).
 const poses = posesFor({ cam, rooms, state, calm, tall });
 const { housePose, roomPose, doorOf, routeOf, now } = poses;
@@ -98,8 +99,11 @@ function fit() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     cam.base = tall() ? -Math.PI / 2 : 0;
     cam.w = W; cam.h = H; cam.inset = inset();
-    const tb = document.querySelector('#sheet-1 .titleblock')?.getBoundingClientRect();
-    const laid = layOut(EXTENT, W, H, { inset: cam.inset, titleLeft: tb && tb.width ? tb.left : null });
+    const tb = document.querySelector('#sheet-1 .titleblock');
+    const pane = window.viewport?.segments?.[0];
+    const titleLeft = book.matches && pane ? pane.right : tb.offsetLeft;
+    const titleTop = tabletop.matches && pane ? pane.bottom : tb.offsetTop;
+    const laid = layOut(EXTENT, W, H, { inset: cam.inset, tall: tall(), titleLeft, titleTop });
     cam.ppu = laid.ppu; state.middle = laid.middle; state.home = laid.view; state.view = { ...state.home };
     cam.cx = state.middle.cx;
     cam.jump(state.place === 'house' || !state.active ? housePose() : roomPose(roomById(state.active)));
@@ -386,6 +390,8 @@ driftLater();
 
 // ── Start ───────────────────────────────────────────────────────────────
 addEventListener('resize', fit);
+book.addEventListener('change', fit);
+tabletop.addEventListener('change', fit);
 // The inks change with the system's light, or with the light switch on the wall (lights.js).
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { col = palette(); wake(); });
 addEventListener('lights', () => { col = palette(); wake(); });

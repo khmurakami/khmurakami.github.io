@@ -26,6 +26,9 @@ export async function checkAccessibility(send, read) {
     const pixels = () => read("document.querySelector('#room').toDataURL()");
     await until("window.TatamiPixel?.state() && document.querySelector('#things button')");
     assert.equal(await read("matchMedia('(prefers-reduced-motion: reduce)').matches"), true);
+    await read("document.querySelector('#room-objects summary').focus()");
+    await key('Enter');
+    assert.ok(await read("document.getElementById('room-objects').open"), 'keyboard opens the room objects');
     await read(button('lantern') + '.focus()');
     await paint();
     const before = await pixels(), lit = await read('TatamiPixel.state().lantern');

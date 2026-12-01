@@ -109,14 +109,15 @@ export class Table {
         // How much smaller the room's big surfaces are drawn: much smaller on a phone, whose
         // screen is sharper and whose browser has far less memory to give a page.
         this.k = matchMedia('(pointer: coarse)').matches || innerWidth < 760 ? 6 : 2;
-        this.kind = innerHeight > innerWidth * 1.05 ? 'tall' : 'wide';
+        this.portrait = matchMedia('(max-aspect-ratio: 20/21), (horizontal-viewport-segments: 2)');
         this.view = div(stage, 'view');
         this.world = div(this.view, 'world');
-        this.cam = { ...VIEWS[this.kind].seat };
+        this.cam = { ...VIEWS.wide.seat };
         this.lookAt = { yaw: 0, pitch: 0 };        // where you've turned your head, on top of where you sit
         this.peek = { yaw: 0, pitch: 0 };          // and a little more, toward the pointer
         this.fit();
         addEventListener('resize', () => this.fit());
+        this.portrait.addEventListener('change', () => this.fit());
         this.room();
         this.furniture();
         this.overlays();
@@ -126,9 +127,11 @@ export class Table {
 
     // ── The camera ───────────────────────────────────────────────────────
     fit() {
+        this.kind = this.portrait.matches ? 'tall' : 'wide';
         const v = VIEWS[this.kind], W = this.stage.clientWidth;
         this.view.style.width = `${v.w}px`; this.view.style.height = `${v.h}px`;
         this.view.style.perspective = `${v.p}px`;
+        this.render();
         if (document.documentElement.classList.contains('poster')) {
             // The picture the house shows through the door fills the screen, as the doorway does.
             const H = innerHeight, k = Math.max(W / v.w, H / v.h);
@@ -141,9 +144,12 @@ export class Table {
         this.stage.style.height = `${v.h * k}px`;
     }
     render() {
-        const c = this.cam, v = VIEWS[this.kind];
-        const yaw = c.yaw + this.lookAt.yaw + this.peek.yaw, pitch = Math.max(-60, Math.min(70, c.pitch + this.lookAt.pitch + this.peek.pitch));
-        this.world.style.transform = `translateZ(${v.p}px) rotateX(${-pitch}deg) rotateY(${yaw}deg) translate3d(${-c.x}px, ${-c.y}px, ${-c.z}px)`;
+        const c = this.cam, v = VIEWS[this.kind], wide = VIEWS.wide;
+        // Keep walks in one coordinate system. Reframe their current position when the device turns.
+        const progress = Math.max(0, Math.min(1, (c.z - wide.door.z) / (wide.seat.z - wide.door.z)));
+        const framed = key => c[key] + (v.door[key] - wide.door[key]) * (1 - progress) + (v.seat[key] - wide.seat[key]) * progress;
+        const yaw = c.yaw + this.lookAt.yaw + this.peek.yaw, pitch = Math.max(-60, Math.min(70, framed('pitch') + this.lookAt.pitch + this.peek.pitch));
+        this.world.style.transform = `translateZ(${v.p}px) rotateX(${-pitch}deg) rotateY(${yaw}deg) translate3d(${-c.x}px, ${-framed('y')}px, ${-framed('z')}px)`;
     }
     /** Moves the camera to a pose over `ms`; `bob` makes it walk. */
     move(to, ms, { bob = 0 } = {}) {
@@ -185,11 +191,11 @@ export class Table {
     /** Standing in the doorway, facing the table: where the house left you, and the picture it shows through the door. */
     atDoor() {
         this.lookAt = { yaw: 0, pitch: 0 }; this.peek = { yaw: 0, pitch: 0 };
-        Object.assign(this.cam, VIEWS[this.kind].door); this.render();
+        Object.assign(this.cam, VIEWS.wide.door); this.render();
     }
     /** Walking in: from the doorway, where your eyes opened, you cross to the table and sit down. */
     async walkIn({ instant = false } = {}) {
-        const v = VIEWS[this.kind];
+        const v = VIEWS.wide;
         if (instant) { Object.assign(this.cam, v.seat); this.render(); return; }
         this.atDoor();
         await new Promise(r => setTimeout(r, 350));
@@ -202,7 +208,7 @@ export class Table {
      * so the house can open your eyes there and slide the door shut. Returns how long it takes.
      */
     walkOut() {
-        const v = VIEWS[this.kind];
+        const v = VIEWS.wide;
         this.look(0, 0, 500);
         this.peek = { yaw: 0, pitch: 0 };
         this.move({ x: 0, yaw: 0, y: v.door.y + 10, z: v.seat.z + 140, pitch: v.door.pitch + 6 }, 650)
@@ -407,12 +413,11 @@ export class Table {
     // ── A hand ──────────────────────────────────────────────────────────
     async play(h, { instant = false } = {}) {
         const token = ++this.token;
-        this.instant = instant; this.playing = !instant; this.hand = h;
+        this.instant = instant; this.playing = !instant;
         tween.instant = instant;
         try { await this.run(h, token); } catch (e) { if (e !== CANCEL) throw e; return; }
         finally { if (token === this.token) { this.playing = false; tween.instant = false; } }
     }
-    skip() { if (!this.playing || !this.hand) return; this.play(this.hand, { instant: true }).then(() => this.done && this.done(this.hand)); }
 
     thirteen(h) {
         const all = [...h.sets.flat(), ...h.pair];
@@ -541,16 +546,22 @@ export class Table {
     }
 
     // ── The seat draw ───────────────────────────────────────────────────
-    async seat() {
+    async seat({ instant = false } = {}) {
         const token = ++this.token;
-        this.clear(); this.playing = true; this.hand = null;
+        this.clear(); this.instant = instant; this.playing = !instant;
+        tween.instant = instant;
         this.setRound({ jp: '席', en: 'the seat draw', honba: 0 });
         const winds = ['z1', 'z2', 'z3', 'z4'], to = [{ x: 0, z: 200, ry: 0 }, { x: 200, z: 0, ry: 90 }, { x: 0, z: -200, ry: 180 }, { x: -200, z: 0, ry: -90 }];
         const gs = winds.map((t, i) => {
             const g = tile3(this.layer, t, TILE, { down: true, cls: 'wind' });
+            if (instant) {
+                g.setFace(t); place(g, { ...to[i], y: -TILE.d / 2, rx: 90 });
+                return g;
+            }
             place(g, { x: -66 + i * 44, y: -TILE.d / 2, z: 40, rx: -90 });
             return g;
         });
+        if (instant) { gs[0].classList.add('glow'); tween.instant = false; return; }
         try {
             await this.wait(400, token);
             for (let i = 0; i < 4; i++) {

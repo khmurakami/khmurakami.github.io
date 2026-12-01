@@ -1,10 +1,10 @@
 // Drawing the things each frame, with what they give off: notes, hearts, the laptop screen.
 
 import { Stage, TAU, rng } from './base.js?v=06a0a4453c';
-import { bent, bits, pose, since } from './motion.js?v=ba4181297f';
-import { wake } from './night.js?v=ba4181297f';
+import { bent, bits, pose, since } from './motion.js?v=be3854757e';
+import { wake } from './night.js?v=be3854757e';
 import { S } from './state.js?v=1d5f1ef3fb';
-import { glyph } from './things.js?v=ba4181297f';
+import { glyph } from './things.js?v=be3854757e';
 
 /** The things and what they give off: notes, hearts, z's, the laptop's screen, and now and then a sparkle. */
 function drawThings(o, t) {

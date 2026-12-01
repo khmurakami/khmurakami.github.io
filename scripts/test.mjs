@@ -46,6 +46,7 @@ const FAST = {
 };
 const room = part => [`the room in a browser: ${part}`, [process.execPath, [join(here, 'check-things.mjs'), `--only=${part}`, '--timeout=90']], 120];
 const BROWSER = {
+    responsive: ['landscape controls, rotation and folded viewports', [process.execPath, [join(here, 'check-things.mjs'), '--only=responsive', '--timeout=90']], 120],
     resources: ['resource lifetimes across the public pages', [process.execPath, [join(here, 'check-things.mjs'), '--only=resources', '--timeout=90']], 120]
 };
 

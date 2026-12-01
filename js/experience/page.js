@@ -5,7 +5,7 @@
 
 import { shown } from '../record.js?v=0c10b60b89';
 import { game, doraFacts } from './hands.js?v=d3298bca44';
-import { Table } from './table.js?v=0fff73a2a7';
+import { Table } from './table.js?v=8f5fc894d8';
 import * as sound from './sound.js?v=21bddaf891';
 
 const stage = document.getElementById('stage'), card = document.getElementById('card'), nav = document.getElementById('rounds');
@@ -30,7 +30,7 @@ function writeList(record) {
     }));
 }
 
-let G, table, at = -1, facts = [], factAt = 0;
+let G, table, at = -1, facts = [], factAt = 0, sequence = 0;
 const scenes = () => [G.seat ? { seat: true, ...G.seat } : null, ...G.hands].filter(Boolean);
 
 /** The chips along the top: one per hand, to jump to it. */
@@ -55,7 +55,11 @@ function writeCard(s, done) {
     }
     card.replaceChildren(...head);
     card.classList.toggle('pending', !done);
-    if (!done) { card.append(el('p', 'Tap the table to skip ahead.', 'card-hint')); return; }
+    if (!done) {
+        const skip = el('button', 'Skip to result', 'sound');
+        skip.type = 'button'; skip.addEventListener('click', () => table.skip());
+        card.append(skip); return;
+    }
     if (s.seat) {
         card.append(el('p', 'Where I sat down at the table. I drew 東, east, so I deal first.', 'story'));
     } else {
@@ -92,27 +96,36 @@ function writeCard(s, done) {
 }
 
 /** Plays scene `i`: the seat draw or a hand. */
-async function go(i) {
+async function go(i, instant = matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!G) return;
     const all = scenes();
     at = Math.max(0, Math.min(all.length - 1, i));
     [...nav.children].forEach((b, k) => b.setAttribute('aria-current', k === at ? 'step' : 'false'));
-    const s = all[at], mine = at;
+    const s = all[at], mine = ++sequence;
+    const fromCard = card.contains(document.activeElement);
     writeCard(s, false);
-    const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (s.seat) await table.seat(); else await table.play(s, { instant });
-    if (mine === at) writeCard(s, true);
+    if (fromCard) card.querySelector('button').focus({ preventScroll: true });
+    if (s.seat) await table.seat({ instant }); else await table.play(s, { instant });
+    if (mine === sequence) {
+        const restore = card.contains(document.activeElement);
+        writeCard(s, true);
+        if (restore) card.querySelector('.again').focus({ preventScroll: true });
+    }
 }
 
 // ── The dora tile: turn it over for a little fact ────────────────────────
 const DORA = ['z5', 'z6', 'z7', 'p0', 's0', 'm0', 's1', 'z1'];
-async function turnDora() {
+async function turnDora(event) {
+    if (!facts.length) return;
+    const button = event.currentTarget === document.getElementById('turn-dora');
     const fact = facts[factAt % facts.length], t = DORA[factAt % DORA.length];
     factAt++;
     await table.turnDora(t);
+    (button ? document.querySelector('.table-controls') : stage.parentElement).append(note);
     note.textContent = fact;
     note.hidden = false;
     const d = table.dora.getBoundingClientRect(), box = stage.parentElement.getBoundingClientRect();
-    note.style.left = `${Math.min(box.width - 220, Math.max(0, d.left - box.left - 100))}px`;
+    note.style.left = `${Math.max(0, Math.min(box.width - note.offsetWidth, d.left - box.left - 100))}px`;
     note.style.top = `${d.bottom - box.top + 10}px`;
     note.classList.remove('in'); void note.offsetWidth; note.classList.add('in');
     // It folds away again after a while, so the table can be seen.
@@ -137,9 +150,10 @@ if (posterView) document.documentElement.classList.add('poster');
 // The house walked you to the doorway and you blinked: the room is set before your eyes open on it,
 // from the same doorway the house's picture showed.
 table = new Table(stage);
-table.done = () => writeCard(scenes()[at], true);
+table.skip = () => { if (table.playing) go(at, true); };
 table.dora.addEventListener('click', turnDora);
-table.dora.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turnDora(); } });
+table.dora.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turnDora(e); } });
+document.getElementById('turn-dora').addEventListener('click', turnDora);
 table.atDoor();
 const eyes = window.Wayfinding ? window.Wayfinding.open() : Promise.resolve();
 // Leaving, you get up and step back to the doorway before you blink; the house opens your eyes there.

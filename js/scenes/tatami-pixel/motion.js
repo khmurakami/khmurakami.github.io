@@ -1,7 +1,7 @@
 // Motion: how things answer a touch, bits that fly off, and rings on the paddies.
 
 import { Pixel, R, Stage, clamp } from './base.js?v=06a0a4453c';
-import { onPlane } from './objects.js?v=ba4181297f';
+import { onPlane } from './objects.js?v=be3854757e';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
 
 // ── Motion: how things answer a touch ────────────────────────────────

@@ -59,11 +59,37 @@ figcaption .led { color: var(--accent); }
 
 /* Ways out of the house, at the foot of the sheet. */
 .foot { display: flex; gap: 20px; margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--rule); }
-.foot a { text-decoration: none; color: var(--soft); }
+.foot a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; color: var(--soft); }
 .foot a:hover, .foot a:focus-visible { color: var(--ink); }
 
 @media (max-width: 560px) {
     .head { padding-right: 118px; }
     .wayfinding { width: 108px; padding: 6px 7px 5px; font-size: 8.5px; }
     .head p { font-size: 12px; }
+}
+@media (max-width: 560px), (max-height: 480px) {
+    .wayfinding { position: absolute; }
+}
+@media (max-width: 380px) {
+    body { padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); }
+    .head { gap: 8px; padding-right: 100px; align-items: flex-start; }
+    .wayfinding { width: 94px; }
+}
+@media (horizontal-viewport-segments: 2) {
+    html:not(.poster) body { max-width: none; padding-inline: 16px; }
+    html:not(.poster) main { display: grid; grid-template-columns: calc(env(viewport-segment-width 0 0) - 32px) minmax(0, 1fr); column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 32px); }
+    html:not(.poster) main > * { min-width: 0; }
+    .head { max-width: calc(env(viewport-segment-width 0 0) - 32px); padding-right: 0; }
+    .wayfinding { position: absolute; width: 100px; }
+    html:not(.poster) main > section { margin-top: 55px; }
+}
+@media (vertical-viewport-segments: 2) {
+    html:not(.poster) body { height: 100dvh; max-width: none; padding: 0 16px; display: grid;
+        grid-template-rows: env(viewport-segment-height 0 0) calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)) minmax(0,1fr) auto; }
+    html:not(.poster) main { display: contents; }
+    html:not(.poster) .head { grid-row: 1; grid-column: 1; align-self: start; padding-top: 12px; }
+    html:not(.poster) main > figure { grid-row: 1; grid-column: 1; margin: 90px 0 4px; min-height: 0; overflow: auto; }
+    html:not(.poster) main > section { grid-row: 3; margin: 0; padding-block: 10px; overflow: auto; }
+    html:not(.poster) .foot { grid-row: 4; margin: 0; padding-block: 1px; }
+    .wayfinding { width: 100px; }
 }

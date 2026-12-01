@@ -50,10 +50,10 @@ delete modeOpts.sky; delete modeOpts.elevation;
 
 const pile = baked ? { bounds: baked.manifest.recipe.bounds } : Stack.pile(Stack.shapes[shapeName](seed, shapeOpts));
 const c = document.getElementById('c');
-const dpr = Math.min(devicePixelRatio || 1, 2);
-let W, H, g;
+let W, H, g, dpr;
 function resize() {
     W = innerWidth; H = innerHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2);
     c.width = W * dpr; c.height = H * dpr;
     g = c.getContext('2d');
 }
@@ -102,17 +102,31 @@ window.stackStudio = { pile, frame, view: baked?.view || pile._views?.values().n
     query: q.toString(), readyMs: window.performance?.now() };
 if (document.documentElement) document.documentElement.dataset.ready = 'true';
 
+globalThis.addEventListener?.('resize', () => { resize(); frame(); });
 if (!q.has('still')) {
     let drag = null;
-    c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, theta, phi }; c.setPointerCapture(e.pointerId); });
+    c.tabIndex = 0;
+    c.setAttribute('aria-label', 'Cloud study. Drag or use the arrow keys to turn and tilt the cloud.');
+    c.addEventListener('pointerdown', e => {
+        if (drag || e.button !== 0) return;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, theta, phi };
+        c.setPointerCapture(e.pointerId);
+    });
     c.addEventListener('pointermove', e => {
-        if (!drag) return;
+        if (drag?.id !== e.pointerId) return;
         theta = drag.theta + (e.clientX - drag.x) * 0.01;
         phi = Math.max(0, Math.min(1.4, drag.phi + (e.clientY - drag.y) * 0.005));
         requestAnimationFrame(frame);
     });
-    c.addEventListener('pointerup', () => { drag = null; });
-    addEventListener('resize', () => { resize(); frame(); });
+    const end = e => { if (drag?.id === e.pointerId) drag = null; };
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(event, end);
+    c.addEventListener('keydown', e => {
+        const delta = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key];
+        if (!delta) return;
+        e.preventDefault();
+        theta += delta[0]; phi = Math.max(0, Math.min(1.4, phi + delta[1]));
+        frame();
+    });
     if (spin) {
         let last = performance.now();
         (function tick(now) {

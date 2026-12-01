@@ -77,11 +77,14 @@ figcaption > .hint:first-child { display: block; margin-bottom: 4px; }
 .papers h2 { margin: 0 0 6px; color: var(--soft); font-weight: 400; }
 .papers ol { list-style: none; margin: 0; padding: 0; }
 .papers li { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--rule); }
-.papers li a { font-weight: 500; text-decoration: none; }
+.papers li a { display: flex; align-items: center; min-height: 32px; font-weight: 500; text-decoration: none; }
 .papers li a:hover, .papers li a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .papers .who, .papers .where { color: var(--soft); font-size: 13px; }
 .papers .who b { color: var(--ink); font-weight: 500; }
 .papers .led { color: var(--accent); }
+.tag.open { z-index: 7; }
+.tag-row :is(a, button) { min-height: 36px; }
+@media (pointer: coarse) { .tag-close { width: 44px; } .tag-row :is(a, button) { min-height: 44px; } }
 
 
 @media (max-width: 560px) {

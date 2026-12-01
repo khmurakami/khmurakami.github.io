@@ -2,10 +2,8 @@ const P = window.Painter;
 const q = new URLSearchParams(location.search);
 const seed = Number(q.get('seed') || 14);
 const c = document.getElementById('c');
-const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-c.width = W * dpr; c.height = H * dpr;
+let W, H, dpr;
 const g = c.getContext('2d');
-g.scale(dpr, dpr);
 
 let sky = function (stops) {
     const sg = g.createLinearGradient(0, 0, 0, H);
@@ -130,6 +128,15 @@ if (MASK) {
 }
 
 const engineName = ENGINES[q.get('engine')] ? q.get('engine') : 'kirie';
-const t0 = performance.now();
-ENGINES[engineName](P.rng(seed));
-document.title = `Cloud study: ${engineName} (${Math.round(performance.now() - t0)} ms)`;
+function paintCloud() {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    if (W === c.clientWidth && H === c.clientHeight && dpr === ratio) return;
+    W = c.clientWidth; H = c.clientHeight; dpr = ratio;
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const t0 = performance.now();
+    ENGINES[engineName](P.rng(seed));
+    document.title = `Cloud study: ${engineName} (${Math.round(performance.now() - t0)} ms)`;
+}
+paintCloud();
+new ResizeObserver(paintCloud).observe(c);

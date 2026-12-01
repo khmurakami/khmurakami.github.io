@@ -24,6 +24,7 @@ import { killTree, sandboxArgs } from './headless-profile.mjs';
 import { serve } from './serve.mjs';
 import { checkAccessibility } from './check-accessibility.mjs';
 import { checkResources } from './check-resources.mjs';
+import { checkResponsive } from './check-responsive.mjs';
 
 const size = process.argv.find(a => /^\d+x\d+$/.test(a)) || '1440x900';
 const [W, H] = size.split('x').map(Number);
@@ -105,6 +106,7 @@ async function check(SITE, port, ws) {
     const opt = name => { const a = process.argv.find(x => x.startsWith(`--${name}=`)); return a ? Number(a.split('=')[1]) : null; };
     await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: opt('dpr') || 1, mobile: phone });
     if (onlyArg === '--only=resources') return checkResources(send, SITE);
+    if (onlyArg === '--only=responsive') return checkResponsive(send, SITE);
     if (opt('cpu')) await send('Emulation.setCPUThrottlingRate', { rate: opt('cpu') });
     // --calm: as for a visitor who asks for reduced motion.
     const accessibility = onlyArg === '--only=accessibility';

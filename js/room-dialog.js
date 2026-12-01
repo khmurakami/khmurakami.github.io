@@ -1,4 +1,15 @@
 // The room overlays share the browser's modal focus and background-inert behavior.
+if (window.visualViewport) {
+    const fitKeyboard = () => {
+        const vp = window.visualViewport;
+        if (vp.scale !== 1) return;
+        document.documentElement.style.setProperty('--room-visible-height', `${vp.height}px`);
+        document.documentElement.style.setProperty('--room-visible-top', `${vp.offsetTop}px`);
+    };
+    visualViewport.addEventListener('resize', fitKeyboard);
+    visualViewport.addEventListener('scroll', fitKeyboard);
+    fitKeyboard();
+}
 window.createRoomDialog = function (id, label, cancel) {
     const dialog = document.createElement('dialog');
     dialog.id = id;

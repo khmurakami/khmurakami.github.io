@@ -25,13 +25,13 @@
 <script src="../js/wayfinding.js?v=0fd13fe007" data-room="experience" data-name="Experience" data-wake="lids"></script>
 <script src="../js/theme.js?v=0c377ef9b5"></script>
 <link rel="stylesheet" href="../css/paper.css?v=dbc8b07c82">
-<link rel="stylesheet" href="../css/work.css?v=704ffa68f5">
-<link rel="stylesheet" href="../css/experience.css?v=8ed5433828">
+<link rel="stylesheet" href="../css/work.css?v=e919dd8bc1">
+<link rel="stylesheet" href="../css/experience.css?v=22cc1a6028">
 <!-- Modules, fetched together (written by scripts/stamp.mjs) -->
 <link rel="modulepreload" href="../js/experience/hands.js?v=d3298bca44">
 <link rel="modulepreload" href="../js/experience/pets.js?v=17aa29d8b1">
 <link rel="modulepreload" href="../js/experience/sound.js?v=21bddaf891">
-<link rel="modulepreload" href="../js/experience/table.js?v=0fff73a2a7">
+<link rel="modulepreload" href="../js/experience/table.js?v=8f5fc894d8">
 <link rel="modulepreload" href="../js/experience/tiles.js?v=3443562524">
 <link rel="modulepreload" href="../js/plum.js?v=be462d8a49">
 <link rel="modulepreload" href="../js/record.js?v=0c10b60b89">
@@ -51,11 +51,11 @@
         <figure class="game">
             <nav id="rounds" class="rounds" aria-label="The hands"></nav>
             <div class="board">
-                <div id="stage" class="stage" role="img" aria-label="A tatami room with a mahjong table, seen from my seat: three plushes from the crane game are playing, a cat, a moon rabbit and a daruma. Each job is a hand, played from the deal to the win; the job I'm in now is still being played. Drag to look around the room. The same jobs are listed below."></div>
+                <div id="stage" class="stage" role="group" aria-label="A tatami room with a mahjong table, seen from my seat: three plushes from the crane game are playing, a cat, a moon rabbit and a daruma. Each job is a hand, played from the deal to the win; the job I'm in now is still being played. Drag to look around the room. The same jobs are listed below."></div>
                 <p id="dora-note" class="dora-note" role="status" hidden></p>
             </div>
+            <div class="table-controls"><button type="button" id="turn-dora" class="sound mono">Turn bonus tile</button><button type="button" id="sound" class="sound mono" aria-pressed="true">♪ sound on</button></div>
             <section id="card" class="card" aria-live="polite"></section>
-            <button type="button" id="sound" class="sound mono" aria-pressed="true">♪ sound on</button>
         </figure>
 
         <section class="jobs" aria-labelledby="jobs-title">
@@ -69,6 +69,6 @@
         <a href="https://github.com/khmurakami" rel="noopener noreferrer">GitHub ↗</a>
     </footer>
 
-    <script type="module" src="../js/experience/page.js?v=8a18b5e657"></script>
+    <script type="module" src="../js/experience/page.js?v=3b59787533"></script>
 </body>
 </html>

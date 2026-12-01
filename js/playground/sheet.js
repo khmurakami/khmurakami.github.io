@@ -9,9 +9,8 @@ import { LABEL, textUp } from './style.js?v=c6d42ebb8e';
 
 export const SHEET = {
     tall: 1.1,                       // a screen is tall when it's more than this times as high as wide
-    // A tall screen: the share of its width and height the plan may take, where its middle sits,
-    // and how far (in u) the plan is lifted toward the top.
-    phone: { fill: [0.92, 0.66], middle: { cx: 0.5, cy: 0.38 }, lift: 0.3 },
+    // A tall screen: the width the rotated plan may take and how far to lift it in drawing units.
+    phone: { width: 0.92, lift: 0.3 },
     gap: 12,                         // clear paper (px) between the drawing and the sheet's border
     titleGap: 10,                    // and between the drawing and the title block
     // Room for a word beyond its anchor, in the small words' size, kept only on a side where a
@@ -48,12 +47,13 @@ export function extentOf(art, compass) {
  * screen. Returns { ppu (px per u), middle (the drawing's middle, as shares of the screen),
  * view (the point in u at that middle) }.
  */
-export function layOut(e, w, h, { inset = 0, titleLeft = null } = {}) {
+export function layOut(e, w, h, { inset = 0, titleLeft = null, titleTop = null, tall = isTall(w, h) } = {}) {
     const bw = e.x1 - e.x0, bh = e.y1 - e.y0, cx = (e.x0 + e.x1) / 2, cy = (e.y0 + e.y1) / 2;
-    if (isTall(w, h)) {
+    if (tall) {
         // On its side: the plan's length runs down the screen.
-        const ppu = Math.min((w * SHEET.phone.fill[0]) / bh, (h * SHEET.phone.fill[1]) / bw);
-        return { ppu, middle: { ...SHEET.phone.middle }, view: { x: cx, y: cy - SHEET.phone.lift, zoom: 1 } };
+        const top = inset + SHEET.gap, bottom = (titleTop ?? h * 0.76) - SHEET.titleGap;
+        const ppu = Math.min((w - 2 * inset) * SHEET.phone.width / bh, Math.max(1, bottom - top) / bw);
+        return { ppu, middle: { cx: 0.5, cy: (top + bottom) / (2 * h) }, view: { x: cx, y: cy - SHEET.phone.lift, zoom: 1 } };
     }
     const left = inset + SHEET.gap, top = inset + SHEET.gap, bottom = h - inset - SHEET.gap;
     const right = (titleLeft ?? w - inset) - SHEET.titleGap;

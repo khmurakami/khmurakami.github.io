@@ -9,7 +9,7 @@ const svg = document.getElementById('branch'), caption = document.getElementById
 const legend = caption.innerHTML;
 const tag = document.getElementById('tag'), figure = svg.closest('figure');
 // A tall screen hangs the painting as a hanging scroll; a wide one as a handscroll.
-const tall = matchMedia('(max-aspect-ratio: 4/5)');
+const tall = matchMedia('(max-aspect-ratio: 4/5), (horizontal-viewport-segments: 2)');
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const roleText = b => (b.role === 'first author' || b.role === 'first inventor' ? b.role : '');
@@ -49,7 +49,7 @@ function pick(b, at) {
 /** Beside the blossom: to its right if there's room, else its left; under it on a narrow screen. */
 function place(at) {
     const f = figure.getBoundingClientRect(), r = at.querySelector('.bloom').getBoundingClientRect();
-    const cx = r.left + r.width / 2 - f.left, cy = r.top + r.height / 2 - f.top, reach = r.width / 2 + 14;
+    const cx = r.left + r.width / 2 - f.left + figure.scrollLeft, cy = r.top + r.height / 2 - f.top + figure.scrollTop, reach = r.width / 2 + 14;
     const w = tag.offsetWidth, h = tag.offsetHeight;
     let side, x, y;
     if (f.width < 560) {
@@ -61,6 +61,8 @@ function place(at) {
         x = side === 'right' ? cx + reach : cx - reach - w;
         y = Math.max(0, Math.min(f.height - h, cy - h / 2));
     }
+    x = Math.max(0, Math.min(f.width - w, x));
+    y = Math.max(0, y);
     tag.dataset.side = side;
     tag.style.left = `${x}px`; tag.style.top = `${y}px`;
     // Where along its edge the line of ink to the blossom meets it.
