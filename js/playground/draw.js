@@ -4,7 +4,7 @@
 import { WALL_H, HOUSE } from './house.js?v=ed2c082b53';
 import { STYLE, ease, textUp, MONO } from './style.js?v=c6d42ebb8e';
 import { wallsOf } from './geometry.js?v=3809deaee8';
-import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=6e32652f16';
+import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=be462d8a49';
 
 /** Draw part of a path: the first fraction f of its length. */
 function partial(g, cam, p, f, z = 0) {

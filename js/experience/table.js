@@ -13,7 +13,7 @@
 import { add, face } from './tiles.js?v=3443562524';
 import { plush, mood } from './pets.js?v=17aa29d8b1';
 import * as sound from './sound.js?v=21bddaf891';
-import { RUNS, blossoms as bloomsOf } from '../plum.js?v=6e32652f16';
+import { RUNS, blossoms as bloomsOf } from '../plum.js?v=be462d8a49';
 
 const CANCEL = Symbol('cancel');
 const R = 1500, FLOOR = 470, CEIL = -1150;      // the room: half its width, the floor and ceiling heights

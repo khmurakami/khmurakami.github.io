@@ -3,9 +3,9 @@
 // oldest first, and the job I'm in now is still being played. The jobs are listed again
 // under the table as plain text.
 
-import { shown } from '../record.js?v=7610c107cd';
-import { game, doraFacts } from './hands.js?v=99b8f6306c';
-import { Table } from './table.js?v=9edf20c084';
+import { shown } from '../record.js?v=0c10b60b89';
+import { game, doraFacts } from './hands.js?v=d3298bca44';
+import { Table } from './table.js?v=0fff73a2a7';
 import * as sound from './sound.js?v=21bddaf891';
 
 const stage = document.getElementById('stage'), card = document.getElementById('card'), nav = document.getElementById('rounds');

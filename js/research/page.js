@@ -1,9 +1,9 @@
 // The research page: reads the record, paints the plum branch, and writes the list of
 // papers under it as plain linked text.
 
-import { ME, shown, shortList } from '../record.js?v=7610c107cd';
-import { layout } from './branch.js?v=6d9200fbbc';
-import { paint } from './paint.js?v=06b8a1d864';
+import { ME, shown, shortList } from '../record.js?v=0c10b60b89';
+import { layout } from './branch.js?v=3feb80aa7c';
+import { paint } from './paint.js?v=475aa0b7a9';
 
 const svg = document.getElementById('branch'), caption = document.getElementById('caption'), list = document.getElementById('papers');
 const legend = caption.innerHTML;

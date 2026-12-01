@@ -7,6 +7,7 @@
  *   node scripts/test.mjs stack sky       # just these parts
  *   node scripts/test.mjs --list          # what parts there are
  *   node scripts/test.mjs room:terminal   # one part of the room in a real browser (slow, opt-in)
+ *   node scripts/test.mjs resources       # page redraws, listeners and frozen room effects in Chromium
  *
  * The fast parts need no browser. The room:* parts start headless Chrome and
  * are never run unless named: room:pointer, room:usagi, room:things, room:sound,
@@ -44,19 +45,23 @@ const FAST = {
     headless: ['the headless browser supervisor', node('test-headless.mjs'), 30],
 };
 const room = part => [`the room in a browser: ${part}`, [process.execPath, [join(here, 'check-things.mjs'), `--only=${part}`, '--timeout=90']], 120];
+const BROWSER = {
+    resources: ['resource lifetimes across the public pages', [process.execPath, [join(here, 'check-things.mjs'), '--only=resources', '--timeout=90']], 120]
+};
 
 const args = process.argv.slice(2);
 if (args.includes('--list')) {
     for (const [name, [what, , secs]] of Object.entries(FAST)) console.log(`${name.padEnd(10)} ${what} (limit ${secs}s)`);
+    for (const [name, [what, , secs]] of Object.entries(BROWSER)) console.log(`${name.padEnd(10)} ${what} (browser, opt-in, limit ${secs}s)`);
     console.log('room:<part> the room in headless Chrome, opt-in: accessibility, pointer, usagi, things, sound, terminal, or a thing id');
     process.exit(0);
 }
 const picked = args.length ? args : Object.keys(FAST);
-const unknown = picked.filter(p => !FAST[p] && !p.startsWith('room:'));
+const unknown = picked.filter(p => !FAST[p] && !BROWSER[p] && !p.startsWith('room:'));
 if (unknown.length) { console.error(`unknown part: ${unknown.join(', ')} (see --list)`); process.exit(2); }
 
 function runPart(name) {
-    const [what, [cmd, argv], secs] = FAST[name] || room(name.slice(5));
+    const [what, [cmd, argv], secs] = FAST[name] || BROWSER[name] || room(name.slice(5));
     return new Promise(done => {
         const started = Date.now();
         const child = spawn(cmd, argv, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });

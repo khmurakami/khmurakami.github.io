@@ -1,13 +1,13 @@
 // Things you can touch: declaring them, finding what a finger or mouse is on, taps and swipes.
 
-import { lanternLit } from './bake.js?v=ea1ad7ea5b';
+import { lanternLit } from './bake.js?v=ba4181297f';
 import { Pixel, R, Stage, chime, clamp, lerp } from './base.js?v=06a0a4453c';
 import { crop } from './camera.js?v=0e02d3a832';
-import { BITS, burst, poke, ripple, since } from './motion.js?v=ea1ad7ea5b';
-import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=ea1ad7ea5b';
-import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=ea1ad7ea5b';
+import { BITS, burst, poke, ripple, since } from './motion.js?v=ba4181297f';
+import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=ba4181297f';
+import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=ba4181297f';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
-import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=ea1ad7ea5b';
+import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=ba4181297f';
 
 // ── Things you can touch ─────────────────────────────────────────────
 // Each is its own sprite at the room's depth, with its own outline for when
@@ -40,6 +40,7 @@ function activate(t, ...args) {
 const GITHUB = window.Site.github;
 function bakeThings() {
     const P = cam.portrait, fu = S.futon, st = S.things = {}, T = [];
+    const frozen = Stage.reduced || Stage.still;
     const add = (id, o) => { const t = { id, z: R.zT, ...o }; st[id] = t; T.push(t); return t; };
 
     const melon = [0, 1, 2, 3].map(b => spriteThing(tray(P ? -0.05 : 0.55, 4.3, b)));
@@ -53,6 +54,8 @@ function bakeThings() {
             const c = st.melon.sprite();
             st.melon.bites = (st.melon.bites + 1) % 4;
             poke('melon');
+            // A still frame can't age particles out. Show the crumbs for this bite.
+            if (frozen) S.bits.length = 0;
             if (st.melon.bites) burst(c.x + c.w * 0.35, c.y + c.h * 0.3, 6, BITS[S.season]);
             if (Stage.Sound.scape && Stage.Sound.scape.sfx) Stage.Sound.scape.sfx(st.melon.bites ? 'bite' : 'plate');
         } });
@@ -67,7 +70,7 @@ function bakeThings() {
     const catPose = () => {
         const c = st.cat, k = since('cat');
         if (c.until <= S.t) return catFrames.sleep;
-        if (Stage.reduced) return catFrames.awake;
+        if (frozen) return catFrames.awake;
         if (k < 0.15) return catFrames.sleep;
         if (k < 0.8 && c.stretch) return catFrames.stretch;
         return (S.t * 1.3) % 3.1 < 0.14 ? catFrames.blink : catFrames.awake;
@@ -79,6 +82,10 @@ function bakeThings() {
             st.cat.stretch = asleep;
             if (asleep) poke('cat');
             st.cat.until = S.t + 4 + (asleep ? 0.8 : 0);
+            if (frozen) {
+                if (!S.hearts.length) S.hearts.push({ t0: S.t, dx: 0 });
+                return;
+            }
             const d = asleep ? 0.8 : 0;
             for (let i = 0; i < 3; i++) S.hearts.push({ t0: S.t + d + i * 0.35, dx: (i - 1) * 4 });
         } });
@@ -93,7 +100,12 @@ function bakeThings() {
         },
         act: () => {
             poke('radio');
-            if (scape) { const s = scape.tune(); if (s) for (let i = 0; i < 3; i++) S.notes.push({ t0: S.t + 0.4 + i * 0.18, x: radioC.x + radioC.w * (0.3 + i * 0.22), y: radioC.y, ph: i * 2 }); return s; }
+            if (scape) {
+                const station = scape.tune();
+                if (frozen) { S.notes.length = 0; S.nextNote = S.t - 1; }
+                else if (station) for (let i = 0; i < 3; i++) S.notes.push({ t0: S.t + 0.4 + i * 0.18, x: radioC.x + radioC.w * (0.3 + i * 0.22), y: radioC.y, ph: i * 2 });
+                return station;
+            }
             const b = document.getElementById('sound'); if (b) b.click(); else Stage.Sound.set(!Stage.Sound.on);
         } });
 

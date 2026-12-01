@@ -8,7 +8,7 @@
 // plum for a paper, red where I led it, a red bud for a patent still being applied for.
 // Geometry only, no drawing.
 
-import { roleIn, shown } from './record.js?v=7610c107cd';
+import { roleIn, shown } from './record.js?v=0c10b60b89';
 
 /** The wood: the trunk first, then its branches and twigs, each a run that turns at joints. */
 export const RUNS = [

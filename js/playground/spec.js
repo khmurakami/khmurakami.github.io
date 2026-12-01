@@ -12,8 +12,8 @@
 // slides the plan back over it; so does the browser's Back, and a room on the card turns the plan
 // back and walks you to that room. A link to #overview opens straight onto it. Printing prints the
 // resume, plainly, with the same words as the PDF (never a phone number: that's only on the PDF).
-import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=c7ffd11981';
-import { loadRecord } from '../record.js?v=7610c107cd';
+import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=63a2d15573';
+import { loadRecord } from '../record.js?v=0c10b60b89';
 
 const body = document.body, plan = document.getElementById('sheet-1'), under = document.getElementById('sheet-2');
 const spec = document.getElementById('specification'), card = document.getElementById('ov');
@@ -28,8 +28,14 @@ const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s
 const DPR = () => Math.min(devicePixelRatio || 1, 2);
 const tile = name => card.querySelector(`canvas[data-tile="${name}"]`);
 const num = name => card.querySelector(`[data-n="${name}"]`);
+const tileSizes = new WeakMap();
+function setText(node, value) {
+    const text = String(value);
+    if (node.textContent !== text) node.textContent = text;
+}
 function surface(c) {
-    const r = c.getBoundingClientRect(), d = DPR();
+    // Use the layout size. Tilting the whole card is a CSS transform of the finished art.
+    const r = tileSizes.get(c) || c.getBoundingClientRect(), d = DPR();
     if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
     const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
     return { g, w: r.width, h: r.height };
@@ -64,7 +70,8 @@ function sheets(t) {
         g.restore();
         if (k >= 1) landed++;
     }
-    num('papers').textContent = landed;
+    setText(num('papers'), landed);
+    return landed === n;
 }
 function rings(t) {
     const { g, w, h } = surface(tile('rings')), n = O.years.count;
@@ -78,7 +85,8 @@ function rings(t) {
     }
     // This year's ring, still growing: a touch of red.
     if (full >= n && n) { g.beginPath(); g.arc(cx, cy, 14 + (n - 1) * step + 3, Math.PI * 1.05, Math.PI * 1.5); g.strokeStyle = 'rgba(198, 58, 31, 0.7)'; g.lineWidth = 1.5; g.stroke(); }
-    num('years').textContent = Math.min(n, full);
+    setText(num('years'), Math.min(n, full));
+    return full >= n;
 }
 function steps(t) {
     const { g, w, h } = surface(tile('steps')), n = O.roles.count;
@@ -93,7 +101,8 @@ function steps(t) {
         g.strokeStyle = '#d6b35a'; g.lineWidth = 1; g.strokeRect(x + 0.5, base - hh + 0.5, sw - 3, hh - 1);
         if (k >= 1) up++;
     }
-    num('roles').textContent = up;
+    setText(num('roles'), up);
+    return up === n;
 }
 const FIG = [[[0.3, 0.55], [0.82, 0.55]], [[0.82, 0.55], [0.82, 0.86]], [[0.82, 0.86], [0.3, 0.86]], [[0.3, 0.86], [0.3, 0.55]],
     [[0.3, 0.55], [0.42, 0.44]], [[0.82, 0.55], [0.92, 0.44]], [[0.42, 0.44], [0.92, 0.44]], [[0.92, 0.44], [0.92, 0.74]], [[0.92, 0.74], [0.82, 0.86]],
@@ -115,39 +124,65 @@ function fig(t) {
         g.font = '500 9px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#151412';
         g.fillText('10', 0.97 * w - 14, 0.3 * h - 4); g.fillText('FIG. 1', 0.3 * w, 0.96 * h);
     }
-    num('patents').textContent = k >= 1 ? O.patents.count : 0;
+    setText(num('patents'), k >= 1 ? O.patents.count : 0);
+    return k >= 1;
 }
 
 // The profile, typed out a fact at a time; it pages on by itself, or with its arrows.
 const factLabel = card.querySelector('[data-l="fact"]'), factValue = card.querySelector('.ov-value'), pageLabel = card.querySelector('[data-l="page"]');
+const factText = document.createTextNode(''), caret = document.createElement('span');
+caret.className = 'ov-caret';
+factValue.append(factText, caret);
 let fi = 0, typed = 0, lastType = 0, held = 0;
 function profile(now, t) {
     const [label, value] = O.facts[fi];
-    pageLabel.textContent = `${fi + 1} / ${O.facts.length}`; factLabel.textContent = label;
+    setText(pageLabel, `${fi + 1} / ${O.facts.length}`); setText(factLabel, label);
     if (calm.matches) typed = value.length;
-    else if (now - lastType > 34 && typed < value.length && t > 0.6) { typed++; lastType = now; held = now; }
-    factValue.innerHTML = `${esc(value.slice(0, typed))}<span class="ov-caret"></span>`;
-    if (!calm.matches && typed >= value.length && now - held > 2600 && t > 4.5) page(1);
+    else if (now - lastType >= 34 && typed < value.length && t >= 0.6) { typed++; lastType = now; held = now; }
+    const text = value.slice(0, typed);
+    if (factText.data !== text) factText.data = text;
+    if (calm.matches) return Infinity;
+    if (typed < value.length) return Math.max(t0 + 600, lastType + 34);
+    const nextPage = Math.max(t0 + 4500, held + 2600);
+    if (now < nextPage) return nextPage;
+    page(1);
+    return Infinity;
 }
-function page(d) { fi = (fi + d + O.facts.length) % O.facts.length; typed = 0; held = performance.now(); }
+function page(d) {
+    if (!O || on !== 2) return;
+    fi = (fi + d + O.facts.length) % O.facts.length; typed = 0; held = performance.now();
+    requestFrame();
+}
 card.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => page(Number(b.dataset.page))));
 
 // ── Playing it: from the moment the sheet is turned to, and only while it's up ──
-let t0 = 0, raf = 0, stampTimer = 0;
+let t0 = 0, raf = 0, stampTimer = 0, profileTimer = 0, painting = [], paintPaper = false;
 const stamp = card.querySelector('.ov-stamp');
+function requestFrame() {
+    clearTimeout(profileTimer);
+    if (!raf && on === 2 && O) raf = requestAnimationFrame(frame);
+}
+function redrawTiles() {
+    if (on !== 2 || !O) return;
+    painting = [sheets, rings, steps, fig]; paintPaper = true;
+    requestFrame();
+}
 function play() {
     if (!O) return;
-    t0 = performance.now(); fi = 0; typed = 0;
+    t0 = held = performance.now(); fi = 0; typed = 0;
     stamp.classList.remove('on', 'done'); void stamp.offsetWidth;
     clearTimeout(stampTimer);
     if (calm.matches) stamp.classList.add('done'); else stampTimer = setTimeout(() => stamp.classList.add('on'), 380);
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    redrawTiles();
 }
 function frame(now) {
-    if (on !== 2) { raf = 0; return; }
-    const t = calm.matches ? 99 : (now - t0) / 1000;
-    sheets(t); rings(t); steps(t); fig(t); profile(now, t);
-    raf = requestAnimationFrame(frame);
+    raf = 0;
+    const t = calm.matches ? Infinity : (now - t0) / 1000;
+    if (paintPaper) { washi(); paintPaper = false; }
+    if (painting.length) painting = painting.filter(draw => !draw(t));
+    const next = profile(now, t);
+    if (painting.length) requestFrame();
+    else if (Number.isFinite(next)) profileTimer = setTimeout(requestFrame, Math.max(0, next - now));
 }
 under.querySelector('.replay').addEventListener('click', play);
 
@@ -162,7 +197,6 @@ spec.addEventListener('pointerleave', () => { card.style.transform = ''; });
 // ── Reading the record: the card's counts, and the resume behind it for printing ──
 loadRecord().then(record => {
     O = overview(record);
-    washi();
     const yearsLabel = card.querySelector('[data-l="years"]'), papersLabel = card.querySelector('[data-l="papers"]');
     yearsLabel.textContent = `years · since ${O.years.from}`;
     papersLabel.textContent = `papers · ${O.papers.from}–${String(O.papers.to).slice(2)}`;
@@ -197,6 +231,8 @@ function turn(to, { instant = false, then } = {}) {
         play();
         timer = setTimeout(() => { plan.style.visibility = 'hidden'; spec.focus({ preventScroll: true }); }, quick ? 0 : TURN);
     } else {
+        clearTimeout(profileTimer); clearTimeout(stampTimer);
+        cancelAnimationFrame(raf); raf = 0;
         plan.style.visibility = '';
         plan.classList.toggle('quick', quick);
         requestAnimationFrame(() => requestAnimationFrame(() => { if (mine === turns) plan.classList.remove('aside'); }));
@@ -238,7 +274,15 @@ card.querySelectorAll('.ov-index a').forEach(a => a.addEventListener('click', e 
 // On a tall screen the title block runs along the bottom; the card stops above it.
 const tb = under.querySelector('.titleblock');
 new ResizeObserver(() => under.style.setProperty('--tb-h', `${tb.offsetHeight}px`)).observe(tb);
-addEventListener('resize', () => { if (O) washi(); });
+const tileObserver = new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+        if (contentRect.width && contentRect.height) tileSizes.set(target, contentRect);
+    }
+    redrawTiles();
+});
+card.querySelectorAll('canvas[data-tile]').forEach(c => tileObserver.observe(c));
+addEventListener('resize', redrawTiles);
+calm.addEventListener('change', redrawTiles);
 
 body.dataset.sheet = '1';
 if (want() === 2) turn(2, { instant: true });

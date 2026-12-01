@@ -1,10 +1,10 @@
 // Drawing the things each frame, with what they give off: notes, hearts, the laptop screen.
 
 import { Stage, TAU, rng } from './base.js?v=06a0a4453c';
-import { bent, bits, pose, since } from './motion.js?v=ea1ad7ea5b';
-import { wake } from './night.js?v=ea1ad7ea5b';
+import { bent, bits, pose, since } from './motion.js?v=ba4181297f';
+import { wake } from './night.js?v=ba4181297f';
 import { S } from './state.js?v=1d5f1ef3fb';
-import { glyph } from './things.js?v=ea1ad7ea5b';
+import { glyph } from './things.js?v=ba4181297f';
 
 /** The things and what they give off: notes, hearts, z's, the laptop's screen, and now and then a sparkle. */
 function drawThings(o, t) {
@@ -27,8 +27,12 @@ function drawThings(o, t) {
     // Notes rise from the radio while the sound is on.
     const rc = S.things.radio.sprite();
     if (Stage.Sound.on && (!Stage.Sound.scape || Stage.Sound.scape.station) && t > S.nextNote) { S.notes.push({ t0: t, x: rc.x + rc.w * (0.4 + Math.random() * 0.4), y: rc.y, ph: Math.random() * TAU }); S.nextNote = t + 0.9; }
-    S.notes = S.notes.filter(n => t - n.t0 < 2.4 && t >= n.t0);
-    for (const n of S.notes) { const k = (t - n.t0) / 2.4; glyph(o, 'note', n.x + Math.sin(t * 2 + n.ph) * 2, n.y - 6 - k * 16, k < 0.7 ? '#ffe2a6' : '#c8a8b8'); }
+    S.notes = S.notes.filter(n => t - n.t0 < 2.4);
+    for (const n of S.notes) {
+        if (t < n.t0) continue;
+        const k = (t - n.t0) / 2.4;
+        glyph(o, 'note', n.x + Math.sin(t * 2 + n.ph) * 2, n.y - 6 - k * 16, k < 0.7 ? '#ffe2a6' : '#c8a8b8');
+    }
     // The cat: z's while she sleeps, hearts when she is petted.
     if (S.things.cat.until > t) {
         S.hearts = S.hearts.filter(h => t - h.t0 < 1.6);

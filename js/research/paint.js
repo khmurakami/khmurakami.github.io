@@ -8,7 +8,7 @@
 // Colours come from CSS classes (research.css), so it follows the paper and ink of the
 // rest of the site, day and night. Each blossom is a button that opens its paper's card.
 
-import { petals } from '../plum.js?v=6e32652f16';
+import { petals } from '../plum.js?v=be462d8a49';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -39,7 +39,7 @@ export function paint(svg, L, { onPoint = () => {}, onPick = () => {}, animate =
     svg.setAttribute('viewBox', `0 0 ${L.w} ${L.h}`);
     // Each part is drawn by `f(k)`, k 0..1, as the growth passes heights v0..v1 (in tree units).
     const parts = [];
-    const when = (v0, v1, f) => parts.push({ v0, v1, f });
+    const when = (v0, v1, f) => parts.push({ v0, v1, f, last: 0 });
 
     const wood = add(svg, 'g', {}, 'wood');
     // Lines keep their width on screen, and so do their dashes: a run's length is measured on screen.
@@ -81,9 +81,12 @@ export function paint(svg, L, { onPoint = () => {}, onPick = () => {}, animate =
         g.addEventListener('click', () => onPick(b, g));
         g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(b, g); } });
     });
-    svg.addEventListener('pointerleave', () => onPoint(null));
+    svg.onpointerleave = () => onPoint(null);
     // Once it's all painted, the blossoms nod one after another, so you can see they can be picked.
-    const beckon = () => { svg.classList.remove('beckon'); void svg.getBoundingClientRect(); svg.classList.add('beckon'); };
+    const beckon = () => {
+        if (wood.parentNode !== svg) return;
+        svg.classList.remove('beckon'); void svg.getBoundingClientRect(); svg.classList.add('beckon');
+    };
 
     // "2018" at the foot and "TODAY" at the top, where the layout left clear paper for them.
     const { start: s0, today: s1 } = L.labels;
@@ -115,11 +118,15 @@ export function paint(svg, L, { onPoint = () => {}, onPick = () => {}, animate =
     return new Promise(done => {
         let start;
         const frame = now => {
+            if (wood.parentNode !== svg) { done(beckon); return; }
             start ??= now;
             // One growth front, rising smoothly from the ground to past the seal.
-            const front = -0.05 + smooth(clamp((now - start) / 1000 / GROW)) * (top + 0.05);
-            for (const p of parts) p.f(clamp((front - p.v0) / (p.v1 - p.v0)));
-            if (front < top) requestAnimationFrame(frame); else { beckon(); done(beckon); }
+            const progress = clamp((now - start) / 1000 / GROW), front = -0.05 + smooth(progress) * (top + 0.05);
+            for (const p of parts) {
+                const k = clamp((front - p.v0) / (p.v1 - p.v0));
+                if (k !== p.last) { p.f(k); p.last = k; }
+            }
+            if (progress < 1) requestAnimationFrame(frame); else { beckon(); done(beckon); }
         };
         requestAnimationFrame(frame);
     });

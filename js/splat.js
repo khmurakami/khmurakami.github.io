@@ -64,19 +64,32 @@
             }
         }
     }
+    // Every paint colour uses the same soft rim. Share its 4 KiB alpha mask across views.
+    const BRUSH_SIZE = 64, BRUSH_RADIUS = BRUSH_SIZE / 2;
+    let alphaMask;
+    function brushMask() {
+        if (!alphaMask) {
+            alphaMask = new Uint8ClampedArray(BRUSH_SIZE * BRUSH_SIZE);
+            const edge = Math.exp(-4.5);
+            for (let y = 0; y < BRUSH_SIZE; y++) for (let x = 0; x < BRUSH_SIZE; x++) {
+                const r = Math.hypot((x + 0.5 - BRUSH_RADIUS) / BRUSH_RADIUS, (y + 0.5 - BRUSH_RADIUS) / BRUSH_RADIUS);
+                const alpha = Math.min(1, Math.max(0, (Math.exp(-r * r * 4.5) - edge) * 90));
+                alphaMask[y * BRUSH_SIZE + x] = Math.round(alpha * 255);
+            }
+        }
+        return alphaMask;
+    }
     class View {
         constructor(cloud) { this.cloud=cloud; this.brushes=new Map(); }
         brush(color) {
-            const key=color.map(Math.round).join(',');
+            const rgb = color.map(Math.round), key = rgb.join(',');
             if (!this.brushes.has(key)) {
-                const c=document.createElement('canvas'); c.width=c.height=64;
-                const g=c.getContext('2d'), image=g.createImageData(64,64);
-                for(let y=0;y<64;y++)for(let x=0;x<64;x++) {
-                    const r=Math.hypot((x+0.5-32)/32,(y+0.5-32)/32);
-                    // Saturated, truncated Gaussian: flat paint body, narrow soft rim.
-                    const alpha=Math.min(1, Math.max(0,(Math.exp(-r*r*4.5)-Math.exp(-4.5))*90));
-                    const k=(y*64+x)*4;
-                    image.data.set([...color.map(Math.round),Math.round(alpha*255)],k);
+                const c = document.createElement('canvas'); c.width = c.height = BRUSH_SIZE;
+                const g = c.getContext('2d'), image = g.createImageData(BRUSH_SIZE, BRUSH_SIZE);
+                const mask = brushMask(), pixels = image.data;
+                for (let i = 0; i < mask.length; i++) {
+                    const k = i * 4;
+                    pixels[k] = rgb[0]; pixels[k + 1] = rgb[1]; pixels[k + 2] = rgb[2]; pixels[k + 3] = mask[i];
                 }
                 g.putImageData(image,0,0); this.brushes.set(key,c);
             }
@@ -88,8 +101,8 @@
                 const [x,y]=cam.project(...d.p), [a,b,c]=projectCovariance(d.sigma,cam);
                 // Cholesky maps a unit disk to the EWA ellipse (three sigma).
                 const u=Math.sqrt(a+0.04), v=b/u, w=Math.sqrt(Math.max(0.04,c-v*v));
-                g.setTransform(3*u/32,3*v/32,0,3*w/32,x,y);
-                g.drawImage(this.brush(d.color),-32,-32);
+                g.setTransform(3*u/BRUSH_RADIUS,3*v/BRUSH_RADIUS,0,3*w/BRUSH_RADIUS,x,y);
+                g.drawImage(this.brush(d.color),-BRUSH_RADIUS,-BRUSH_RADIUS);
             }
             g.restore();
         }
