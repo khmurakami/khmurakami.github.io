@@ -45,10 +45,10 @@ export async function studioBrowser(code, generated = new Map()) {
         child = launchBrowser(browser, ['--headless=new', '--no-first-run', '--disable-gpu',
             '--force-device-scale-factor=1', `http://127.0.0.1:${server.address().port}/studio-run.html`]);
         let stderr = '';
-        child.stdout.resume(); child.stderr.on('data', d => stderr += d);
+        child.stdout.resume(); child.stderr.on('data', d => { stderr = (stderr + d).slice(-2000); });
         child.on('error', fail);
         child.on('close', code => fail(new Error(`Browser exited before completion (${code}): ${stderr.slice(-2000)}`)));
-        timer = setTimeout(() => fail(new Error('Browser timeout after 180 seconds')), 180000);
+        timer = setTimeout(() => fail(new Error(`Browser timeout after 180 seconds. ${stderr.trim()}`)), 180000);
         const result = await completed;
         if (result.error) throw new Error(result.error);
         return result.value;

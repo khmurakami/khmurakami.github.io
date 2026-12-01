@@ -7,7 +7,7 @@
  *   node scripts/render.mjs 390x844          # a phone
  *   node scripts/render.mjs 1440x900 --live  # let it animate for a few seconds first
  *
- * Uses Playwright's cached Chromium if there is one, else Chrome or Edge.
+ * Uses a system or cached Chromium found by the shared browser finder.
  * Set CHROME=<path> to choose a browser yourself.
  */
 import { spawnSync } from 'node:child_process';

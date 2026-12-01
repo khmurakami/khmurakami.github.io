@@ -61,7 +61,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const record = JSON.parse(readFileSync(join(root, 'data/record.json'), 'utf8'));
     const local = join(root, 'data/contact.local.json');
     const contact = existsSync(local) ? JSON.parse(readFileSync(local, 'utf8')) : {};
-    if (!existsSync(local)) console.error('no data/contact.local.json: the resume has no email or phone');
+    if (!existsSync(local)) console.error('Using the contact details from the public profile.');
     mkdirSync(join(root, 'renders'), { recursive: true });
     const html = join(root, 'renders/resume.html');
     writeFileSync(html, resumeHTML(record, contact));
