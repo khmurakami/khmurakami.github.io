@@ -54,9 +54,8 @@
     }
     function build() {
         styles();
-        box = document.createElement('div');
-        box.id = 'term'; box.hidden = true;
-        box.innerHTML = `<div class="win" role="dialog" aria-modal="true" aria-label="Terminal on the laptop">
+        box = createRoomDialog('term', 'Terminal on the laptop', close);
+        box.innerHTML = `<div class="win">
   <div class="bar"><i style="background:#ff6a7a"></i><i style="background:#ffd27a"></i><i style="background:#a8f0a0"></i><span>${USER}@summer: ~</span><button type="button" aria-label="Close terminal">×</button></div>
   <div class="log" role="log" aria-live="polite"></div>
   <label class="line"><span class="ps">${USER}@summer:~$</span><input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command"></label>
@@ -73,7 +72,7 @@
                 e.preventDefault();
                 hi = Math.max(0, Math.min(history.length, hi + (e.key === 'ArrowUp' ? -1 : 1)));
                 input.value = history[hi] || '';
-            } else if (e.key === 'Tab') { e.preventDefault(); complete(); }
+            } else if (e.key === 'Tab' && !e.shiftKey && input.value.trim()) { e.preventDefault(); complete(); }
             else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); out.textContent = ''; }
         });
         greet();
@@ -203,12 +202,15 @@
 
     function openTerm() {
         if (!box) build();
+        if (box.open) return;
         opener = document.activeElement;
         box.hidden = false;
+        box.showModal();
         input.focus();
     }
     function close() {
         if (!box || box.hidden) return;
+        box.close();
         box.hidden = true;
         if (opener && opener.focus) opener.focus();
     }

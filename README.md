@@ -22,10 +22,12 @@ and leaving walks the same way back out.
 | Research | [/research/](https://khmurakami.github.io/research/) | my papers as the plum tree in the garden, seen from the veranda and painted in ink from 2018 to today: a blossom for each, red where I led |
 | Experience | [/experience/](https://khmurakami.github.io/experience/) | where I have worked, drawn as a house built in phases, each with its revision mark; the roof, the job I'm in now, still going up |
 
-Research and Experience read `data/record.json`, my record of work, which is also
+Research and Experience read `data/record.json`, my public record of work, which is also
 where the resume comes from (`node scripts/resume.mjs --pdf`). Add a paper there
 and a blossom opens on the branch; add a job, with the part of the house it is, and
-a phase is drawn.
+a phase is drawn. Keep drafts and nonpublic projects in a private authoring file
+outside this checkout. Run `node scripts/export-record.mjs <private-record.json>`
+to update the public copy before committing.
 
 A new work is a folder of its own, an entry in `js/playground/works.js`, and a
 place for it in `js/playground/house.js`, plus a row in the title block's
@@ -90,6 +92,11 @@ Terminal commands: `help`, `ls`, `cat`, `projects`, `open`, `books`, `crane`,
 npm run serve                   # http://127.0.0.1:4173 (the room is at /room/)
 npm test                        # unit tests: Python analysis + node --test
 ```
+
+For the Python studio and its tests, install `python -m pip install -r requirements.txt`
+in a Python 3.12+ environment. Headless checks use Chromium's sandbox by default.
+On a machine that explicitly requires unsandboxed rendering, the local override is
+`PORTFOLIO_CHROME_NO_SANDBOX=1`.
 
 Useful options for the room (`/room/?…`):
 

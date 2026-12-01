@@ -71,7 +71,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         const { launchBrowser, stopBrowser } = await import('./headless-profile.mjs');
         const pdf = join(root, 'renders/resume.pdf');
         if (existsSync(pdf)) unlinkSync(pdf);
-        const child = launchBrowser(findBrowser(), ['--headless=new', '--no-sandbox', '--no-pdf-header-footer', `--print-to-pdf=${pdf}`, pathToFileURL(html).href]);
+        const child = launchBrowser(findBrowser(), ['--headless=new', '--no-pdf-header-footer', `--print-to-pdf=${pdf}`, pathToFileURL(html).href]);
         child.stdout.resume(); child.stderr.resume();
         const timer = setTimeout(() => stopBrowser(child), 30000);
         await new Promise(done => child.on('close', done));

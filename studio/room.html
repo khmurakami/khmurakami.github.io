@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>khmurakami</title>
 <meta name="description" content="khmurakami — a quiet summer room by the sea.">
@@ -116,20 +117,20 @@
     </div>
 
     <!-- Studio: the live tatami room, its view rebuilt on the new framework. -->
-    <script src="../js/painter.js" defer></script>
-    <script src="../js/painter-clouds.js" defer></script>
-    <script src="../js/painter-bands.js" defer></script>
-    <script src="../js/look.js" defer></script>
-    <script src="../js/stage.js" defer></script>
-    <script src="../js/stack.js" defer></script>
-    <script src="../js/layers.js" defer></script>
-    <script src="../js/layers-paint.js" defer></script>
-    <script src="../js/sky.js" defer></script>
-    <script src="../js/clock.js" defer></script>
-    <script src="../js/scene.js" defer></script>
-    <script src="../js/scenes/tatami/room.js" defer></script>
-    <script src="../js/scenes/tatami/air.js" defer></script>
-    <script src="../js/scenes/tatami-world.js" defer></script>
-    <script defer>addEventListener('DOMContentLoaded', () => window.Stage.run('tatami-world'));</script>
+    <script src="../js/painter.js?v=14b0ab4f8e" defer></script>
+    <script src="../js/painter-clouds.js?v=35e19ebc08" defer></script>
+    <script src="../js/painter-bands.js?v=6a199e9785" defer></script>
+    <script src="../js/look.js?v=06617942d8" defer></script>
+    <script src="../js/stage.js?v=cfd3d4825d" defer></script>
+    <script src="../js/stack.js?v=8e13783306" defer></script>
+    <script src="../js/layers.js?v=6f193e3be3" defer></script>
+    <script src="../js/layers-paint.js?v=8ce331bd56" defer></script>
+    <script src="../js/sky.js?v=1ea97640dc" defer></script>
+    <script src="../js/clock.js?v=1ec29ca6d4" defer></script>
+    <script src="../js/scene.js?v=c770c57736" defer></script>
+    <script src="../js/scenes/tatami/room.js?v=416f78ef81" defer></script>
+    <script src="../js/scenes/tatami/air.js?v=b4fcd366d9" defer></script>
+    <script src="../js/scenes/tatami-world.js?v=d6b6b8ecd1" defer></script>
+    <script src="../js/studio/start-room.js?v=f361b0bb1f" data-scene="tatami-world" defer></script>
 </body>
 </html>

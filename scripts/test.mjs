@@ -31,6 +31,7 @@ const FAST = {
     sizes: ['no source file over 1,400 lines', node('test-sizes.mjs'), 30],
     record: ['the record (data/record.json) holds together', node('test-record.mjs'), 30],
     licence: ['only my own work, under MIT: nothing third-party loaded', node('test-licence.mjs'), 30],
+    preview: ['the local preview serves only site assets', node('test-preview.mjs'), 30],
     icons: ['the seal at every size, and the web app manifest', node('test-icons.mjs'), 30],
     parse: ['every script the site loads parses', node('test-parse.mjs'), 60],
     house: ['every room of the house is fully built', node('test-house.mjs'), 30],
@@ -47,7 +48,7 @@ const room = part => [`the room in a browser: ${part}`, [process.execPath, [join
 const args = process.argv.slice(2);
 if (args.includes('--list')) {
     for (const [name, [what, , secs]] of Object.entries(FAST)) console.log(`${name.padEnd(10)} ${what} (limit ${secs}s)`);
-    console.log('room:<part> the room in headless Chrome, opt-in: pointer, usagi, things, sound, terminal, or a thing id');
+    console.log('room:<part> the room in headless Chrome, opt-in: accessibility, pointer, usagi, things, sound, terminal, or a thing id');
     process.exit(0);
 }
 const picked = args.length ? args : Object.keys(FAST);

@@ -212,6 +212,12 @@
             const t = 52;
             for (let i = 0; i < 150; i++) scene.step && scene.step(t - 5 + i / 30, 1 / 30);
             draw(t, 0);
+            let pending = false;
+            window.Stage.redraw = () => {
+                if (pending) return;
+                pending = true;
+                requestAnimationFrame(() => { pending = false; draw(t, 0); });
+            };
             window.addEventListener('resize', () => {
                 clearTimeout(timer);
                 timer = setTimeout(() => { resize(); draw(t, 0); }, 150);
@@ -270,6 +276,6 @@
 
     window.Stage = {
         register(name, scene) { scenes[name] = scene; },
-        run, wind, makeChime, Sound, still
+        run, wind, makeChime, Sound, still, reduced, redraw() {}
     };
 })();

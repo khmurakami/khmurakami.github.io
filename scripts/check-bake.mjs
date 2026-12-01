@@ -2,11 +2,14 @@
 // Real browser equivalence + fresh-document first-frame timing; run after bake.mjs.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve, relative } from 'node:path';
+import { resolve, dirname, join } from 'node:path';
 import { studioBrowser } from './studio-browser.mjs';
 const path = resolve(process.argv[2] || 'renders/bake/cloud.json');
 const manifest = JSON.parse(readFileSync(path, 'utf8'));
-const baked = relative(resolve('studio'), path).replaceAll('\\', '/');
+if (!/^[\w .-]+\.png$/i.test(manifest.image)) throw new Error('Expected a PNG next to the atlas manifest');
+const baked = '/input/atlas.json';
+const inputs = new Map([[baked, JSON.stringify({ ...manifest, image: 'atlas.png' })],
+    ['/input/atlas.png', readFileSync(join(dirname(path), manifest.image))]]);
 const result = await studioBrowser(`
     const comparisons=[], timings={live:[],baked:[]};
     for(const theta of [0.35,1.8,3.4]) {
@@ -29,7 +32,7 @@ const result = await studioBrowser(`
         }
     }
     return {comparisons,timings};
-`);
+`, inputs);
 for (const kind of ['live', 'baked']) {
     writeFileSync(`renders/bake/${kind}.png`, Buffer.from(result.timings[kind + 'PNG'].split(',')[1], 'base64'));
     delete result.timings[kind + 'PNG'];

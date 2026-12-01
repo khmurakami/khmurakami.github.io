@@ -5,6 +5,14 @@ import '../js/layers.js';
 import '../js/layers-paint.js';
 import '../js/baked.js';
 
+test('atlas manifests and images resolve on the page origin', () => {
+    const page = 'https://portfolio.example/studio/stack.html';
+    const manifest = BakedAtlas.localURL('../renders/bake/cloud.json', page);
+    assert.equal(BakedAtlas.localURL('cloud.png', manifest).pathname, '/renders/bake/cloud.png');
+    for (const base of [page, manifest])
+        assert.throws(() => BakedAtlas.localURL('https://other.example/art.png', base), /this site/);
+});
+
 test('atlas packs all layer geometry without serializing pixel arrays', () => {
     const layers = [0, 1, 2].map(i => ({ h: i + 0.5, t: i / 3, x0: -3, z0: -2,
         res: 2, width: 7, height: 5, data: new Uint8ClampedArray(140) }));

@@ -1,21 +1,18 @@
 import { launchBrowser, stopBrowser } from './headless-profile.mjs';
-import { existsSync, mkdirSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import os from 'node:os';
+import { previewFiles } from './preview-files.mjs';
 import { findBrowser } from './find-browser.mjs';
 
 // Shared timed headless runner. No desktop automation or package dependencies.
-export async function studioBrowser(code) {
+export async function studioBrowser(code, generated = new Map()) {
     const browser = findBrowser();
     if (!browser) throw new Error('Set CHROME to a Chromium executable');
-    const dir = resolve('renders/bake'); mkdirSync(dir, { recursive: true });
-    const harness = join(dir, `_browser-${process.pid}.html`);
-    writeFileSync(harness, `<!doctype html><pre id="result"></pre><script>
+    mkdirSync('renders/bake', { recursive: true });
+    generated.set('/studio-run.html', `<!doctype html><pre id="result"></pre><script>
     async function openStudio(query) {
         const frame = document.createElement('iframe'); frame.width=640; frame.height=480;
-        frame.style.border='0'; frame.src='../../studio/stack.html?'+query;
+        frame.style.border='0'; frame.src='/studio/stack.html?'+query;
         document.body.append(frame);
         await new Promise((resolve,reject) => {
             const started=Date.now(); const timer=setInterval(()=>{
@@ -32,7 +29,7 @@ export async function studioBrowser(code) {
     const started = performance.now();
     let child, timer, finish, fail;
     const completed = new Promise((resolve, reject) => { finish = resolve; fail = reject; });
-    const root = resolve('.');
+    const assets = previewFiles({ generated, localAtlases: true });
     const server = createServer(async (req, res) => {
         if (req.method === 'POST' && req.url === '/result') {
             let body = '';
@@ -41,18 +38,12 @@ export async function studioBrowser(code) {
             try { finish(JSON.parse(body)); } catch (error) { fail(error); }
             return;
         }
-        const path = resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
-        if (!path.startsWith(root + '/' ) && !path.startsWith(root + '\\')) { res.writeHead(403).end(); return; }
-        try {
-            const data = await readFile(path);
-            const type = path.endsWith('.html') ? 'text/html' : path.endsWith('.js') ? 'text/javascript' : path.endsWith('.json') ? 'application/json' : 'image/png';
-            res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(data);
-        } catch { res.writeHead(404).end(); }
+        return assets(req, res);
     });
     try {
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-        child = launchBrowser(browser, ['--headless=new', '--no-sandbox', '--no-first-run', '--disable-gpu',
-            '--force-device-scale-factor=1', `http://127.0.0.1:${server.address().port}/renders/bake/_browser-${process.pid}.html`]);
+        child = launchBrowser(browser, ['--headless=new', '--no-first-run', '--disable-gpu',
+            '--force-device-scale-factor=1', `http://127.0.0.1:${server.address().port}/studio-run.html`]);
         let stderr = '';
         child.stdout.resume(); child.stderr.on('data', d => stderr += d);
         child.on('error', fail);
@@ -70,6 +61,5 @@ export async function studioBrowser(code) {
         server.closeAllConnections();
         await new Promise(resolve => server.close(resolve));
         console.error(`headless studio elapsed: ${(performance.now() - started).toFixed(0)} ms`);
-        rmSync(harness, { force: true });
     }
 }
