@@ -1,9 +1,9 @@
 // The wind you make, the light you carry, and turning the season.
 
-import { bake } from './bake.js?v=73594c034f';
+import { bake } from './bake.js?v=ea1ad7ea5b';
 import { Pixel, R, Stage, TAU, clamp, lerp, rng } from './base.js?v=06a0a4453c';
-import { px } from './frame.js?v=73594c034f';
-import { cat } from './objects.js?v=73594c034f';
+import { px } from './frame.js?v=ea1ad7ea5b';
+import { cat } from './objects.js?v=ea1ad7ea5b';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
 
 // ── The wind you make ────────────────────────────────────────────────
@@ -113,6 +113,7 @@ function changeSeason(next) {
     if (!still) S.trans = unmake(from, leaving, next === 'spring' || next === 'autumn' ? 1 : -1);
     if (Stage.Sound.scape && Stage.Sound.scape.sfx) Stage.Sound.scape.sfx('gust', 1, 1);
     window.dispatchEvent(new CustomEvent('season', { detail: next }));
+    Stage.redraw();
     return next;
 }
 function unmake(img, leaving, dir) {

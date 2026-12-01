@@ -61,7 +61,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const record = JSON.parse(readFileSync(join(root, 'data/record.json'), 'utf8'));
     const local = join(root, 'data/contact.local.json');
     const contact = existsSync(local) ? JSON.parse(readFileSync(local, 'utf8')) : {};
-    if (!existsSync(local)) console.error('no data/contact.local.json: the resume has no email or phone');
+    if (!existsSync(local)) console.error('Using the contact details from the public profile.');
     mkdirSync(join(root, 'renders'), { recursive: true });
     const html = join(root, 'renders/resume.html');
     writeFileSync(html, resumeHTML(record, contact));
@@ -71,7 +71,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         const { launchBrowser, stopBrowser } = await import('./headless-profile.mjs');
         const pdf = join(root, 'renders/resume.pdf');
         if (existsSync(pdf)) unlinkSync(pdf);
-        const child = launchBrowser(findBrowser(), ['--headless=new', '--no-sandbox', '--no-pdf-header-footer', `--print-to-pdf=${pdf}`, pathToFileURL(html).href]);
+        const child = launchBrowser(findBrowser(), ['--headless=new', '--no-pdf-header-footer', `--print-to-pdf=${pdf}`, pathToFileURL(html).href]);
         child.stdout.resume(); child.stderr.resume();
         const timer = setTimeout(() => stopBrowser(child), 30000);
         await new Promise(done => child.on('close', done));

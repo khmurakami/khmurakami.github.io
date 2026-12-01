@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>khmurakami</title>
 <meta name="description" content="khmurakami — a quiet summer room by the sea.">
@@ -118,20 +119,21 @@
     }
 </style>
 <!-- Modules, fetched together (written by scripts/stamp.mjs) -->
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/bake.js?v=73594c034f">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/bake.js?v=ea1ad7ea5b">
 <link rel="modulepreload" href="../js/scenes/tatami-pixel/base.js?v=06a0a4453c">
 <link rel="modulepreload" href="../js/scenes/tatami-pixel/camera.js?v=0e02d3a832">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/draw.js?v=73594c034f">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/frame.js?v=73594c034f">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/motion.js?v=73594c034f">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/night.js?v=73594c034f">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/objects.js?v=73594c034f">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/palette.js?v=73594c034f">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/draw.js?v=ea1ad7ea5b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/frame.js?v=ea1ad7ea5b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/motion.js?v=ea1ad7ea5b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/night.js?v=ea1ad7ea5b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/objects.js?v=ea1ad7ea5b">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/palette.js?v=ea1ad7ea5b">
 <link rel="modulepreload" href="../js/scenes/tatami-pixel/state.js?v=1d5f1ef3fb">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/things.js?v=73594c034f">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/things.js?v=ea1ad7ea5b">
 <link rel="modulepreload" href="../js/scenes/tatami-pixel/view.js?v=da535f88a3">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/world.js?v=73594c034f">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/world.js?v=ea1ad7ea5b">
 <!-- /Modules -->
+<link rel="stylesheet" href="../css/room-dialog.css?v=f137d6b778">
 </head>
 <body>
     <canvas id="room" aria-hidden="true"></canvas>
@@ -154,7 +156,7 @@
     <script src="../js/painter-clouds.js?v=35e19ebc08" defer></script>
     <script src="../js/painter-bands.js?v=6a199e9785" defer></script>
     <script src="../js/look.js?v=06617942d8" defer></script>
-    <script src="../js/stage.js?v=d78d3dbe95" defer></script>
+    <script src="../js/stage.js?v=cfd3d4825d" defer></script>
     <script src="../js/stack.js?v=8e13783306" defer></script>
     <script src="../js/layers.js?v=6f193e3be3" defer></script>
     <script src="../js/layers-paint.js?v=8ce331bd56" defer></script>
@@ -166,10 +168,11 @@
     <script src="../js/soundscape.js?v=2ef213c4c8" defer></script>
     <script src="../js/site.js?v=4c24981728" defer></script>
     <script src="../js/links.js?v=053fa7d62e" defer></script>
-    <script src="../js/terminal.js?v=8387197421" defer></script>
-    <script src="../js/shelf.js?v=5591e785d0" defer></script>
-    <script src="../js/crane.js?v=b0a3fd08b3" defer></script>
-    <script type="module" src="../js/scenes/tatami-pixel/index.js?v=738b42cfe9"></script>
-    <script defer>addEventListener('DOMContentLoaded', () => window.Stage.run('tatami-pixel'));</script>
+    <script src="../js/room-dialog.js?v=f2abfeda99" defer></script>
+    <script src="../js/terminal.js?v=a5eb736d53" defer></script>
+    <script src="../js/shelf.js?v=0b41f478cb" defer></script>
+    <script src="../js/crane.js?v=945cc125c1" defer></script>
+    <script type="module" src="../js/scenes/tatami-pixel/index.js?v=b85eb86a2d"></script>
+    <script src="../js/studio/start-room.js?v=f361b0bb1f" data-scene="tatami-pixel" defer></script>
 </body>
 </html>

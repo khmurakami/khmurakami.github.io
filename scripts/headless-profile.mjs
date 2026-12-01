@@ -6,9 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(import.meta.url);
 
+export const sandboxArgs = () => process.env.PORTFOLIO_CHROME_NO_SANDBOX === '1' ? ['--no-sandbox'] : [];
+
 // A separate owner can finish cleanup even if the renderer is forcibly terminated.
 export function launchBrowser(browser, args) {
-    return spawn(process.execPath, [script, browser, ...args], {
+    return spawn(process.execPath, [script, browser, ...sandboxArgs(), ...args], {
         detached: true, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', 'ipc']
     });
 }

@@ -1,6 +1,5 @@
 {
   "$schema": "./record.schema.json",
-
   "profile": {
     "name": "Kalani Murakami",
     "title": "Senior Research Software Engineer",
@@ -15,7 +14,6 @@
       "orcid": "https://orcid.org/0009-0000-5371-9914"
     }
   },
-
   "experience": [
     {
       "title": "Senior Research Software Engineer",
@@ -60,18 +58,29 @@
       ]
     }
   ],
-
   "education": [
-    { "school": "University of California, Davis", "degree": "B.S. Computer Engineering", "year": 2018 }
+    {
+      "school": "University of California, Davis",
+      "degree": "B.S. Computer Engineering",
+      "year": 2018
+    }
   ],
-
   "publications": [
     {
       "title": "Unstuck: Ubiquitous Just-in-Time Interventions to Unleash Creativity and Sustain Wellbeing of Creative Professionals",
       "kind": "journal",
       "venue": "IMWUT 10(2), presented at UbiComp '26",
       "year": 2026,
-      "authors": ["Pablo E. Paredes", "Shabnam Hakimi", "Matthew K. Hong", "Marco Antonio Mora-Mendoza", "Kalani Murakami", "Nayeli Suseth Bravo", "Adrien Cogny", "Matthew Klenk"],
+      "authors": [
+        "Pablo E. Paredes",
+        "Shabnam Hakimi",
+        "Matthew K. Hong",
+        "Marco Antonio Mora-Mendoza",
+        "Kalani Murakami",
+        "Nayeli Suseth Bravo",
+        "Adrien Cogny",
+        "Matthew Klenk"
+      ],
       "link": "https://doi.org/10.1145/3810227"
     },
     {
@@ -79,7 +88,17 @@
       "kind": "preprint",
       "venue": "arXiv",
       "year": 2026,
-      "authors": ["Matthew K. Hong", "Joey Li", "Alexandre Filipowicz", "Monica Van", "Kalani Murakami", "Yan-Ying Chen", "Shiwali Mohan", "Shabnam Hakimi", "Matthew Klenk"],
+      "authors": [
+        "Matthew K. Hong",
+        "Joey Li",
+        "Alexandre Filipowicz",
+        "Monica Van",
+        "Kalani Murakami",
+        "Yan-Ying Chen",
+        "Shiwali Mohan",
+        "Shabnam Hakimi",
+        "Matthew Klenk"
+      ],
       "link": "https://arxiv.org/abs/2601.17134"
     },
     {
@@ -87,7 +106,11 @@
       "kind": "extended abstract",
       "venue": "MobileHCI '25 Adjunct",
       "year": 2025,
-      "authors": ["Kalani Murakami", "Alexandre L. S. Filipowicz", "David A. Shamma"],
+      "authors": [
+        "Kalani Murakami",
+        "Alexandre L. S. Filipowicz",
+        "David A. Shamma"
+      ],
       "link": "https://doi.org/10.1145/3737821.3748526"
     },
     {
@@ -95,7 +118,20 @@
       "kind": "preprint",
       "venue": "arXiv",
       "year": 2025,
-      "authors": ["Yanxia Zhang", "Francine Chen", "Shabnam Hakimi", "Totte Harinen", "Alex Filipowicz", "Yan-Ying Chen", "Rumen Iliev", "Nikos Arechiga", "Kalani Murakami", "Kent Lyons", "Charlene Wu", "Matt Klenk"],
+      "authors": [
+        "Yanxia Zhang",
+        "Francine Chen",
+        "Shabnam Hakimi",
+        "Totte Harinen",
+        "Alex Filipowicz",
+        "Yan-Ying Chen",
+        "Rumen Iliev",
+        "Nikos Arechiga",
+        "Kalani Murakami",
+        "Kent Lyons",
+        "Charlene Wu",
+        "Matt Klenk"
+      ],
       "link": "https://arxiv.org/abs/2503.11710"
     },
     {
@@ -103,10 +139,22 @@
       "kind": "extended abstract",
       "venue": "CHI '24 Extended Abstracts",
       "year": 2024,
-      "authors": ["Youngseung Jeon", "Matthew K. Hong", "Yan-Ying Chen", "Kalani Murakami", "Jonathan Q. Li", "Xiang Anthony Chen", "Matthew Klenk"],
+      "authors": [
+        "Youngseung Jeon",
+        "Matthew K. Hong",
+        "Yan-Ying Chen",
+        "Kalani Murakami",
+        "Jonathan Q. Li",
+        "Xiang Anthony Chen",
+        "Matthew Klenk"
+      ],
       "link": "https://doi.org/10.1145/3613905.3637103",
       "also": [
-        { "venue": "NeurIPS '23 Workshop on Machine Learning for Creativity and Design", "year": 2023, "link": "https://neuripscreativityworkshop.github.io/2023/" }
+        {
+          "venue": "NeurIPS '23 Workshop on Machine Learning for Creativity and Design",
+          "year": 2023,
+          "link": "https://neuripscreativityworkshop.github.io/2023/"
+        }
       ]
     },
     {
@@ -114,7 +162,18 @@
       "kind": "paper",
       "venue": "CogSci '23",
       "year": 2023,
-      "authors": ["Shabnam Hakimi", "Yan-Ying Chen", "Monica P. Van", "Scott A. Carter", "Emily Sumner", "Nayeli Suseth Bravo", "Kalani Murakami", "Yanxia Zhang", "Charlene C. Wu", "Matthew Klenk"],
+      "authors": [
+        "Shabnam Hakimi",
+        "Yan-Ying Chen",
+        "Monica P. Van",
+        "Scott A. Carter",
+        "Emily Sumner",
+        "Nayeli Suseth Bravo",
+        "Kalani Murakami",
+        "Yanxia Zhang",
+        "Charlene C. Wu",
+        "Matthew Klenk"
+      ],
       "link": "https://escholarship.org/uc/item/79g3t154"
     },
     {
@@ -122,7 +181,15 @@
       "kind": "extended abstract",
       "venue": "IUI '22 Companion",
       "year": 2022,
-      "authors": ["David A. Shamma", "Matthew L. Lee", "Alexandre L. S. Filipowicz", "Laurent Denoue", "Kate Glazko", "Kalani Murakami", "Kent Lyons"],
+      "authors": [
+        "David A. Shamma",
+        "Matthew L. Lee",
+        "Alexandre L. S. Filipowicz",
+        "Laurent Denoue",
+        "Kate Glazko",
+        "Kalani Murakami",
+        "Kent Lyons"
+      ],
       "link": "https://doi.org/10.1145/3490100.3516451"
     },
     {
@@ -130,7 +197,23 @@
       "kind": "preprint",
       "venue": "arXiv",
       "year": 2022,
-      "authors": ["Nikos Arechiga", "Francine Chen", "Rumen Iliev", "Emily Sumner", "Scott Carter", "Alex Filipowicz", "Nayeli Bravo", "Monica Van", "Kate Glazko", "Kalani Murakami", "Laurent Denoue", "Candice Hogan", "Katharine Sieck", "Charlene Wu", "Kent Lyons"],
+      "authors": [
+        "Nikos Arechiga",
+        "Francine Chen",
+        "Rumen Iliev",
+        "Emily Sumner",
+        "Scott Carter",
+        "Alex Filipowicz",
+        "Nayeli Bravo",
+        "Monica Van",
+        "Kate Glazko",
+        "Kalani Murakami",
+        "Laurent Denoue",
+        "Candice Hogan",
+        "Katharine Sieck",
+        "Charlene Wu",
+        "Kent Lyons"
+      ],
       "link": "https://arxiv.org/abs/2202.08963"
     },
     {
@@ -138,11 +221,34 @@
       "kind": "report",
       "venue": "UC Davis C2 Lab and UN ECLAC (SSRN)",
       "year": 2018,
-      "authors": ["Amber Kumar", "Daniela Hernandez", "Gigi Guo", "Gigi Nguyen", "Hongyi Lu", "Jasmin Escobar", "Jen Dou", "Jenna Rutledge", "Jennifer Kim", "Jerry Khai Bach", "Johnathan Duong", "Jongmin Park", "Joyce Luk", "Julius Ramos", "Kalani Murakami", "Maria Anne Gitiha", "Haoran Paul Zhang", "Pratika Madhur", "Rachel Bomactao", "Rose Wang", "Weisu Yin", "Wesly Tan", "Martin Hilbert"],
+      "authors": [
+        "Amber Kumar",
+        "Daniela Hernandez",
+        "Gigi Guo",
+        "Gigi Nguyen",
+        "Hongyi Lu",
+        "Jasmin Escobar",
+        "Jen Dou",
+        "Jenna Rutledge",
+        "Jennifer Kim",
+        "Jerry Khai Bach",
+        "Johnathan Duong",
+        "Jongmin Park",
+        "Joyce Luk",
+        "Julius Ramos",
+        "Kalani Murakami",
+        "Maria Anne Gitiha",
+        "Haoran Paul Zhang",
+        "Pratika Madhur",
+        "Rachel Bomactao",
+        "Rose Wang",
+        "Weisu Yin",
+        "Wesly Tan",
+        "Martin Hilbert"
+      ],
       "link": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3162864"
     }
   ],
-
   "patents": [
     {
       "title": "System and Method for Adapting Generative Model Input",
@@ -151,37 +257,17 @@
       "filed": "2024-04-04",
       "published": "2025-10-09",
       "assignee": "Toyota Research Institute, Inc.; Toyota Jidosha Kabushiki Kaisha",
-      "inventors": ["Kalani Murakami", "Scott Carter", "Monica PhuongThao Van", "Brandon Huynh"],
+      "inventors": [
+        "Kalani Murakami",
+        "Scott Carter",
+        "Monica PhuongThao Van",
+        "Brandon Huynh"
+      ],
       "link": "https://patents.google.com/patent/US20250315660A1/en"
     }
   ],
-
-  "hackathons": [
-    {
-      "event": "Toyota hackathon",
-      "year": 2024,
-      "project": "",
-      "line": "",
-      "awards": ["Champion", "Fan Favorite"],
-      "draft": true
-    }
-  ],
-
+  "hackathons": [],
   "projects": [
-    {
-      "name": "sumi",
-      "line": "Lossless JPEG recompression: photos 13-22% smaller, and back byte for byte.",
-      "repo": "https://github.com/khmurakami/sumi",
-      "public": false,
-      "language": "Rust"
-    },
-    {
-      "name": "Lockstep",
-      "line": "Tests web apps and canvas games without a browser: faster, lighter, and identical on every run.",
-      "repo": "https://github.com/khmurakami/lockstep",
-      "public": false,
-      "language": "Rust"
-    },
     {
       "name": "This site",
       "line": "A house plan you step into, and a pixel-art veranda kept on real time. Plain HTML, CSS and JavaScript.",
@@ -205,12 +291,44 @@
       "language": "Python"
     }
   ],
-
   "skills": {
-    "languages": ["Python", "Dart", "SQL"],
-    "ml": ["TensorFlow", "Ollama", "Reinforcement learning", "LLMs"],
-    "data": ["Apache Spark", "Kafka", "Cassandra", "Databricks", "MongoDB", "MySQL", "Firebase"],
-    "cloud": ["AWS Lambda", "API Gateway", "Athena", "S3", "SageMaker", "Bedrock"],
-    "tools": ["Flutter", "FastAPI", "Flask", "Swagger", "Docker", "Git", "Linux", "ROS"]
+    "languages": [
+      "Python",
+      "Dart",
+      "SQL"
+    ],
+    "ml": [
+      "TensorFlow",
+      "Ollama",
+      "Reinforcement learning",
+      "LLMs"
+    ],
+    "data": [
+      "Apache Spark",
+      "Kafka",
+      "Cassandra",
+      "Databricks",
+      "MongoDB",
+      "MySQL",
+      "Firebase"
+    ],
+    "cloud": [
+      "AWS Lambda",
+      "API Gateway",
+      "Athena",
+      "S3",
+      "SageMaker",
+      "Bedrock"
+    ],
+    "tools": [
+      "Flutter",
+      "FastAPI",
+      "Flask",
+      "Swagger",
+      "Docker",
+      "Git",
+      "Linux",
+      "ROS"
+    ]
   }
 }

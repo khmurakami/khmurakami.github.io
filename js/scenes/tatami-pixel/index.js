@@ -14,27 +14,27 @@
  * tilt), near things shifting more than far ones.
  */
 
-import { bake, lanternLit } from './bake.js?v=73594c034f';
+import { bake, lanternLit } from './bake.js?v=ea1ad7ea5b';
 import { R, Stage, chime, clamp } from './base.js?v=06a0a4453c';
-import { frame } from './frame.js?v=73594c034f';
-import { RT, nap } from './night.js?v=73594c034f';
+import { frame } from './frame.js?v=ea1ad7ea5b';
+import { RT, nap } from './night.js?v=ea1ad7ea5b';
 import { A, S } from './state.js?v=1d5f1ef3fb';
-import { FINGER, phoneish, pick } from './things.js?v=73594c034f';
+import { FINGER, activate, phoneish, pick } from './things.js?v=ea1ad7ea5b';
 import { aim, stepView, view } from './view.js?v=da535f88a3';
-import { changeSeason, glow, gust, gustAt } from './world.js?v=73594c034f';
-import './palette.js?v=73594c034f';
+import { changeSeason, glow, gust, gustAt } from './world.js?v=ea1ad7ea5b';
+import './palette.js?v=ea1ad7ea5b';
 import './camera.js?v=0e02d3a832';
-import './objects.js?v=73594c034f';
-import './draw.js?v=73594c034f';
-import './motion.js?v=73594c034f';
+import './objects.js?v=ea1ad7ea5b';
+import './draw.js?v=ea1ad7ea5b';
+import './motion.js?v=ea1ad7ea5b';
 
 // For checks (scripts and the console): where each thing is on screen, and what state it is in.
 window.TatamiPixel = {
     // What the terminal can do in the room.
     nap: () => S && nap(),
-    lantern: () => { if (!S) return false; S.lanternOn = !lanternLit(); return S.lanternOn; },
-    pet: () => S && S.things.cat.act(),
-    touch: id => S && S.things[id] && (S.things[id].act(), true),
+    lantern: () => { if (!S) return false; activate(S.things.lantern); return lanternLit(); },
+    pet: () => S && activate(S.things.cat),
+    touch: id => S && S.things[id] && (activate(S.things[id]), true),
     gust: (s = 0.8, dir = 1) => gust(s, dir),
     look: (x = 0, y = 0) => { view.ox = x; view.oy = y; view.gx = view.gy = 0; aim(); view.x = view.tx; view.y = view.ty; return true; },
     season: name => changeSeason(name),

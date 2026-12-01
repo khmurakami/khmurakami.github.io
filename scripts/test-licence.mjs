@@ -75,6 +75,9 @@ test('every page\'s policy lets it connect only to itself', () => {
     for (const p of pages) {
         const csp = (read(p).match(/Content-Security-Policy" content="([^"]+)"/) || [, ''])[1];
         const connect = (csp.match(/connect-src ([^;]+)/) || [, null])[1];
-        if (connect) assert.match(connect.trim(), /^'self'(?: (?:data|blob):)*$/, `${p} may connect to ${connect}`);
+        assert.equal(connect?.trim(), "'self'", `${p} must restrict connections to this site`);
+        assert.match(csp, /(?:^|; )script-src 'self'(?:;|$)/, `${p} must restrict executable scripts to this site`);
+        assert.match(csp, /(?:^|; )img-src 'self'(?: (?:data|blob):)*(?:;|$)/, `${p} must restrict network images to this site`);
+        assert.doesNotMatch(read(p), /<script\b(?![^>]*\bsrc=)[^>]*>\s*\S/i, `${p} contains an inline script`);
     }
 });

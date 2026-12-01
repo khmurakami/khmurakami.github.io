@@ -423,9 +423,18 @@ test('clock parses civil time, retains elapsed seconds and rejects malformed URL
     assert.ok(Clock.daylight(1).sun[1] < Clock.daylight(13 / 13.5).sun[1]);
 });
 
+function studioScript(name, dependency) {
+    const page = new URL(`../studio/${name}.html`, import.meta.url);
+    const html = readFileSync(page, 'utf8');
+    const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => new URL(m[1], page));
+    if (dependency) assert.ok(scripts.some(url => url.pathname.endsWith('/js/' + dependency)));
+    const entry = scripts.find(url => url.pathname.endsWith(`/js/studio/${name}.js`));
+    assert.ok(entry, `${name} must load its studio script`);
+    return readFileSync(entry, 'utf8');
+}
+
 test('world civil-time URLs initialize a paused scene and matching time controls', () => {
-    const html = readFileSync(new URL('../studio/world.html', import.meta.url), 'utf8');
-    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    const script = studioScript('world');
     for (const time of ['00:00', '02:30', '03:30', '07:00', '12:45', '19:29', '19:30', '21:00', '22:00', '23:00', '23:59']) for (const reduced of [false, true]) {
         const elements = new Map();
         const element = id => {
@@ -506,9 +515,7 @@ test('drag has eased inertia, scroll clamps, reduced motion suppresses ambient g
 });
 
 test('stack time URL shares the sun between Sky and every lit rendering mode', () => {
-    const html = readFileSync(new URL('../studio/stack.html', import.meta.url), 'utf8');
-    assert.ok(html.includes('src="../js/clock.js"'));
-    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    const script = studioScript('stack', 'clock.js');
     for (const time of ['07:00', '12:00', '19:30']) for (const mode of ['layers', 'painted', 'cel', 'mist']) {
         let rendered, skySun;
         const g = { setTransform() {}, fillRect() {}, createLinearGradient: () => ({ addColorStop() {} }) };
@@ -528,9 +535,7 @@ test('stack time URL shares the sun between Sky and every lit rendering mode', (
 });
 
 test('stack studio consumes camera URLs and preserves explicit zero-angle overrides', () => {
-    const html = readFileSync(new URL('../studio/stack.html', import.meta.url), 'utf8');
-    assert.ok(html.includes('src="../js/scene.js"'));
-    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    const script = studioScript('stack', 'scene.js');
     for (const name of Object.keys(L.CameraPreset.presets)) {
         for (const override of ['', '&theta=0&phi=0.2']) {
             let rendered;

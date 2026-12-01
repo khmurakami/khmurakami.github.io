@@ -20,8 +20,9 @@ import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import os from 'node:os';
 import { findBrowser } from './find-browser.mjs';
-import { killTree } from './headless-profile.mjs';
+import { killTree, sandboxArgs } from './headless-profile.mjs';
 import { serve } from './serve.mjs';
+import { checkAccessibility } from './check-accessibility.mjs';
 
 const size = process.argv.find(a => /^\d+x\d+$/.test(a)) || '1440x900';
 const [W, H] = size.split('x').map(Number);
@@ -52,7 +53,7 @@ function cleanup() {
 }
 try {
     site = await serve();
-    chrome = spawn(findBrowser(), ['--headless=new', '--no-sandbox', '--allow-file-access-from-files', '--no-first-run',
+    chrome = spawn(findBrowser(), ['--headless=new', ...sandboxArgs(), '--no-first-run',
         `--user-data-dir=${profile}`, '--remote-debugging-port=0', `--window-size=${W},${H}`, 'about:blank'],
         { stdio: 'ignore', windowsHide: true });
     let launchError;
@@ -104,14 +105,18 @@ async function check(SITE, port, ws) {
     await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: opt('dpr') || 1, mobile: phone });
     if (opt('cpu')) await send('Emulation.setCPUThrottlingRate', { rate: opt('cpu') });
     // --calm: as for a visitor who asks for reduced motion.
-    if (process.argv.includes('--calm')) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const accessibility = onlyArg === '--only=accessibility';
+    if (accessibility || process.argv.includes('--calm')) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     if (phone) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
-    const pageUrl = `${SITE}/${(process.argv.find(a => a.startsWith('--page=')) || '--page=studio/pixel.html').slice(7)}${extra ? '?' + extra : ''}`;
+    const defaultPage = accessibility ? '--page=room/' : '--page=studio/pixel.html';
+    const query = extra || (accessibility ? 'hour=22' : '');
+    const pageUrl = `${SITE}/${(process.argv.find(a => a.startsWith('--page=')) || defaultPage).slice(7)}${query ? '?' + query : ''}`;
     // --profile=4: where the page's first 4 seconds of script go, the functions that take longest
     // themselves (not counting what they call), then stop.
     const profile = opt('profile');
     if (profile) { await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 200 }); await send('Profiler.start'); }
     await send('Page.navigate', { url: pageUrl });
+    if (accessibility) return checkAccessibility(send, evalJS);
     if (profile) {
         await sleep(profile * 1000);
         const { nodes, samples, timeDeltas } = (await send('Profiler.stop')).result.profile;

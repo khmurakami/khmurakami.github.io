@@ -1,14 +1,14 @@
 // Night: the stars and moon, the lantern, fireflies, Tanabata, the moon rabbit, and napping.
 
-import { relight } from './bake.js?v=73594c034f';
+import { relight } from './bake.js?v=ea1ad7ea5b';
 import { R, Stage, TAU, clamp, lerp, rng } from './base.js?v=06a0a4453c';
 import { sprite } from './camera.js?v=0e02d3a832';
-import { frame, px } from './frame.js?v=73594c034f';
-import { since } from './motion.js?v=73594c034f';
-import { PAL } from './palette.js?v=73594c034f';
+import { frame, px } from './frame.js?v=ea1ad7ea5b';
+import { since } from './motion.js?v=ea1ad7ea5b';
+import { PAL } from './palette.js?v=ea1ad7ea5b';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
-import { down, glyph, showTip } from './things.js?v=73594c034f';
-import { glow, gustAt } from './world.js?v=73594c034f';
+import { down, glyph, showTip } from './things.js?v=ea1ad7ea5b';
+import { glow, gustAt } from './world.js?v=ea1ad7ea5b';
 
 // ── Tanabata ─────────────────────────────────────────────────────────
 // In the first week of July a cut bamboo stands in the garden past the
@@ -251,7 +251,18 @@ function moonRabbit(o, t, dark) {
 
 function nap() {
     if (S.nap) return;
+    if (Stage.reduced || Stage.still) {
+        advanceNap();
+        Stage.redraw();
+        return;
+    }
     S.nap = { t0: S.t, slept: false };
+}
+function advanceNap() {
+    const h = RT.hour(), next = h + 3 >= 22.5 || h < 6 ? (h < 6 ? 7 - h : 24 - h + 7) : 3;
+    RT.sleep(next * 3600000);
+    relight(true);
+    dispatchEvent(new Event('roomtime'));
 }
 // Arriving: the page opens like waking up, eyes shut a moment, then open with a blink.
 let woken = false;
@@ -268,11 +279,7 @@ function napStep(o, t) {
     const k = t - n.t0, W = A.W, H = A.H;
     if (k > 1 && !n.slept) {
         n.slept = true;
-        const h = RT.hour(), to = h + 3;
-        const next = to >= 22.5 || h < 6 ? (h < 6 ? 7 - h : 24 - h + 7) : 3;
-        RT.sleep(next * 3600000);
-        relight(true);
-        dispatchEvent(new Event('roomtime'));
+        advanceNap();
     }
     // How shut the eyes are: closing, closed (with z's), opening with a blink.
     const shut = k < 1 ? smooth(k) : k < 2.4 ? 1 : k < 3.1 ? 1 - smooth((k - 2.4) / 0.7) : k < 3.35 ? smooth((k - 3.1) / 0.25) * 0.8 : k < 3.8 ? 0.8 * (1 - smooth((k - 3.35) / 0.45)) : 0;

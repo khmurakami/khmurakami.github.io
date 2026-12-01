@@ -16,20 +16,20 @@
 import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=ed2c082b53';
 import { buildDrawing, plumBranches } from './geometry.js?v=3809deaee8';
 import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=1f037e0536';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=59d750cd2a';
 import { palette, font } from './style.js?v=c6d42ebb8e';
 import { drawLabels } from './labels.js?v=4170270f84';
 import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=233c30b252';
 import { posesFor } from './poses.js?v=aaa19e7852';
 import { storiesFor } from './story.js?v=615def98d0';
-import { handsOn } from './input.js?v=cc398d94c0';
+import { handsOn } from './input.js?v=b0217da4e3';
 import { brushwork, drawBrush, BRUSH } from './brush.js?v=4b8e1a3007';
 import { drawPopup } from './popups.js?v=7af39add12';
 import { writeTitle, TITLE } from './title.js?v=2f5a3dfd5e';
 import { cueList, cue, door, tap, play as foley } from './foley.js?v=d294de998f';
 import { WORKS } from './works.js?v=7dad0e15dd';
-import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=96393e4163';
-import { loadRecord } from '../record.js?v=4d8f0e53f8';
+import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=6e32652f16';
+import { loadRecord } from '../record.js?v=7610c107cd';
 
 // How long things take, in one place. Slow enough to follow, never sluggish.
 const MOTION = { glide: 1200, foldAfter: 450, foldEach: 160, unfoldEach: 110, backAfter: 520, door: 600, through: 1700, develop: 900, fill: 800, popDwell: 110 };

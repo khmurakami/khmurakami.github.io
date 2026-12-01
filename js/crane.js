@@ -357,9 +357,8 @@
 
     function build() {
         styles();
-        box = document.createElement('div');
-        box.id = 'crane'; box.hidden = true;
-        box.innerHTML = `<div class="win" role="dialog" aria-modal="true" aria-label="Crane game">
+        box = createRoomDialog('crane', 'Crane game', close);
+        box.innerHTML = `<div class="win">
   <div class="bar"><span>クレーン · crane game</span><button type="button" aria-label="Close the crane game">×</button></div>
   <div class="stage"><canvas width="${AW}" height="${AH}"></canvas></div>
   <div class="foot"><span class="say" aria-live="polite"></span><span class="sums"></span><button type="button" class="five">¥500 · six goes</button></div>
@@ -393,8 +392,10 @@
 
     function open() {
         if (!box) build();
+        if (box.open) return;
         opener = document.activeElement;
         box.hidden = false;
+        box.showModal();
         tally();
         if (state === 'idle' || state === 'ready') prompt();
         then = performance.now();
@@ -404,6 +405,7 @@
     function close() {
         if (!box || box.hidden) return;
         release(1); release(2);
+        box.close();
         box.hidden = true;
         cancelAnimationFrame(raf);
         if (opener && opener.focus) opener.focus();

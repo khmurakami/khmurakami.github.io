@@ -1,13 +1,13 @@
 // Things you can touch: declaring them, finding what a finger or mouse is on, taps and swipes.
 
-import { lanternLit } from './bake.js?v=73594c034f';
+import { lanternLit } from './bake.js?v=ea1ad7ea5b';
 import { Pixel, R, Stage, chime, clamp, lerp } from './base.js?v=06a0a4453c';
 import { crop } from './camera.js?v=0e02d3a832';
-import { BITS, burst, poke, ripple, since } from './motion.js?v=73594c034f';
-import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=73594c034f';
-import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=73594c034f';
+import { BITS, burst, poke, ripple, since } from './motion.js?v=ea1ad7ea5b';
+import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=ea1ad7ea5b';
+import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=ea1ad7ea5b';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
-import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=73594c034f';
+import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=ea1ad7ea5b';
 
 // ── Things you can touch ─────────────────────────────────────────────
 // Each is its own sprite at the room's depth, with its own outline for when
@@ -31,6 +31,11 @@ function outlined(c) {
 }
 const spriteThing = canvas => outlined(crop(canvas));
 const labelOf = t => (typeof t.label === 'function' ? t.label() : t.label);
+
+function activate(t, ...args) {
+    t.act(...args);
+    Stage.redraw();
+}
 
 const GITHUB = window.Site.github;
 function bakeThings() {
@@ -62,6 +67,7 @@ function bakeThings() {
     const catPose = () => {
         const c = st.cat, k = since('cat');
         if (c.until <= S.t) return catFrames.sleep;
+        if (Stage.reduced) return catFrames.awake;
         if (k < 0.15) return catFrames.sleep;
         if (k < 0.8 && c.stretch) return catFrames.stretch;
         return (S.t * 1.3) % 3.1 < 0.14 ? catFrames.blink : catFrames.awake;
@@ -121,7 +127,11 @@ function bakeThings() {
     // Things drawn each frame: they answer to a box instead of a sprite.
     add('chime', { order: 6, box: () => S.chimeBox, label: 'wind chime · ring', act: () => { chime.om += (Math.random() < 0.5 ? -1 : 1) * 2.2; S.chimeT = S.t; } });
     add('blind', { order: 0, box: () => S.blindBox, label: () => (S.blindTarget ? 'blind · let it down' : 'blind · roll it up'),
-        act: () => { S.blindTarget = S.blindTarget ? 0 : 1; poke('blind'); } });
+        act: () => {
+            S.blindTarget = S.blindTarget ? 0 : 1;
+            if (Stage.reduced || Stage.still) S.blindRoll = S.blindTarget;
+            poke('blind');
+        } });
     // In the first week of July, the tanabata bamboo.
     S.bamboo = null;
     if (RT.tanabata(RT.now())) {
@@ -310,9 +320,9 @@ function accessibleThings(T) {
         seen.add(name);
         const b = document.createElement('button');
         b.type = 'button'; b.textContent = name;
-        b.addEventListener('click', () => { t.act(); b.textContent = labelOf(t); });
-        b.addEventListener('focus', () => { S.hover = t; });
-        b.addEventListener('blur', () => { if (S.hover === t) S.hover = null; });
+        b.addEventListener('click', () => { activate(t); b.textContent = labelOf(t); });
+        b.addEventListener('focus', () => { S.hover = t; Stage.redraw(); });
+        b.addEventListener('blur', () => { if (S.hover === t) { S.hover = null; Stage.redraw(); } });
         box.appendChild(b);
     }
 }
@@ -344,7 +354,7 @@ addEventListener('pointermove', e => {
 addEventListener('pointercancel', () => { if (down && S && S.hover === down.t) S.hover = null; down = null; });
 function tapOn(t, x, y, type) {
     if (!t) return;
-    t.act(x, y);
+    activate(t, x, y);
     S.hover = t;
     showTip(t, x, y - 6, type === 'mouse' ? 0 : Math.max(1400, labelOf(t).length * 60));
 }
@@ -420,6 +430,8 @@ function glyph(o, g, x, y, c) {
 
 // When the crane game pays out, the toy machine in the room shows it.
 let onWon = null;
-addEventListener('crane:won', () => onWon && onWon());
+addEventListener('crane:won', () => { if (onWon) { onWon(); Stage.redraw(); } });
+
+export { activate };
 
 export { FINGER, GITHUB, GLYPH, WEAK, accessibleThings, alphaOf, bakeThings, coreOf, down, flickSpeed, glowHold, glyph, labelOf, lastGust, onWon, outlined, phoneish, pick, reachOf, showTip, spriteThing, tapOn, tapSlop, tip, tipTimer, trail, walled };

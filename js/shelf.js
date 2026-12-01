@@ -130,9 +130,8 @@
 
     function build() {
         styles();
-        box = document.createElement('div');
-        box.id = 'shelf'; box.hidden = true;
-        box.innerHTML = `<div class="win" role="dialog" aria-modal="true" aria-label="Bookshelf: my projects">
+        box = createRoomDialog('shelf', 'Bookshelf: my projects', () => chosen >= 0 ? back() : close());
+        box.innerHTML = `<div class="win">
   <div class="bar"><span>本棚 · bookshelf</span><button type="button" aria-label="Close the bookshelf">×</button></div>
   <div class="stage"><canvas width="${AW}" height="${AH}"></canvas><div class="hits"></div><div class="words"></div></div>
   <div class="foot" aria-live="polite"></div>
@@ -217,15 +216,17 @@
 
     function open() {
         if (!box) build();
+        if (box.open) return;
         opener = document.activeElement;
         box.hidden = false;
+        box.showModal();
         showShelf();
-        const first = hits.querySelector('button');
-        if (first) first.focus({ preventScroll: true });
-        load();
+        (hits.querySelector('button') || box.querySelector('.bar button')).focus({ preventScroll: true });
+        if (!list.length) load();
     }
     function close() {
         if (!box || box.hidden) return;
+        box.close();
         box.hidden = true; busy = false;
         if (opener && opener.focus) opener.focus();
     }

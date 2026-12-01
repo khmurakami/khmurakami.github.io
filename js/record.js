@@ -44,16 +44,25 @@ export const lineFor = h => (BLANK.test(h) ? null : h);
  * What can be shown publicly: no drafts anywhere, no project whose repo is still private,
  * and no line with a blank still in it. The record itself is left as it is.
  */
-export function shown(record) {
+export function publicRecord(record) {
     const ready = list => list.filter(item => !item.draft);
     return {
         ...record,
         experience: ready(record.experience).map(e => ({ ...e, highlights: e.highlights.map(lineFor).filter(Boolean) })),
         education: ready(record.education),
-        publications: ready(record.publications).map(p => ({ ...p, role: roleIn(p.authors) })),
-        patents: ready(record.patents).map(p => ({ ...p, role: roleIn(p.inventors, { patent: true }) })),
+        publications: ready(record.publications),
+        patents: ready(record.patents),
         hackathons: ready(record.hackathons),
-        projects: ready(record.projects).filter(p => p.public)
+        projects: ready(record.projects).filter(p => p.public === true)
+    };
+}
+
+export function shown(record) {
+    const visible = publicRecord(record);
+    return {
+        ...visible,
+        publications: visible.publications.map(p => ({ ...p, role: roleIn(p.authors) })),
+        patents: visible.patents.map(p => ({ ...p, role: roleIn(p.inventors, { patent: true }) }))
     };
 }
 

@@ -2,14 +2,14 @@
 
 import { LS, Pixel, R, Stack, Stage, TAU, clamp, clock, lerp, rng } from './base.js?v=06a0a4453c';
 import { crop, makeCamera, sprite } from './camera.js?v=0e02d3a832';
-import { px } from './frame.js?v=73594c034f';
-import { since } from './motion.js?v=73594c034f';
-import { MARK, RT, wake } from './night.js?v=73594c034f';
-import { bakeRoom } from './objects.js?v=73594c034f';
-import { CAPTION, PAL, dress } from './palette.js?v=73594c034f';
+import { px } from './frame.js?v=ea1ad7ea5b';
+import { since } from './motion.js?v=ea1ad7ea5b';
+import { MARK, RT, wake } from './night.js?v=ea1ad7ea5b';
+import { bakeRoom } from './objects.js?v=ea1ad7ea5b';
+import { CAPTION, PAL, dress } from './palette.js?v=ea1ad7ea5b';
 import { A, S, cam, setA, setCam, setS } from './state.js?v=1d5f1ef3fb';
-import { alphaOf, bakeThings } from './things.js?v=73594c034f';
-import { seasonPick } from './world.js?v=73594c034f';
+import { alphaOf, bakeThings } from './things.js?v=ea1ad7ea5b';
+import { seasonPick } from './world.js?v=ea1ad7ea5b';
 
 // ── Bake ─────────────────────────────────────────────────────────────
 

@@ -8,7 +8,7 @@
 // Colours come from CSS classes (research.css), so it follows the paper and ink of the
 // rest of the site, day and night. Each blossom is a button that opens its paper's card.
 
-import { petals } from '../plum.js?v=96393e4163';
+import { petals } from '../plum.js?v=6e32652f16';
 
 const NS = 'http://www.w3.org/2000/svg';
 

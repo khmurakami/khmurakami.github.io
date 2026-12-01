@@ -7,16 +7,15 @@
  *   node scripts/render.mjs 390x844          # a phone
  *   node scripts/render.mjs 1440x900 --live  # let it animate for a few seconds first
  *
- * Uses Playwright's cached Chromium if there is one, else Chrome or Edge.
+ * Uses a system or cached Chromium found by the shared browser finder.
  * Set CHROME=<path> to choose a browser yourself.
  */
 import { spawnSync } from 'node:child_process';
 import { launchBrowser, stopBrowser } from './headless-profile.mjs';
 import { serve } from './serve.mjs';
-import { existsSync, mkdirSync, readdirSync, writeFileSync, unlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, unlinkSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import os from 'node:os';
 import { findBrowser } from './find-browser.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,7 +51,8 @@ const style = (args.find(a => a.startsWith("--style=")) || "--style=painted").sl
 const outArg = args.find(a => a.startsWith("--out="));
 const out = outArg ? resolve(outArg.slice(6)) : join(outDir, `${scene}${style !== 'painted' ? '-' + style : ''}-${size}${scale > 1 ? "@2x" : ""}.png`);
 // Served over local HTTP: the room's scripts are ES modules, which don't load from file://.
-const site = await serve();
+const generated = new Map();
+const site = await serve({ generated });
 const pageArg = args.find(a => a.startsWith('--page='));
 const pageUrl = pageArg
     ? `${site.url}/${pageArg.slice(7).replace(/^\//, '')}`
@@ -63,19 +63,15 @@ const pageUrl = pageArg
 const MIN_W = 520;
 let url = pageUrl, winW = w;
 if (w < MIN_W) {
-    // One harness per render: renders run in parallel (scripts/sweep.mjs).
-    const harness = join(outDir, `_frame-${process.pid}.html`);
-    writeFileSync(harness, `<!doctype html><body style="margin:0;background:#000"><iframe src="${pageUrl}" style="border:0;display:block;width:${w}px;height:${h}px"></iframe>`);
-    url = `${site.url}/renders/_frame-${process.pid}.html`;
+    const src = new URL(pageUrl).href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+    generated.set('/frame.html', `<!doctype html><body style="margin:0;background:#000"><iframe src="${src}" style="border:0;display:block;width:${w}px;height:${h}px"></iframe>`);
+    url = `${site.url}/frame.html`;
     winW = MIN_W;
 }
 
 // Async, so this process stays free to answer the browser's requests to the local server.
 const launch = () => run(browser, [
     '--headless=new',
-    // Local files only; the sandbox cannot always reach Playwright's cached Chromium on Windows.
-    '--no-sandbox',
-    '--allow-file-access-from-files', // studio atlas JSON + PNG generated locally
     // WebGL through SwiftShader, so the art style renders without a GPU.
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
@@ -99,7 +95,6 @@ if (res.status !== 0 || !existsSync(out)) {
     console.error(res.stderr || res.stdout || 'render failed');
     process.exit(1);
 }
-if (url !== pageUrl) try { unlinkSync(join(outDir, `_frame-${process.pid}.html`)); } catch { }
 if (winW !== w) {
     const crop = spawnSync('python', ['-c', 'import sys; from PIL import Image; im = Image.open(sys.argv[1]); im.crop((0, 0, int(sys.argv[2]), im.size[1])).save(sys.argv[1])', out, String(w * scale)], { encoding: 'utf8' });
     if (crop.status !== 0) console.error('could not crop (needs python with Pillow):', crop.stderr);

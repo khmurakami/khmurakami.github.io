@@ -41,15 +41,29 @@
                 b.x1 <= b.x0 || b.z1 <= b.z0 || b.top <= 0 || b.radius <= 0)
                 throw new Error('Invalid atlas recipe or image');
         }
+        static localURL(path, base) {
+            const url = new URL(path, base);
+            if (!['http:', 'https:'].includes(url.protocol) || url.origin !== new URL(base).origin)
+                throw new Error('Atlas files must come from this site');
+            return url;
+        }
         static async load(path) {
-            const url = new URL(path, location.href);
-            const response = await fetch(url);
+            const url = this.localURL(path, location.href);
+            const options = { mode: 'same-origin', redirect: 'error' };
+            const response = await fetch(url, options);
             if (!response.ok) throw new Error(`Atlas manifest: ${response.status}`);
             const manifest = await response.json();
             this.validateLoaded(manifest);
+            const imageResponse = await fetch(this.localURL(manifest.image, url), options);
+            if (!imageResponse.ok) throw new Error(`Atlas image: ${imageResponse.status}`);
             const img = new Image();
-            img.src = new URL(manifest.image, url).href;
-            await img.decode();
+            const objectURL = URL.createObjectURL(await imageResponse.blob());
+            try {
+                img.src = objectURL;
+                await img.decode();
+            } finally {
+                URL.revokeObjectURL(objectURL);
+            }
             if (img.naturalWidth !== manifest.width || img.naturalHeight !== manifest.height)
                 throw new Error('Atlas image dimensions do not match manifest');
             // Separate canvases preserve StackView's edge sampling exactly; no neighbouring tile bleed.
