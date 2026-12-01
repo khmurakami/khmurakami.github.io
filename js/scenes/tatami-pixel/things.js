@@ -1,13 +1,14 @@
 // Things you can touch: declaring them, finding what a finger or mouse is on, taps and swipes.
 
-import { lanternLit } from './bake.js?v=be3854757e';
+import { lanternLit } from './bake.js?v=82d61786d2';
 import { Pixel, R, Stage, chime, clamp, lerp } from './base.js?v=06a0a4453c';
 import { crop } from './camera.js?v=0e02d3a832';
-import { BITS, burst, poke, ripple, since } from './motion.js?v=be3854757e';
-import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=be3854757e';
-import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=be3854757e';
+import { markerAt, markersVisible, setMarkersVisible } from './markers.js?v=82d61786d2';
+import { BITS, burst, poke, ripple, since } from './motion.js?v=82d61786d2';
+import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=82d61786d2';
+import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=82d61786d2';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
-import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=be3854757e';
+import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=82d61786d2';
 
 // ── Things you can touch ─────────────────────────────────────────────
 // Each is its own sprite at the room's depth, with its own outline for when
@@ -29,7 +30,13 @@ function outlined(c) {
         if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) g.fillRect(x + 1, y + 1, 1, 1);
     return { ...c, alpha, outline: ol.canvas };
 }
-const spriteThing = canvas => outlined(crop(canvas));
+let emptySprite;
+function spriteThing(canvas) {
+    const part = crop(canvas);
+    if (part) return outlined(part);
+    // An object entirely outside the camera still has its action in the menu.
+    return emptySprite ||= outlined({ canvas: Pixel.layer(1, 1).canvas, x: -canvas.width, y: -canvas.height, w: 1, h: 1 });
+}
 const labelOf = t => (typeof t.label === 'function' ? t.label() : t.label);
 
 function activate(t, ...args) {
@@ -90,7 +97,9 @@ function bakeThings() {
             for (let i = 0; i < 3; i++) S.hearts.push({ t0: S.t + d + i * 0.35, dx: (i - 1) * 4 });
         } });
 
-    const radioC = spriteThing(radio(P ? -0.7 : 2.25, P ? 1.7 : 3.15));
+    const radioZ = P ? 1.7 : 3.15;
+    const rightEdge = cam.camX + (A.M + A.W * 0.9 - cam.cx) * radioZ / cam.f;
+    const radioC = spriteThing(radio(Math.min(P ? -0.7 : 2.25, rightEdge), radioZ));
     const scape = Stage.Sound.scape;
     add('radio', { order: 3, sprite: () => radioC,
         label: () => {
@@ -129,7 +138,7 @@ function bakeThings() {
     onWon = () => { craneC = toy(); };
     add('crane', { order: 3.7, sprite: () => craneC, label: () => `crane game · ¥100 a go${window.Crane && Crane.won.length ? ` · ${Crane.won.length} won` : ''}`,
         act: () => { poke('crane'); if (window.Crane) setTimeout(() => Crane.open(), 180); } });
-    const scrollCanvas = hangingScroll(S.season), scrollC = scrollCanvas && crop(scrollCanvas) ? spriteThing(scrollCanvas) : null;
+    const scrollCanvas = hangingScroll(S.season), scrollPart = scrollCanvas && crop(scrollCanvas), scrollC = scrollPart && outlined(scrollPart);
     captionButton(document.getElementById('place'), !scrollC);
     if (scrollC) {
         const next = SEASONS[(SEASONS.indexOf(S.season) + 1) % 4];
@@ -205,6 +214,7 @@ function bakeThings() {
     for (const pl of S.plants) T.push({ id: 'plant', z: pl.z, plant: pl, order: -1, label: pl.label + ' · rustle', act: () => { pl.kick = S.t; } });
 
     S.thingList = T;
+    S.pickOrder = [...T].sort((a, b) => a.z - b.z || b.order - a.order);
     S.drawThings = T.filter(t => t.sprite && !t.own).sort((a, b) => a.order - b.order);
     S.moves = {}; S.bits = []; S.ripples = [];
     S.gusts = []; S.gustBits = []; S.cloudPush = 0; S.fallPush = 0; S.trans = null;
@@ -238,7 +248,7 @@ function reachOf(t, x, y, r) {
         const dist = Math.hypot(dx, dy);
         return dist <= r ? dist : Infinity;
     }
-    const c = t.plant || t.sprite(), a = t.plant ? t.alpha || (t.alpha = alphaOf(c.canvas)) : c.alpha;
+    const c = t.plant || t.sprite(), a = c.alpha ||= alphaOf(c.canvas);
     const lx = x - c.x, ly = y - c.y;
     if (!r) {
         // A mouse: on the sprite, with a pixel of grace (or the thing's own reach); plants exactly.
@@ -266,9 +276,8 @@ function reachOf(t, x, y, r) {
 function pick(cx, cy, slop = 0) {
     if (!S || !S.shift || !S.thingList) return null;
     const ax = Math.floor(cx / A.scale), ay = Math.floor(cy / A.scale), r = Math.round(slop / A.scale);
-    const near = [...S.thingList].sort((a, b) => a.z - b.z || b.order - a.order);
     let best = null, bestScore = Infinity;
-    for (const t of near) {
+    for (const t of S.pickOrder) {
         const d = S.shift(t.z), x = ax - d.x, y = ay - d.y;
         if (t.z > R.zT + 1e-6 && walled(ax, ay)) continue;
         if (t.hit) { const sub = t.hit(x, y); if (sub) return sub; continue; }
@@ -279,6 +288,9 @@ function pick(cx, cy, slop = 0) {
         if (score < bestScore) { best = t; bestScore = score; }
     }
     return best;
+}
+export function targetAt(x, y, slop = 0) {
+    return markerAt(x, y)?.thing || pick(x, y, slop);
 }
 /** Whether the room itself (walls, eave, floor) covers this screen art pixel. */
 function walled(ax, ay) {
@@ -307,11 +319,15 @@ function showTip(t, cx, cy, hold) {
     clearTimeout(tipTimer);
     if (!t) { tip.style.opacity = 0; return; }
     tip.textContent = labelOf(t);
-    tip.style.left = cx + 'px'; tip.style.top = cy - 4 + 'px'; tip.style.opacity = 1;
+    const vp = window.visualViewport, left = vp?.offsetLeft || 0, top = vp?.offsetTop || 0;
+    const width = vp?.width || innerWidth, height = vp?.height || innerHeight;
+    tip.style.maxWidth = Math.min(320, width - 16) + 'px';
     const half = tip.offsetWidth / 2;
-    tip.style.left = clamp(cx, half + 8, innerWidth - half - 8) + 'px';
-    if (cy - tip.offsetHeight - 4 < 8) tip.style.top = cy + tip.offsetHeight + 18 + 'px';
-    if (hold) tipTimer = setTimeout(() => { tip.style.opacity = 0; if (S) S.hover = null; }, hold);
+    tip.style.left = clamp(cx, left + half + 8, left + width - half - 8) + 'px';
+    const above = cy - 4, below = cy + tip.offsetHeight + 18;
+    tip.style.top = Math.min(top + height - 4, above - tip.offsetHeight >= top + 4 ? above : below) + 'px';
+    tip.style.opacity = 1;
+    if (hold) tipTimer = setTimeout(() => { tip.style.opacity = 0; if (S?.hover === t) { S.hover = null; Stage.redraw(); } }, hold);
 }
 
 /** The same objects as buttons, available even when the artwork is covered or out of reach. */
@@ -319,10 +335,16 @@ function accessibleThings(T) {
     let box = document.getElementById('things');
     if (!box) {
         box = document.createElement('nav');
-        box.id = 'things'; box.setAttribute('aria-label', 'Things in the room');
+        box.id = 'things'; box.setAttribute('aria-label', 'Room and garden actions');
         const menu = document.createElement('details'), toggle = document.createElement('summary');
-        menu.id = 'room-objects'; toggle.textContent = 'Room objects';
-        menu.append(toggle, box); document.body.append(menu);
+        menu.id = 'room-objects'; toggle.textContent = 'Room & garden';
+        const setting = document.createElement('label'), check = document.createElement('input');
+        check.type = 'checkbox'; check.checked = markersVisible();
+        check.addEventListener('change', () => setMarkersVisible(check.checked));
+        setting.append(check, 'Show interaction markers');
+        menu.append(toggle, setting, box); document.body.append(menu);
+        const fitZoom = () => document.getElementById('room').classList.toggle('magnified', window.visualViewport.scale > 1.01);
+        if (window.visualViewport) { visualViewport.addEventListener('resize', fitZoom); fitZoom(); }
         menu.addEventListener('keydown', e => {
             if (e.key === 'Escape') { menu.open = false; toggle.focus(); }
         });
@@ -339,8 +361,8 @@ function accessibleThings(T) {
         existing.delete(key); b.dataset.object = key;
         b.type = 'button'; b.textContent = name;
         b.onclick = () => { activate(t); b.textContent = labelOf(t); };
-        b.onfocus = () => { S.hover = t; Stage.redraw(); };
-        b.onblur = () => { if (S.hover === t) { S.hover = null; Stage.redraw(); } };
+        b.onfocus = b.onpointerenter = () => { S.hover = t; Stage.redraw(); };
+        b.onblur = b.onpointerleave = () => { if (S.hover === t) { S.hover = null; Stage.redraw(); } };
         if (!b.parentNode) box.appendChild(b);
     }
     for (const b of existing.values()) b.remove();
@@ -351,10 +373,14 @@ function accessibleThings(T) {
 let down = null;
 const tapSlop = type => (type === 'mouse' ? 0 : FINGER);
 addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && !e.isPrimary) {
+        down = null; if (S) S.hover = null; return;
+    }
     down = { x: e.clientX, y: e.clientY, type: e.pointerType || 'touch', id: e.pointerId, moved: false, t: null, at: e.timeStamp };
     if (!S || down.type === 'mouse' || !e.target || e.target.id !== 'room') return;
-    down.t = pick(e.clientX, e.clientY, FINGER);
+    down.t = targetAt(e.clientX, e.clientY, FINGER);
     S.hover = down.t;
+    Stage.redraw();
 });
 addEventListener('pointermove', e => {
     if (!S) return;
@@ -365,15 +391,18 @@ addEventListener('pointermove', e => {
         }
         return;
     }
-    const onRoom = e.target && e.target.id === 'room', t = onRoom ? pick(e.clientX, e.clientY) : null;
-    S.hover = t;
+    if (e.target?.closest?.('#things button')) { showTip(null); return; }
+    const onRoom = e.target && e.target.id === 'room', t = onRoom ? targetAt(e.clientX, e.clientY) : null;
+    if (S.hover !== t) { S.hover = t; Stage.redraw(); }
     if (onRoom) e.target.style.cursor = t ? 'pointer' : '';
     showTip(t, e.clientX, e.clientY - 6);
 });
 addEventListener('pointercancel', () => { if (down && S && S.hover === down.t) S.hover = null; down = null; });
 function tapOn(t, x, y, type) {
     if (!t) return;
-    activate(t, x, y);
+    const mark = markerAt(x, y);
+    if (mark?.thing === t) activate(t, mark.x, mark.y);
+    else activate(t, x, y);
     S.hover = t;
     showTip(t, x, y - 6, type === 'mouse' ? 0 : Math.max(1400, labelOf(t).length * 60));
 }
@@ -386,13 +415,13 @@ addEventListener('pointerup', e => {
     d.done = true;
     if (!e.target || e.target.id !== 'room') return;
     if (d.moved || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || e.timeStamp - d.at > 650) { if (S.hover === d.t) S.hover = null; return; }
-    tapOn(d.t || pick(e.clientX, e.clientY, FINGER), e.clientX, e.clientY, d.type);
+    tapOn(d.t || targetAt(e.clientX, e.clientY, FINGER), e.clientX, e.clientY, d.type);
 });
 addEventListener('click', e => {
     if (!S || !e.target || e.target.id !== 'room') return;
-    if (down && down.type !== 'mouse') return;
+    if (e.pointerType === 'touch' || (down && down.type !== 'mouse')) return;
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return;
-    tapOn((down && down.t) || pick(e.clientX, e.clientY, tapSlop('mouse')), e.clientX, e.clientY, 'mouse');
+    tapOn((down && down.t) || targetAt(e.clientX, e.clientY, tapSlop('mouse')), e.clientX, e.clientY, 'mouse');
 });
 
 // A flick sends a gust; the pointer carries the light at night.

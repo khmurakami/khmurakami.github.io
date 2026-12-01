@@ -41,16 +41,16 @@ function canvas() {
         written, textBaseline: '', textAlign: 'center', fillStyle: '', globalAlpha: 1, letterSpacing: '0px',
         set font(f) { size = Number(/(\d+)px/.exec(f)[1]); }, get font() { return `${size}px`; },
         measureText: t => ({ width: width(t, size) }),
-        fillRect() {}, save() {}, restore() {}, translate() {}, rotate() {},
+        fillRect() {}, beginPath() {}, arc() {}, fill() {}, stroke() {}, save() {}, restore() {}, translate() {}, rotate() {},
         fillText(text, x, y) { written.push({ text, x, y, size, w: width(text, size) }); }
     };
 }
 
 function draw(cam) {
     const art = buildDrawing(), g = canvas();
-    drawLabels(g, cam, art, 99, { soft: '#999', ink: '#000', paper: '#fff' }, () => 1);
+    const targets = drawLabels(g, cam, art, 99, { soft: '#999', ink: '#000', paper: '#fff', accent: '#d43' }, () => 1);
     const rooms = art.labels.filter(l => l.box);
-    return { g, rooms, art };
+    return { g, rooms, targets };
 }
 
 // Every room label that was written sits inside its room's walls on screen.
@@ -79,6 +79,19 @@ test('on a phone, the planned rooms still say they are planned', () => {
 test('on a wide window, nothing is shortened', () => {
     const { g, rooms } = draw(camera(80));
     for (const l of rooms) assert.ok(g.written.some(w => w.text === l.text), `"${l.text}" was shortened`);
+});
+
+test('each work keeps a clickable letter even when its shortest name cannot fit', () => {
+    for (const ppu of [8, 80]) {
+        const { g, targets } = draw(camera(ppu));
+        for (const [letter, id] of [['A', 'engawa'], ['B', 'research'], ['C', 'experience']]) {
+            const mark = g.written.find(w => w.text === letter), target = targets.find(t => t.id === id);
+            assert.ok(mark && target, `missing letter or target for ${id}`);
+            assert.ok(target.halfWidth >= 12 && target.halfHeight >= 12);
+            assert.ok(Math.abs(mark.x - target.x) <= target.halfWidth && Math.abs(mark.y - target.y) <= target.halfHeight);
+        }
+        if (ppu === 8) assert.ok(!g.written.some(w => w.text === 'Engawa'));
+    }
 });
 
 test('turned text never reads upside down, however the plan is turned', () => {

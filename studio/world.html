@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A summer day · Sky studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eae9df;color:#263c42;font:14px Georgia,serif}canvas{display:block;width:100%;height:100vh;height:100svh;touch-action:none}
+*{box-sizing:border-box}body{margin:0;background:#eae9df;color:#263c42;font:14px Georgia,serif}canvas{display:block;width:100%;height:100vh;height:100svh;touch-action:pinch-zoom}
 header{position:absolute;top:65px;right:7%;width:168px;padding:28px 19px 22px;background:#f7f3e6;transform-origin:50% -65px;border-bottom:5px solid #bc7862}
 header:before{content:"";position:absolute;left:50%;top:-65px;width:1px;height:80px;background:#5c6658}header:after{content:"";position:absolute;left:calc(50% - 3px);top:13px;width:6px;height:6px;border-radius:50%;background:#5c6658}
 h1{font-weight:normal;font-size:19px;margin:20px 0}small{font-size:11px;letter-spacing:.18em}nav{display:flex;flex-direction:column;gap:14px}a,button{color:inherit;text-decoration:none}a:hover,button:hover{text-decoration:underline}button{border:0;padding:6px 0;background:none;text-align:left;font:inherit;cursor:pointer}a:focus-visible,button:focus-visible{outline:2px solid #254f68;outline-offset:4px}.ritual{margin-top:26px;font-size:12px;display:flex;flex-direction:column;gap:4px}#season{display:block;font-size:11px;margin-top:18px}#hour{font-size:11px}#tilt[hidden]{display:none}@media(max-width:520px){header{top:38px;right:6%;width:145px;padding:22px 15px 17px}h1{font-size:17px;margin:16px 0}.ritual{margin-top:16px}nav{gap:10px}}
 header nav a { display: flex; align-items: center; min-height: 32px; }
+#pond { position: absolute; left: 55%; top: 79svh; transform: translate(-50%, -50%); padding: 6px 12px; min-height: 36px; border-radius: 24px; border: 1px solid #263c42; background: #f7f3e6; }
+@media (pointer: coarse) { #pond { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .weather-action { display: none; } }
 @media (pointer: coarse) { header :is(button, nav a) { min-height: 36px; } }
 @media (max-height: 500px), (vertical-viewport-segments: 2) {
     header { top: 12px; padding: 10px 15px; max-height: calc(100dvh - 24px); overflow: auto; }
@@ -19,7 +22,8 @@ header nav a { display: flex; align-items: center; min-height: 32px; }
 @media (horizontal-viewport-segments: 2) { header { max-width: calc(env(viewport-segment-width 1 0) - 24px); right: 12px; } }
 </style>
 <canvas id="sky" role="img" aria-label="Painted summer hills, windblown grass and a reflecting pond beside a tree. Move to look, tap the pond for ripples, or scroll through the day."></canvas>
-<header id="tanzaku" aria-label="Hanging paper card"><small lang="ja">&#22799;&#12398;&#20415;&#12426;</small><h1>khmurakami</h1><nav aria-label="Personal links"><a href="https://github.com/khmurakami">github &#8599;</a><a href="../room/">summer room &#8599;</a></nav><div class="ritual"><button id="sound" type="button" aria-pressed="false">Listen to summer</button><button id="play" type="button">Pause the day</button><button id="tilt" type="button" hidden>Look by tilting</button></div><span id="season"></span><output id="hour"></output></header>
+<button id="pond" class="weather-action" type="button">Ripple the pond</button>
+<header id="tanzaku" aria-label="Hanging paper card"><small lang="ja">&#22799;&#12398;&#20415;&#12426;</small><h1>khmurakami</h1><nav aria-label="Personal links"><a href="https://github.com/khmurakami">github &#8599;</a><a href="../room/">summer room &#8599;</a></nav><div class="ritual"><button id="sound" type="button" aria-pressed="false">Listen to summer</button><button id="play" type="button">Pause the day</button><button id="wind" class="weather-action" type="button">Send a breeze</button><button id="tilt" type="button" hidden>Look by tilting</button></div><span id="season"></span><output id="hour"></output></header>
 <script src="../js/stack.js?v=8e13783306"></script><script src="../js/layers.js?v=6f193e3be3"></script><script src="../js/layers-paint.js?v=8ce331bd56"></script><script src="../js/sky.js?v=1ea97640dc"></script><script src="../js/clock.js?v=1ec29ca6d4"></script><script src="../js/scene.js?v=c770c57736"></script><script src="../js/environment.js?v=9e2ccb116f"></script><script src="../js/breeze.js?v=2195edebcb"></script><script src="../js/presence.js?v=9fa3191480"></script>
-<script src="../js/studio/world.js?v=6ddcec47f1"></script>
+<script src="../js/studio/world.js?v=4c14143fed"></script>
 </html>

@@ -15,7 +15,13 @@ export function handsOn(h) {
     const { canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose } = h;
     const { visit, leaveRoom, stepIn, pop, skipStory, skipEntrance, wake, calm, foley, tap, where } = h;
 
-    const roomAt = ([x, y]) => rooms.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    function roomAt(sx, sy, [x, y] = cam.unproject(sx, sy)) {
+        if (state.place === 'house') {
+            const label = state.labelTargets.find(t => Math.abs(sx - t.x) <= t.halfWidth && Math.abs(sy - t.y) <= t.halfHeight);
+            if (label) return roomById(label.id);
+        }
+        return rooms.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+    }
     // The compass, with the sun's path round it: pressing it puts everything back as it was.
     const C = HOUSE.compass, onCompass = ([x, y]) => Math.hypot(x - C.x, y - C.y) < C.r * 1.5;
 
@@ -46,7 +52,7 @@ export function handsOn(h) {
             const d = state.drag;
             d.hold = setTimeout(() => {
                 if (state.drag !== d || d.moved || touches.size !== 1) return;
-                const r = roomAt(cam.unproject(d.x, d.y));
+                const r = roomAt(d.x, d.y);
                 if (!r) return;
                 d.held = true; state.hot = r.id; hotK.set(0); hotK.to = 1; pop(r.id); tap(10); wake();
             }, LONG_PRESS);
@@ -81,7 +87,7 @@ export function handsOn(h) {
             if (e.timeStamp - d.t < 80) { state.view.x += d.vx * 220; state.view.y += d.vy * 220; clampView(); cam.glide({ x: state.view.x, y: state.view.y }, 700, t => 1 - Math.pow(1 - t, 3)); }
             return wake();
         }
-        const at = cam.unproject(e.clientX, e.clientY), r = roomAt(at);
+        const at = cam.unproject(e.clientX, e.clientY), r = roomAt(e.clientX, e.clientY, at);
         if (!r && onCompass(at)) return recentre();
         if (state.place === 'house') { if (r) visit(r.id); else if (state.hot && e.pointerType !== 'mouse') { state.hot = null; hotK.to = 0; pop(null); wake(); } }
         else if (state.place === 'room') { if (!r) leaveRoom(); else if (r.id !== state.active) visit(r.id); }
@@ -94,7 +100,7 @@ export function handsOn(h) {
     canvas.addEventListener('dblclick', () => { if (state.place === 'house') recentre(false); });
 
     function hover() {
-        const at = cam.unproject(state.ptr.x, state.ptr.y), r = roomAt(at);
+        const at = cam.unproject(state.ptr.x, state.ptr.y), r = roomAt(state.ptr.x, state.ptr.y, at);
         state.snap = state.place === 'house' ? snapTo(state.ptr) : null;
         const info = [`ZONE ${zoneAt(state.ptr.x, state.ptr.y)} · X ${(at[0] * U).toFixed(2)}  Y ${(at[1] * U).toFixed(2)} M`];
         if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : r.spot ? `${r.name.toUpperCase()} · 縁側 ON THE VERANDA` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);

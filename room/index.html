@@ -44,7 +44,7 @@
         height: 100%;
         display: block;
         /* Dragging looks around the room; the art is pixel art, shown crisp. */
-        touch-action: none;
+        touch-action: pinch-zoom;
         -webkit-touch-callout: none;
         -webkit-user-select: none;
         user-select: none;
@@ -148,6 +148,10 @@
     .wayfinding .lived { fill: none; stroke: #77736b; stroke-width: 0.07; }
     .wayfinding .here { fill: rgba(217, 70, 43, 0.14); stroke: #1a1917; stroke-width: 0.1; }
     .wayfinding .dot { fill: #d9462b; animation: here 2.4s ease-in-out infinite; }
+    @media (max-height: 600px), (max-width: 640px) {
+        .wayfinding { box-sizing: border-box; width: auto; max-width: calc(100vw - 178px); min-height: 44px; justify-content: center; }
+        .wayfinding .where, .wayfinding svg { display: none; }
+    }
     @keyframes here { 50% { opacity: 0.35; } }
     @media (prefers-reduced-motion: reduce) { .wayfinding .dot { animation: none; } }
 
@@ -157,22 +161,23 @@
     }
 </style>
 <!-- Modules, fetched together (written by scripts/stamp.mjs) -->
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/bake.js?v=be3854757e">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/bake.js?v=82d61786d2">
 <link rel="modulepreload" href="../js/scenes/tatami-pixel/base.js?v=06a0a4453c">
 <link rel="modulepreload" href="../js/scenes/tatami-pixel/camera.js?v=0e02d3a832">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/draw.js?v=be3854757e">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/frame.js?v=be3854757e">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/motion.js?v=be3854757e">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/night.js?v=be3854757e">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/objects.js?v=be3854757e">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/palette.js?v=be3854757e">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/draw.js?v=82d61786d2">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/frame.js?v=82d61786d2">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/markers.js?v=82d61786d2">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/motion.js?v=82d61786d2">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/night.js?v=82d61786d2">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/objects.js?v=82d61786d2">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/palette.js?v=82d61786d2">
 <link rel="modulepreload" href="../js/scenes/tatami-pixel/state.js?v=1d5f1ef3fb">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/things.js?v=be3854757e">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/things.js?v=82d61786d2">
 <link rel="modulepreload" href="../js/scenes/tatami-pixel/view.js?v=da535f88a3">
-<link rel="modulepreload" href="../js/scenes/tatami-pixel/world.js?v=be3854757e">
+<link rel="modulepreload" href="../js/scenes/tatami-pixel/world.js?v=82d61786d2">
 <!-- /Modules -->
 
-<link rel="stylesheet" href="../css/room-dialog.css?v=76971d4032">
+<link rel="stylesheet" href="../css/room-dialog.css?v=cc2c5e14f2">
 </head>
 <body>
     <canvas id="room" aria-hidden="true"></canvas>
@@ -193,7 +198,7 @@
     </div>
 
     <script src="../js/painter.js?v=14b0ab4f8e" defer></script>
-    <script src="../js/stage.js?v=cfd3d4825d" defer></script>
+    <script src="../js/stage.js?v=a6364e3ff4" defer></script>
     <script src="../js/stack.js?v=8e13783306" defer></script>
     <script src="../js/sky.js?v=1ea97640dc" defer></script>
     <script src="../js/clock.js?v=1ec29ca6d4" defer></script>
@@ -207,7 +212,7 @@
     <script src="../js/terminal.js?v=fca4276da4" defer></script>
     <script src="../js/shelf.js?v=4149845044" defer></script>
     <script src="../js/crane.js?v=945cc125c1" defer></script>
-    <script type="module" src="../js/scenes/tatami-pixel/index.js?v=46e899b345"></script>
+    <script type="module" src="../js/scenes/tatami-pixel/index.js?v=1be45d5feb"></script>
     <script src="../js/main.js?v=f803590522" defer></script>
 </body>
 </html>

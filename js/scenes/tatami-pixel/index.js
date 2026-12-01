@@ -14,19 +14,19 @@
  * tilt), near things shifting more than far ones.
  */
 
-import { bake, lanternLit } from './bake.js?v=be3854757e';
+import { bake, lanternLit } from './bake.js?v=82d61786d2';
 import { R, Stage, chime, clamp } from './base.js?v=06a0a4453c';
-import { frame } from './frame.js?v=be3854757e';
-import { RT, nap } from './night.js?v=be3854757e';
+import { frame } from './frame.js?v=82d61786d2';
+import { RT, nap } from './night.js?v=82d61786d2';
 import { A, S } from './state.js?v=1d5f1ef3fb';
-import { FINGER, activate, phoneish, pick } from './things.js?v=be3854757e';
+import { FINGER, activate, labelOf, phoneish, targetAt } from './things.js?v=82d61786d2';
 import { aim, stepView, view } from './view.js?v=da535f88a3';
-import { changeSeason, glow, gust, gustAt } from './world.js?v=be3854757e';
-import './palette.js?v=be3854757e';
+import { changeSeason, glow, gust, gustAt } from './world.js?v=82d61786d2';
+import './palette.js?v=82d61786d2';
 import './camera.js?v=0e02d3a832';
-import './objects.js?v=be3854757e';
-import './draw.js?v=be3854757e';
-import './motion.js?v=be3854757e';
+import './objects.js?v=82d61786d2';
+import './draw.js?v=82d61786d2';
+import './motion.js?v=82d61786d2';
 
 // For checks (scripts and the console): where each thing is on screen, and what state it is in.
 window.TatamiPixel = {
@@ -40,7 +40,8 @@ window.TatamiPixel = {
     season: name => changeSeason(name),
     books: () => window.Shelf && Shelf.open(),
     crane: () => window.Crane && Crane.open(),
-    pickAt: (x, y, slop = FINGER) => { const t = pick(x, y, slop); return t ? t.id : null; },
+    pickAt: (x, y, slop = FINGER) => targetAt(x, y, slop)?.id || null,
+    markers: () => (S?.markers || []).map(({ thing, x, y }) => ({ id: thing.id, label: labelOf(thing), x, y })),
     tune: () => (Stage.Sound.scape ? Stage.Sound.scape.tune() : ''),
     usagi: () => { if (!S || S.grade.dark < 0.15) return false; S.usagi = { t0: S.t }; return true; },
     things: () => (S && S.thingList ? S.thingList.filter(t => !t.plant).flatMap(t => {

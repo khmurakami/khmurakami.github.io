@@ -26,12 +26,12 @@
 <script src="../js/theme.js?v=0c377ef9b5"></script>
 <link rel="stylesheet" href="../css/paper.css?v=dbc8b07c82">
 <link rel="stylesheet" href="../css/work.css?v=e919dd8bc1">
-<link rel="stylesheet" href="../css/research.css?v=0069389717">
+<link rel="stylesheet" href="../css/research.css?v=49b7163a99">
 <!-- Modules, fetched together (written by scripts/stamp.mjs) -->
 <link rel="modulepreload" href="../js/plum.js?v=be462d8a49">
 <link rel="modulepreload" href="../js/record.js?v=0c10b60b89">
 <link rel="modulepreload" href="../js/research/branch.js?v=3feb80aa7c">
-<link rel="modulepreload" href="../js/research/paint.js?v=475aa0b7a9">
+<link rel="modulepreload" href="../js/research/paint.js?v=dfd5a93c70">
 <!-- /Modules -->
 
 </head>
@@ -46,7 +46,8 @@
 
     <main>
         <figure class="scroll">
-            <svg id="branch" role="group" aria-label="The plum tree in the garden, seen from the veranda: an ink painting of its branch growing from 2018 to today, with a blossom for each paper. The same papers are listed below."></svg>
+            <p id="pick-hint">Pick a blossom to read its paper.</p>
+            <svg id="branch" role="group" aria-describedby="pick-hint" aria-label="The plum tree in the garden, seen from the veranda: an ink painting of its branch growing from 2018 to today, with a blossom for each paper. The same papers are listed below."></svg>
             <!-- A paper's card: opens beside its blossom, tied to it by a line of ink. -->
             <div id="tag" class="tag" role="dialog" aria-labelledby="tag-title" hidden>
                 <p class="tag-when mono"></p>
@@ -59,7 +60,6 @@
                 </div>
             </div>
             <figcaption id="caption" aria-live="polite">
-                <span class="hint">Pick a blossom to read its paper.</span>
                 <span class="key white" aria-hidden="true"></span>White plum: a paper
                 <span class="key red" aria-hidden="true"></span>Red plum: one I led
                 <span class="key bud" aria-hidden="true"></span>Red bud: a patent application
@@ -78,6 +78,6 @@
         <a href="https://github.com/khmurakami" rel="noopener noreferrer">GitHub ↗</a>
     </footer>
 
-    <script type="module" src="../js/research/page.js?v=4d6a287f21"></script>
+    <script type="module" src="../js/research/page.js?v=d131119710"></script>
 </body>
 </html>

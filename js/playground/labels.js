@@ -48,10 +48,11 @@ function widthOf(g, text) {
 const keyWidth = px => Math.round(px * LABEL.key.width) + LABEL.key.gap;
 
 export function drawLabels(g, cam, art, T, col, room) {
+    const targets = [];
     g.textBaseline = 'middle';
     const s = cam.ppu * cam.zoom.v, up = textUp(s), edge = cam.inset != null ? cam.inset + LABEL.margin : LABEL.edge;
     const fadeOut = 1 - Math.min(1, cam.near * 3);
-    if (fadeOut <= 0) return;
+    if (fadeOut <= 0) return targets;
     for (const l of art.labels) {
         if (!keeps(l, s)) continue;
         const f = ease((T - l.t) / 0.35);
@@ -73,7 +74,19 @@ export function drawLabels(g, cam, art, T, col, room) {
             const measure = (t, px) => { g.font = font(big, px); return widthOf(g, t) + keyW(px); };
             const sizes = (big ? LABEL.sizes.name : LABEL.sizes.small).map(n => Math.round(n * up));
             const fit = fitLabel([l.text, ...(l.fits || [])], sizes, walls[1] - walls[0] - 2 * LABEL.margin, measure);
-            if (!fit) continue;
+            if (!fit) {
+                // The revision letter still identifies the work at the smallest plan scales.
+                if (key && f >= 1 && g.arc) {
+                    const px = Math.max(16, size), r = Math.round(px * LABEL.key.radius);
+                    g.textAlign = 'center';
+                    g.globalAlpha = room(l.room) * fadeOut;
+                    g.fillStyle = col.paper;
+                    g.beginPath(); g.arc(x, y, r + 2, 0, Math.PI * 2); g.fill();
+                    drawKey(g, key, x, y, px, col, keyLit(key, T));
+                    targets.push({ id: l.room, x, y, halfWidth: Math.max(12, r + 2), halfHeight: Math.max(12, r + 2) });
+                }
+                continue;
+            }
             ({ text: full, size } = fit);
             const half = measure(full, size) / 2;
             x = Math.min(Math.max(x, walls[0] + LABEL.margin + half), walls[1] - LABEL.margin - half);
@@ -89,6 +102,7 @@ export function drawLabels(g, cam, art, T, col, room) {
         g.textAlign = l.align || 'center';
         // With its key, the name and the key are centred together.
         const kw = keyW(size), tw = widthOf(g, text);
+        if (key && f >= 1) targets.push({ id: l.room, x, y, halfWidth: Math.max(12, (tw + kw + LABEL.paper.x) / 2), halfHeight: Math.max(12, size * 0.7) });
         if (kw) x += kw / 2;
         // Words sit on a patch of clean paper, as on a real drawing, so lines never run through them.
         if (l.kind !== 'dim' || !l.turn) {
@@ -103,6 +117,7 @@ export function drawLabels(g, cam, art, T, col, room) {
     }
     if ('letterSpacing' in g) g.letterSpacing = '0px';
     g.globalAlpha = 1;
+    return targets;
 }
 
 /**

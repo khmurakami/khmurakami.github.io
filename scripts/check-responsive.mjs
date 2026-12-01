@@ -59,10 +59,13 @@ export async function checkResponsive(send, site) {
     await tap('#turn-dora');
     await until("document.querySelector('.table-controls #dora-note:not([hidden])')?.textContent");
 
-    for (const [orientation, axis, width, height] of [['vertical', 'horizontal', 820, 720], ['horizontal', 'vertical', 720, 820]]) {
+    for (const [orientation, axis, width, height] of [['vertical', 'horizontal', 820, 720], ['horizontal', 'vertical', 720, 820], ['horizontal', 'vertical', 700, 720]]) {
         await size(width, height, { orientation, offset: 399, maskLength: 22 });
         await open('/room/', "window.TatamiPixel?.state() && document.querySelector('#room-objects summary')");
         await until(`matchMedia('(${axis}-viewport-segments: 2)').matches`);
+        await until("TatamiPixel.markers().length > 0");
+        assert.ok(await evaluate(`TatamiPixel.markers().every(m => window.viewport.segments.some(p =>
+            m.x - 6 >= p.left && m.x + 6 <= p.right && m.y - 6 >= p.top && m.y + 6 <= p.bottom))`), 'object markers fit on a visible pane');
         await tap('#room-objects summary');
         await tap('#things [data-object="crane"]');
         await until("document.querySelector('#crane:modal')");

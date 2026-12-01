@@ -176,6 +176,7 @@
         function resize() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const W = window.innerWidth, H = window.innerHeight;
+            if (L && W === L.W && H === L.H && dpr === L.dpr) return;
             canvas.width = display.width = Math.round(W * dpr);
             canvas.height = display.height = Math.round(H * dpr);
             if (!tex) tex = P.paper(256, 11);

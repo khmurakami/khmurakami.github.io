@@ -1,14 +1,15 @@
 // One frame of the room, back to front, and the little moving parts drawn in it.
 
-import { lanternShows, nightSwap, relight } from './bake.js?v=be3854757e';
+import { lanternShows, nightSwap, relight } from './bake.js?v=82d61786d2';
 import { R, Stage, TAU, chime, clamp, lerp } from './base.js?v=06a0a4453c';
-import { drawThings, screen } from './draw.js?v=be3854757e';
-import { ripples, since } from './motion.js?v=be3854757e';
-import { RT, fireflies, lamp, lantern, moonRabbit, napStep, nightSky, strips } from './night.js?v=be3854757e';
-import { falling } from './palette.js?v=be3854757e';
+import { drawThings, screen } from './draw.js?v=82d61786d2';
+import { ripples, since } from './motion.js?v=82d61786d2';
+import { RT, fireflies, lamp, lantern, moonRabbit, napStep, nightSky, strips } from './night.js?v=82d61786d2';
+import { falling } from './palette.js?v=82d61786d2';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
 import { view } from './view.js?v=da535f88a3';
-import { catEyes, glow, glowSpark, gustAt, gustLeaves, nightOf, remake, riceWave } from './world.js?v=be3854757e';
+import { drawMarkers } from './markers.js?v=82d61786d2';
+import { catEyes, glow, glowSpark, gustAt, gustLeaves, nightOf, remake, riceWave } from './world.js?v=82d61786d2';
 
 // ── Frame ────────────────────────────────────────────────────────────
 
@@ -78,6 +79,7 @@ function frame(ctx, t) {
     // Up to the screen at a whole-number scale, no smoothing.
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(S.out.canvas, 0, 0, W * scale, H * scale);
+    drawMarkers(ctx);
 }
 
 /** A plant bending from its base, row by row in whole pixels. */

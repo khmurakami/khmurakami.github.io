@@ -3,7 +3,7 @@
 
 import { ME, shown, shortList } from '../record.js?v=0c10b60b89';
 import { layout } from './branch.js?v=3feb80aa7c';
-import { paint } from './paint.js?v=475aa0b7a9';
+import { paint } from './paint.js?v=dfd5a93c70';
 
 const svg = document.getElementById('branch'), caption = document.getElementById('caption'), list = document.getElementById('papers');
 const legend = caption.innerHTML;

@@ -18,11 +18,11 @@ import { buildDrawing, plumBranches } from './geometry.js?v=3809deaee8';
 import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
 import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=0437bc7596';
 import { palette, font } from './style.js?v=c6d42ebb8e';
-import { drawLabels } from './labels.js?v=4170270f84';
+import { drawLabels } from './labels.js?v=6c05fbe47c';
 import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=75d7c3a936';
 import { posesFor } from './poses.js?v=aaa19e7852';
 import { storiesFor } from './story.js?v=615def98d0';
-import { handsOn } from './input.js?v=95f8ba53dd';
+import { handsOn } from './input.js?v=88bcfe5642';
 import { brushwork, drawBrush, BRUSH } from './brush.js?v=4b8e1a3007';
 import { drawPopup } from './popups.js?v=7af39add12';
 import { writeTitle, TITLE } from './title.js?v=2f5a3dfd5e';
@@ -56,7 +56,7 @@ const roomById = id => rooms.find(r => r.id === id);
  * drawing began to draw itself in.
  */
 const state = {
-    place: 'house', active: null, hot: null, popped: null, story: null,
+    place: 'house', active: null, hot: null, popped: null, story: null, labelTargets: [],
     view: { x: 5, y: 3.4, zoom: 1 }, home: { x: 0, y: 0, zoom: 1 }, middle: { cx: 0.5, cy: 0.5 },
     ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null, spunAt: null, walk: null, bumpAt: null
 };
@@ -333,7 +333,7 @@ function render(clock) {
     drawSun(g, cam, sun, col, fade * (1 - 0.6 * dim.v));
     drawHot(g, cam, roomById(state.hot), hotK.v, col);
     drawPlan(g, cam, art, T, col, presence, brush && { done: clock >= brush.end });
-    drawLabels(g, cam, art, T, col, presence);
+    state.labelTargets = drawLabels(g, cam, art, T, col, presence);
     drawBrush(g, cam, brush, clock, col);
     const spun = state.spunAt === null ? null : (performance.now() - state.spunAt) / 1000;
     if (spun !== null && spun < RECENTRE.done) drawRipple(g, cam, spun, col);

@@ -2,8 +2,8 @@
 
 import { Pixel, R, clamp, lerp } from './base.js?v=06a0a4453c';
 import { sprite } from './camera.js?v=0e02d3a832';
-import { px } from './frame.js?v=be3854757e';
-import { PAL } from './palette.js?v=be3854757e';
+import { px } from './frame.js?v=82d61786d2';
+import { PAL } from './palette.js?v=82d61786d2';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
 
 // ── The room ─────────────────────────────────────────────────────────

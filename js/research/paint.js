@@ -61,7 +61,7 @@ export function paint(svg, L, { onPoint = () => {}, onPick = () => {}, animate =
         const g = add(svg, 'g', { role: 'button', tabindex: 0, 'aria-haspopup': 'dialog', 'aria-label': `${b.item.title}: open this ${what}` }, `blossom ${b.kind}`);
         g.dataset.i = i;
         add(g, 'circle', { cx: b.x, cy: b.y, r: b.reach * 1.35 }, 'hit');
-        add(g, 'circle', { cx: b.x, cy: b.y, r: b.reach * 1.3 }, 'ring');
+        const ring = add(g, 'circle', { cx: b.x, cy: b.y, r: b.reach * 1.3, visibility: 'hidden' }, 'ring');
         if (b.stem) {
             const stem = add(g, 'line', { x1: b.stem.x1, y1: b.stem.y1, x2: b.stem.x2, y2: b.stem.y2 }, 'stem');
             when(b.v - 0.06, b.v, k => stem.setAttribute('opacity', k));
@@ -72,6 +72,7 @@ export function paint(svg, L, { onPoint = () => {}, onPick = () => {}, animate =
         if (b.kind === 'bud') add(flower, 'ellipse', { cx: b.x, cy: b.y, rx: b.r * 0.75, ry: b.r * 1.1 }, 'petal');
         else for (const [x, y] of petals(b.x, b.y, b.r * (b.opening ? 0.9 : 1), b.spin)) add(flower, 'circle', { cx: x, cy: y, r: b.r * (b.opening ? 0.9 : 1) }, 'petal');
         when(b.v, b.v + 0.28, k => {
+            ring.setAttribute('visibility', k > 0 ? 'visible' : 'hidden');
             flower.setAttribute('opacity', clamp(k * 2));
             const s = 0.25 + 0.75 * outBack(k);
             flower.setAttribute('transform', `translate(${b.x} ${b.y}) scale(${s}) rotate(${(1 - k) * -40}) translate(${-b.x} ${-b.y})`);

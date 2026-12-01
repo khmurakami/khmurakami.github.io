@@ -68,6 +68,9 @@ document.getElementById('sound').onclick = async function () {
     finally { this.disabled = false; }
 };
 function sendBreeze() { breeze.tap(); furin.ring(); wake(); }
+function ripple(x, y) { if (scene.landscape.tap(x, y, breeze.reduced)) wake(); }
+document.getElementById('pond').onclick = () => ripple(0.55, 0.79);
+document.getElementById('wind').onclick = sendBreeze;
 function wake() { if (frame === null && (breeze.active || scene.landscape.active || parallax.active || hanging.active || scene.weather.active || chorus.enabled)) { lastFrame = null; frame = requestAnimationFrame(animate); } }
 let pointer = null, movedAt = 0, hovered = null;
 canvas.addEventListener('pointerdown', e => {
@@ -94,7 +97,7 @@ function release(e, cancel = false) {
     if (tap) {
         const rect = canvas.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width, y = (e.clientY - rect.top) / rect.height;
-        if (scene.landscape.contains(x, y)) { scene.landscape.tap(x, y, breeze.reduced); wake(); }
+        if (scene.landscape.contains(x, y)) ripple(x, y);
         else sendBreeze();
     } else wake();
 }

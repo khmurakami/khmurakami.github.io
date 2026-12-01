@@ -11,8 +11,8 @@ export async function checkAccessibility(send, read) {
         throw new Error(`Room did not reach: ${expression}`);
     }
     async function key(name, shift = false) {
-        const code = { Enter: 13, Escape: 27, Tab: 9 }[name];
-        const event = { key: name, code: name, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 };
+        const code = { Enter: 13, Escape: 27, Tab: 9, ' ': 32 }[name];
+        const event = { key: name, code: name === ' ' ? 'Space' : name, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 };
         const down = name === 'Enter' ? { type: 'keyDown', text: '\r' } : { type: 'rawKeyDown' };
         await send('Input.dispatchKeyEvent', { ...down, ...event });
         await send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
@@ -29,6 +29,16 @@ export async function checkAccessibility(send, read) {
     await read("document.querySelector('#room-objects summary').focus()");
     await key('Enter');
     assert.ok(await read("document.getElementById('room-objects').open"), 'keyboard opens the room objects');
+    await until("['cat','laptop','paddy'].every(id => TatamiPixel.markers().some(m => m.id === id))");
+    const setting = "document.querySelector('#room-objects input')";
+    await read(setting + '.focus()');
+    const marked = await pixels();
+    await key(' ');
+    await until('TatamiPixel.markers().length === 0');
+    assert.ok(marked !== await pixels(), 'hiding the markers repaints the still canvas');
+    await key(' ');
+    await until('TatamiPixel.markers().length > 0');
+    assert.equal(await read(setting + '.checked'), true);
     await read(button('lantern') + '.focus()');
     await paint();
     const before = await pixels(), lit = await read('TatamiPixel.state().lantern');
@@ -39,6 +49,9 @@ export async function checkAccessibility(send, read) {
     assert.ok(before !== after, 'lantern state must repaint the canvas');
     await wait(150);
     assert.ok(after === await pixels(), 'the reduced-motion scene must stay still between actions');
+    await read("window.dispatchEvent(new Event('resize'))");
+    await wait(220);
+    assert.equal(await read('TatamiPixel.state().lantern'), !lit, 'a same-size resize preserves room actions');
 
     for (const [id, label] of [['shelf', 'books'], ['crane', 'crane game'], ['term', 'laptop']]) {
         const dialog = `document.getElementById('${id}')`;
