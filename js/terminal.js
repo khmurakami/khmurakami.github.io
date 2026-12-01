@@ -144,11 +144,11 @@
             say(['  open <name>', 'y'], ' to visit one');
         } },
         open: { about: 'open a project, or github', async run(args) {
-            const name = (args[0] || 'github').replace(/\/$/, '');
-            if (name === 'github') { say('opening github…'); return open(window.Site.github); }
+            const name = (args.join(' ') || 'github').replace(/\/$/, '');
+            if (name === 'github') return open(window.Site.github);
             const r = (await repos()).find(x => x.name.toLowerCase() === name.toLowerCase());
             if (!r) return say(`open: no project called ${name}. try `, ['projects', 'y']);
-            say(`opening ${r.name}…`); open(r.url);
+            open(r.url);
         } },
         date: { about: 'the time, the light, the moon', run() {
             const rt = RT(); if (!rt) return say(new Date().toString());

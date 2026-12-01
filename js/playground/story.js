@@ -132,6 +132,10 @@ export function storiesFor(h) {
     function stepIn() {
         const r = state.active && roomById(state.active), w = r && r.work && work(r.work);
         if (!w || state.place !== 'room') return;
+        window.Links.visit(w.href, () => enter(r, w));
+    }
+
+    function enter(r, w) {
         clearLater();
         state.place = 'inside'; where();
         hidePanel();

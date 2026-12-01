@@ -88,10 +88,13 @@
         if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button)) return;
         if (e) e.preventDefault();
         var href = HOUSE + '?from=' + ROOM;
-        if (still) { location.href = href; return; }
-        if (paper) { try { sessionStorage.setItem('leaving-by', 'paper'); } catch (err) { /* fine */ } }
+        if (!leaving) window.Links.visit(href, function () { returnToHouse(href); }, e && e.currentTarget);
+    }
+    function returnToHouse(href) {
         if (leaving) return;
         leaving = true;
+        if (still) { location.href = href; return; }
+        if (paper) { try { sessionStorage.setItem('leaving-by', 'paper'); } catch (err) { /* fine */ } }
         if (paper) {
             var ms = (window.Wayfinding.beforeLeave && window.Wayfinding.beforeLeave()) || 650;
             root.classList.add('leaving-paper');

@@ -1,0 +1,32 @@
+/* A paper card above the artwork, including when another dialog is open. */
+#link-prompt {
+    box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+    width: min(25rem, calc(100% - 24px)); height: fit-content; max-height: calc(100dvh - 24px);
+    padding: clamp(16px, 4vw, 26px); overflow: auto; overscroll-behavior: contain;
+    color: var(--ink, #24231e); background: var(--paper, #f6f3eb); border: 1px solid currentColor;
+    box-shadow: 4px 4px 0 rgb(0 0 0 / 22%);
+    font: 400 1rem/1.45 system-ui, sans-serif; text-align: left;
+}
+#link-prompt::backdrop { background: rgb(9 13 23 / 60%); }
+#link-prompt h2 { margin: 0; font: 500 1.3rem/1.25 Georgia, serif; }
+#link-address { margin: 0.85rem 0 0; overflow-wrap: anywhere; font: 0.875rem/1.5 ui-monospace, monospace; }
+#link-prompt .link-choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 1.25rem; }
+#link-prompt :is(button, a) {
+    display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+    min-height: 44px; padding: 6px 15px; border: 1px solid currentColor; border-radius: 0;
+    background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer;
+}
+#link-prompt .link-choices a { background: var(--ink, #24231e); color: var(--paper, #f6f3eb); border-color: var(--ink, #24231e); }
+#link-prompt :is(button, a):focus-visible { outline: 2px solid var(--accent, #ac4028); outline-offset: 2px; }
+@media (horizontal-viewport-segments: 2) {
+    #link-prompt { right: calc(100% - env(viewport-segment-right 0 0)); width: min(25rem, calc(env(viewport-segment-width 0 0) - 24px)); }
+}
+@media (vertical-viewport-segments: 2) {
+    #link-prompt { bottom: calc(100% - env(viewport-segment-bottom 0 0)); max-height: calc(env(viewport-segment-height 0 0) - 24px); }
+}
+/* Pinch zoom and the on-screen keyboard can leave only part of the layout viewport visible. */
+#link-prompt[data-visual] {
+    inset: var(--prompt-y) auto auto var(--prompt-x); margin: 0; transform: translate(-50%, -50%);
+    width: min(25rem, calc(var(--prompt-width) - 12px)); max-height: calc(var(--prompt-height) - 12px);
+}
+#link-prompt[data-visual] :is(button, a) { max-width: 100%; padding-inline: min(12px, 4%); overflow-wrap: anywhere; }

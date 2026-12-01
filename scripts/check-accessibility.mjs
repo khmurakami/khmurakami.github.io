@@ -61,6 +61,17 @@ export async function checkAccessibility(send, read) {
         if (id === 'shelf') await until(`${dialog}.querySelector('.hit')`);
         assert.ok(await read(`${dialog}.contains(document.activeElement)`), `initial focus in ${id}`);
         if (id === 'term') {
+            await send('Input.insertText', { text: 'open github' });
+            await key('Enter');
+            await until("document.querySelector('#link-prompt:modal')");
+            assert.equal(await read("document.querySelector('#link-prompt a').href"), 'https://github.com/khmurakami');
+            await key('Escape');
+            assert.ok(await read(`${dialog}.matches(':modal') && document.activeElement === ${dialog}.querySelector('input')`), 'cancel returns to the open terminal');
+            await send('Input.insertText', { text: 'open This site' });
+            await key('Enter');
+            await until("document.querySelector('#link-prompt:modal')");
+            assert.equal(await read("document.querySelector('#link-prompt a').href"), 'https://github.com/khmurakami/khmurakami.github.io');
+            await key('Escape');
             await send('Input.insertText', { text: 'he' });
             await key('Tab', true);
             assert.equal(await read(`${dialog}.querySelector('input').value`), 'he');
