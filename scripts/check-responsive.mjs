@@ -45,19 +45,20 @@ export async function checkResponsive(send, site) {
     await tap('[data-room="engawa"]');
     await until("document.querySelector('#room-panel.open')");
     await tap('#room-panel .in');
-    await until("document.querySelector('#link-prompt:modal')");
-    assert.equal(await evaluate("document.querySelector('#link-prompt a').pathname"), '/room/');
-    await tap('#link-prompt button');
-    assert.equal(await evaluate("Playground.state.place"), 'room', 'cancel preserves the room preview');
+    await until("location.pathname === '/room/' && document.querySelector('.wayfinding')");
     await send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
     await until('visualViewport.scale > 1.9');
-    await evaluate("document.querySelector('#room-panel .in').click()");
+    await evaluate("document.querySelector('.card nav a[href^=\"https:\"]').click()");
+    await until("document.querySelector('#link-prompt:modal')");
+    assert.equal(await evaluate("document.querySelector('#link-prompt a').hostname"), 'github.com');
     assert.ok(await evaluate(`(() => {
         const r = document.getElementById('link-prompt').getBoundingClientRect(), v = visualViewport;
         return r.left >= v.offsetLeft && r.top >= v.offsetTop && r.right <= v.offsetLeft + v.width + 1 && r.bottom <= v.offsetTop + v.height + 1;
     })()`), 'the link confirmation fits the magnified viewport');
     await evaluate("document.querySelector('#link-prompt button').click()");
     await send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+    await tap('.card nav a[href="../"]');
+    await until("location.pathname === '/' && document.querySelector('#room-panel.open')");
     await tap('#room-panel .back');
     await until("document.body.dataset.place === 'house'");
 

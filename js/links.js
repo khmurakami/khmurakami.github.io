@@ -1,4 +1,4 @@
-/* Confirm departures from a page, including the animated doors and terminal commands. */
+/* Confirm links that leave the portfolio, including links opened by terminal commands. */
 (function () {
     'use strict';
 
@@ -10,9 +10,12 @@
         }
     }
 
+    const isWebLink = url => url?.protocol === 'https:' || url?.protocol === 'http:';
+    const needsConfirmation = url => url?.protocol === 'mailto:' || (isWebLink(url) && url.origin !== location.origin);
+
     function safe(url) {
         const u = resolve(url);
-        return u && (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null;
+        return isWebLink(u) ? u.href : null;
     }
 
     function anchor(url, text) {
@@ -84,8 +87,7 @@
 
     function question(url, newTab) {
         if (url.protocol === 'mailto:') return 'Open your email app?';
-        if (url.origin !== location.origin) return newTab ? 'Open an external site in a new tab?' : 'Leave this site?';
-        return newTab ? 'Open another page in a new tab?' : 'Leave this page?';
+        return newTab ? 'Open an external site in a new tab?' : 'Leave this site?';
     }
 
     const destination = url => url.protocol === 'mailto:' ? url.href.slice(7) : url.href;
@@ -115,9 +117,7 @@
         const link = event.target.closest?.('a[href]');
         if (!link || link.hasAttribute('download')) return;
         const url = resolve(link.getAttribute('href'));
-        if (!url || !['http:', 'https:', 'mailto:'].includes(url.protocol)) return;
-        if (url.href.includes('#') && url.origin === location.origin && url.pathname === location.pathname && url.search === location.search &&
-            link.target !== '_blank' && !modified(event)) return;
+        if (!needsConfirmation(url)) return;
         if (modified(event)) {
             // Keep the browser's original new-tab, new-window or save gesture after approval.
             if (!window.confirm(`Open this link?\n\n${destination(url)}`)) event.preventDefault();
@@ -127,14 +127,18 @@
         prompt(url, { target: link.target, rel: link.rel, referrerPolicy: link.referrerPolicy, trigger: link });
     }
 
-    function open(url) {
-        const href = safe(url);
-        return !!href && prompt(new URL(href), { target: '_blank' });
+    function navigate(url, options) {
+        const to = resolve(url);
+        if (!isWebLink(to)) return false;
+        if (needsConfirmation(to)) return prompt(to, options);
+        if (options.follow) options.follow();
+        else if (options.target === '_blank') anchor(to.href).click();
+        else location.assign(to.href);
+        return true;
     }
-    function visit(url, follow, trigger) {
-        const href = safe(url);
-        return !!href && prompt(new URL(href), { follow, trigger });
-    }
+
+    const open = url => navigate(url, { target: '_blank' });
+    const visit = (url, follow, trigger) => navigate(url, { follow, trigger });
 
     document.addEventListener('click', intercept);
     document.addEventListener('auxclick', intercept);
