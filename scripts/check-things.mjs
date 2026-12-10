@@ -65,7 +65,8 @@ try {
         process.once(signal, () => { cleanup().then(() => process.exit(code)).catch(e => { console.error(e); process.exit(1); }); });
     }
     let port, page;
-    for (let i = 0; i < 50 && !page; i++) {
+    // Up to 30 s: a cold browser on a shared CI runner can take a while to open its first page.
+    for (let i = 0; i < 150 && !page; i++) {
         if (launchError) throw launchError;
         if (chrome.exitCode !== null || chrome.signalCode !== null) throw new Error('Test browser exited before connecting');
         await sleep(200);

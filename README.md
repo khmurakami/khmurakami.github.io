@@ -12,6 +12,8 @@ and leaving walks the same way back out.
 
 **[khmurakami.github.io](https://khmurakami.github.io)**
 
+[![Portfolio checks](https://github.com/khmurakami/khmurakami.github.io/actions/workflows/portfolio-checks.yml/badge.svg)](https://github.com/khmurakami/khmurakami.github.io/actions/workflows/portfolio-checks.yml)
+
 ![The playground: the floor plan of a Japanese house, with the Engawa, a place on the veranda, at the front, the Experience room on the right behind the cupboard, two planned rooms, and the plum tree of my research in the garden](docs/images/playground.png)
 
 ![The Engawa chosen on the plan: its cushion on the veranda's boards between two posts, the radio, laptop, crane game, books and cat around it](docs/images/playground-room.png)
