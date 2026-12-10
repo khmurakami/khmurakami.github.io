@@ -32,5 +32,16 @@ export const WORKS = [
         poster: 'works/experience/poster.png',            // the room from its doorway, as you see it when the door opens
         posterTall: 'works/experience/poster-tall.png',
         doorway: true                                     // the room walks you in from its doorway, so the house stops there
+    },
+    {
+        id: 'station',
+        title: 'Station',
+        line: 'Out of the front door and down the path: a local train, drawn in ink, to a stop for each piece still to come.',
+        tags: ['ink', 'perspective', 'web audio'],
+        year: 2026,
+        href: 'station/',
+        poster: 'works/station/poster.png',               // out of the front door, down the path, as you see it when the door opens
+        posterTall: 'works/station/poster-tall.png',
+        doorway: true                                     // the station walks you out from the doorstep, so the house stops there
     }
 ];

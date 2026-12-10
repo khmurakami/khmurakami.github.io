@@ -1,9 +1,9 @@
 // The visitor's hands on the plan: hovering and the drafting crosshair, dragging and flinging
 // the paper, zooming with the wheel or a pinch, clicking a room, and the keys (arrows between
 // rooms, Enter in, Escape out, + and - to zoom). Part of plan.js, which hands over the house.
-import { focusBox, KEYWALK } from './draw.js?v=0437bc7596';
-import { WORKS } from './works.js?v=7dad0e15dd';
-import { U, HOUSE } from './house.js?v=ed2c082b53';
+import { focusBox, KEYWALK } from './draw.js?v=806c85cfa0';
+import { WORKS } from './works.js?v=628670fb8e';
+import { U, HOUSE } from './house.js?v=52cfbd8d5b';
 
 /** The tour round the works: how long it stays at each (ms). */
 export const TOUR = { each: 2800 };

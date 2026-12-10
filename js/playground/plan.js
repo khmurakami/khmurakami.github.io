@@ -13,21 +13,21 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks } from './house.js?v=ed2c082b53';
-import { buildDrawing, plumBranches } from './geometry.js?v=3809deaee8';
+import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=52cfbd8d5b';
+import { buildDrawing, plumBranches } from './geometry.js?v=83229123cd';
 import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=0437bc7596';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=806c85cfa0';
 import { palette, font } from './style.js?v=c6d42ebb8e';
 import { drawLabels } from './labels.js?v=6c05fbe47c';
 import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=75d7c3a936';
-import { posesFor } from './poses.js?v=aaa19e7852';
+import { posesFor } from './poses.js?v=05a066a91f';
 import { storiesFor } from './story.js?v=e9f62d13d8';
-import { handsOn } from './input.js?v=88bcfe5642';
+import { handsOn } from './input.js?v=9bd2b15e03';
 import { brushwork, drawBrush, BRUSH } from './brush.js?v=4b8e1a3007';
 import { drawPopup } from './popups.js?v=7af39add12';
 import { writeTitle, TITLE } from './title.js?v=2f5a3dfd5e';
 import { cueList, cue, door, tap, play as foley } from './foley.js?v=d294de998f';
-import { WORKS } from './works.js?v=7dad0e15dd';
+import { WORKS } from './works.js?v=628670fb8e';
 import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=be462d8a49';
 import { loadRecord } from '../record.js?v=0c10b60b89';
 
@@ -45,7 +45,8 @@ const art = buildDrawing();
 const cam = new Camera();
 const work = id => WORKS.find(w => w.id === id);
 // The places you can go: the rooms, the places on the veranda, and the works that grow in the garden (chosen by the box around their crown).
-const places = [...HOUSE.rooms, ...verandaWorks().map(s => ({ ...s, spot: true })),
+// And out of the front door, the station down the path (`gate`).
+const places = [...HOUSE.rooms, ...verandaWorks().map(s => ({ ...s, spot: true })), ...gateWorks().map(s => ({ ...s, gate: true })),
     ...gardenWorks().map(g => ({ ...g, x: g.x - g.r, y: g.y - g.r, w: g.r * 2, h: g.r * 2, tree: { x: g.x, y: g.y, r: g.r } }))];
 const rooms = places.map(r => ({ ...r, n: r.rev.charCodeAt(0) - 64, open: new Spring(0, 40, 12), hinge: [0, 1, 2, 3].map(() => new Spring(0, 70, 10)) }));
 const roomById = id => rooms.find(r => r.id === id);
@@ -253,10 +254,11 @@ function showPanel(r) {
     panel.querySelector('.l').textContent = w ? w.line : `A ${r.mats}-mat room, planned for revision ${r.rev}. Nothing here yet.`;
     panel.querySelector('.m').textContent = r.tree ? `梅 · a plum tree in the garden · ${w.tags.join(' · ')}`
         : r.spot ? `縁側 · a place on the veranda · ${w.tags.join(' · ')}`
+        : r.gate ? `駅 · out of the front door, down the path · ${w.tags.join(' · ')}`
         : `${r.mats}畳 · ${(r.mats * 1.62).toFixed(1)} m²${w ? ` · ${w.tags.join(' · ')}` : ''}`;
     const img = panel.querySelector('img'), go = panel.querySelector('.in');
     img.hidden = !w; go.hidden = !w;
-    go.firstChild.nodeValue = r.tree ? 'Sit by the tree ' : r.spot ? 'Sit down ' : 'Step in ';   // a tree, or a place on the veranda, has no door to step through
+    go.firstChild.nodeValue = r.tree ? 'Sit by the tree ' : r.spot ? 'Sit down ' : r.gate ? 'Go out ' : 'Step in ';   // a tree, or a place on the veranda, has no door to step through
     if (w && !panelPicture.matches && !img.src.includes(w.poster.replace(/\.png$/, ''))) picture(img, w.poster);
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add('open'));
@@ -324,7 +326,7 @@ function render(clock) {
     const fade = Math.max(0, Math.min(1, (T - 1.8) / 0.8));
     const presence = id => (id && state.active && id !== state.active ? 1 - 0.72 * dim.v : id === null ? 1 - 0.3 * dim.v : 1);
     // At night the rooms that are lived in glow a little.
-    if (!sun) for (const lived of rooms.filter(r => r.work && !r.tree)) {
+    if (!sun) for (const lived of rooms.filter(r => r.work && !r.tree && !r.gate)) {
         const q = [[lived.x, lived.y], [lived.x + lived.w, lived.y], [lived.x + lived.w, lived.y + lived.h], [lived.x, lived.y + lived.h]].map(p => cam.project(...p));
         // Walking through the house, part of a room can be behind you: its glow is left out, not half drawn.
         if (!q.every(Boolean)) continue;
@@ -343,7 +345,7 @@ function render(clock) {
     for (const r of [...rooms].sort((a, b) => pv.depth(a.x + a.w / 2, a.y + a.h / 2) - pv.depth(b.x + b.w / 2, b.y + b.h / 2))) {
         const lift = Math.max(...r.hinge.map(h => h.v));
         if (r.tree) drawTree(g, pv, r.tree, Math.min(1, lift), col, blooms);   // a tree in the garden stands up as a cut-out
-        else if (!r.spot) drawStanding(g, pv, r, r.hinge.map(h => Math.max(0, h.v)), Math.max(0, r.open.v), Math.min(1, lift * 3), col);   // a place on the veranda has no walls
+        else if (!r.spot && !r.gate) drawStanding(g, pv, r, r.hinge.map(h => Math.max(0, h.v)), Math.max(0, r.open.v), Math.min(1, lift * 3), col);   // a place on the veranda has no walls
         if (!state.story) drawPopup(g, pv, r, Math.min(1, lift), col);   // a work's own thing stands up with it, as the tree does
         if (state.story && state.story.r === r && !r.tree) drawDoorway(g, cam, doorOf(r), poster(state.story.w), Math.max(0, r.open.v), col);
     }

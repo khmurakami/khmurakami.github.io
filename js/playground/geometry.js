@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=ed2c082b53';
+import { HOUSE, U, matsOf } from './house.js?v=52cfbd8d5b';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -162,6 +162,14 @@ export function buildDrawing() {
     path([[-1.1, 0.5], [-0.25, 0.5]], 'arrow', 1.4, 0.3);
     path([[-0.45, 0.35], [-0.25, 0.5], [-0.45, 0.65]], 'arrow', 1.65, 0.15);
     labels.push({ x: -1.15, y: 0.5, text: 'ENTRY', kind: 'tiny', t: 1.75, align: 'right' });
+    // And the way out: the path from the front door turns north and leaves the sheet, to the station.
+    HOUSE.gate.filter(s => s.work).forEach((s, i) => {
+        const x = s.x + s.w / 2, t = 1.9 + i * 0.1, box = { x: s.x, y: s.y, w: s.w, h: s.h };
+        path([[-1.1, 0.38], [-1.5, 0.38], [-1.5, s.y + s.h + 0.05]], 'hidden', 1.75, 0.35, { dash: [4, 4] });
+        path([[-1.62, s.y + s.h + 0.22], [-1.5, s.y + s.h + 0.05], [-1.38, s.y + s.h + 0.22]], 'arrow', 2.05, 0.12);
+        labels.push({ x, y: s.y + s.h * 0.45, dy: -8, text: s.name, kind: 'room', key: s.rev, t, room: s.id, box });
+        labels.push({ x, y: s.y + s.h * 0.45, dy: 9, text: '駅 · out the front door', kind: 'sub', t: t + 0.08, room: s.id, box, fits: ['駅'] });
+    });
     labels.push({ x: W / 2, y: 0.5, text: 'CORRIDOR', kind: 'tiny', t: 1.8 });
     labels.push({ x: 8.75, y: 5.5, text: 'ENGAWA · VERANDA', kind: 'tiny', t: 1.85 });
     labels.push({ x: c.x + c.w / 2, y: c.y + c.h / 2, text: 'OSHIIRE', kind: 'tiny', t: 1.85 });
@@ -244,6 +252,8 @@ export function doorOf(r) {
     // between two veranda posts. You stand back first (`back`), to see the opening framed,
     // then step out and sit at the edge.
     if (r.view) return { side: 'view', x: r.view.x, y: r.view.y, dir: [0, 1], back: 1.6 };
+    // Out of the house: its door is the front door, at the corridor's west end, seen from inside looking out.
+    if (r.gate) return { side: 'gate', x: 0, y: HOUSE.entry.y, dir: [-1, 0] };
     const side = r.door || 'n';
     return {
         n: { side, x: r.x + r.w / 2, y: r.y, dir: [0, 1] },

@@ -21,6 +21,7 @@ and leaving walks the same way back out.
 | Engawa | [/room/](https://khmurakami.github.io/room/) | my projects as things on a pixel-art veranda, looking out at the garden, kept on real time |
 | Research | [/research/](https://khmurakami.github.io/research/) | my papers as the plum tree in the garden, seen from the veranda and painted in ink from 2018 to today: a blossom for each, red where I led |
 | Experience | [/experience/](https://khmurakami.github.io/experience/) | where I have worked, drawn as a house built in phases, each with its revision mark; the roof, the job I'm in now, still going up |
+| Station | [/station/](https://khmurakami.github.io/station/) | out of the front door and down the path: a local train drawn in ink, in perspective, to a stop for each piece still to come |
 
 Research and Experience read `data/record.json`, my public record of work, which is also
 where the resume comes from (`node scripts/resume.mjs --pdf`). Add a paper there
@@ -39,6 +40,18 @@ through the middle room. A work can also be a place on the veranda, like the Eng
 through a room and out onto the veranda, and you see it through the opening between
 two posts (its `view`). `node scripts/test.mjs house` checks that
 every work has everything it needs.
+
+## The Station
+
+Out of the house's front door, down the path to the line, filmed shot by shot in ink:
+the camera cranes up over the roof, comes down onto the platform as the crossing rings,
+watches the train come head on and slide in, and goes in close as its doors part. Aboard,
+the map of the line is over the far door: choose a stop, ride the cab there, and the
+nameboard says where you are. Home is a stop too, and walking home plays it all back up
+the path to the front door. Everything is flat paper, ink and one vermilion stripe,
+projected in perspective by `js/station/ink.js`; the world is `world.js`, the shots
+`shots.js`. The stops are for pieces still to be made, each marked "to come": a new piece
+is a stop in `js/station/line.js`. `/station/?shot=stop&t=2&stop=p01` holds one frame.
 
 ## The Engawa
 

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Only this site's own scripts, styles and data. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Station · khmurakami</title>
+<link rel="stylesheet" href="../css/links.css?v=b6e5f2f396">
+<script src="../js/links.js?v=c1d1b71d5c"></script>
+<meta name="description" content="Out of the house's front door and down the path to the station: a local train, drawn in ink, to stops for pieces still to come.">
+<meta name="theme-color" content="#f1efe9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Station · khmurakami">
+<meta property="og:description" content="The station down the path: a train to the pieces to come.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://khmurakami.github.io/station/">
+<!-- The red seal, 村上: the site's mark (scripts/icons.py draws every size). -->
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png">
+<link rel="shortcut icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<!-- Which place of the house this is (out of its front door): the way back in, and the eyes. -->
+<script src="../js/wayfinding.js?v=dc35634822" data-room="station" data-name="Station" data-wake="lids"></script>
+<script src="../js/theme.js?v=0c377ef9b5"></script>
+<link rel="stylesheet" href="../css/paper.css?v=dbc8b07c82">
+<link rel="stylesheet" href="../css/work.css?v=e919dd8bc1">
+<link rel="stylesheet" href="../css/station.css?v=32c0042f53">
+<!-- Modules, fetched together (written by scripts/stamp.mjs) -->
+<link rel="modulepreload" href="../js/station/ink.js?v=3f0e5adc63">
+<link rel="modulepreload" href="../js/station/line.js?v=31c1f06711">
+<link rel="modulepreload" href="../js/station/shots.js?v=65212b9c75">
+<link rel="modulepreload" href="../js/station/sound.js?v=5d666d350e">
+<link rel="modulepreload" href="../js/station/world.js?v=b33dfd4629">
+<!-- /Modules -->
+</head>
+<body>
+    <h1 class="visually-hidden">Station</h1>
+    <!-- The film: the world drawn in ink, shot by shot (js/station/). -->
+    <canvas id="film" role="img" aria-label="An ink drawing, in perspective, of the station down the path from the house: the platform, the line, the level crossing and a two-car local train."></canvas>
+    <p id="say" class="say" aria-live="polite"></p>
+    <button type="button" id="skip" class="skip" hidden>Skip ›</button>
+    <button type="button" id="board" class="board" hidden>Step aboard</button>
+
+    <!-- The map of the line, over the car's far door: Home, and a stop for each piece to come. -->
+    <section id="map" class="map" hidden aria-labelledby="map-title">
+        <header><h2 id="map-title">The line · 線</h2><span class="next"></span></header>
+        <ol></ol>
+    </section>
+
+    <!-- At a stop: what the doors open on. -->
+    <section id="piece" class="piece" hidden aria-labelledby="piece-title">
+        <h2 id="piece-title"></h2>
+        <p class="what"></p>
+        <div class="row"><button type="button" class="again">Back aboard</button><button type="button" class="home"></button></div>
+    </section>
+
+    <noscript><p class="say">The station is drawn as it plays, and needs JavaScript. <a href="../">Back to the house</a>.</p></noscript>
+    <script type="module" src="../js/station/page.js?v=38038a6c71"></script>
+</body>
+</html>

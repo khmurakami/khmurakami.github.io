@@ -1,8 +1,8 @@
 // Where the camera stands, for each place in the house: over the whole plan, over a room,
 // before a door (standing or sitting), high on the way there, by the plum tree, on the veranda;
 // and the way you walk to a door. The house and the camera are handed in; nothing is drawn here.
-import { HOUSE, WALL_H } from './house.js?v=ed2c082b53';
-import { doorOf as doorAt } from './geometry.js?v=3809deaee8';
+import { HOUSE, WALL_H } from './house.js?v=52cfbd8d5b';
+import { doorOf as doorAt } from './geometry.js?v=83229123cd';
 import { FAR } from './camera.js?v=61b0026945';
 
 /**
@@ -39,6 +39,8 @@ export function posesFor({ cam, rooms, state, calm, tall }) {
      */
     function routeOf(r) {
         const d = doorAt(r), start = [HOUSE.entry.x - 0.6, HOUSE.entry.y];
+        // Out of the house: from the middle of the corridor, back along it to the front door.
+        if (d.side === 'gate') return [[HOUSE.w * 0.3, HOUSE.entry.y], [d.x + 0.05, d.y]];
         if (d.side === 'n') return [start, [d.x, HOUSE.entry.y], [d.x, r.y - 0.05]];
         if (d.side === 'view') {
             // Out to the veranda: in by the door of the lived-in room the view lies beyond, straight through it,

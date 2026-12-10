@@ -27,9 +27,9 @@ const fixed = process.argv[2];
 if (fixed && !/^[\w.-]+$/.test(fixed)) throw new Error(`not a version: ${fixed}`);
 
 // The pages, and every script folder (each one by name: no walking the tree).
-const PAGES = ['index.html', join('room', 'index.html'), join('research', 'index.html'), join('experience', 'index.html'),
+const PAGES = ['index.html', join('room', 'index.html'), join('research', 'index.html'), join('experience', 'index.html'), join('station', 'index.html'),
     ...['pixel', 'room', 'world', 'cloud', 'stack'].map(name => join('studio', name + '.html'))];
-const DIRS = ['js', join('js', 'playground'), join('js', 'research'), join('js', 'experience'), join('js', 'manga'), join('js', 'studio'),
+const DIRS = ['js', join('js', 'playground'), join('js', 'research'), join('js', 'experience'), join('js', 'station'), join('js', 'manga'), join('js', 'studio'),
     join('js', 'scenes'), join('js', 'scenes', 'tatami-pixel'), join('js', 'scenes', 'tatami'), join('js', 'scenes', 'futon')];
 const scripts = DIRS.filter(d => existsSync(join(root, d))).flatMap(d => readdirSync(join(root, d)).filter(f => f.endsWith('.js')).map(f => join(d, f)));
 

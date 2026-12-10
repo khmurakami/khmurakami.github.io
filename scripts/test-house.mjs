@@ -10,14 +10,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { HOUSE, gardenWorks, verandaWorks } from '../js/playground/house.js';
+import { HOUSE, gardenWorks, verandaWorks, gateWorks } from '../js/playground/house.js';
 import { WORKS } from '../js/playground/works.js';
 
 const file = path => new URL(`../${path}`, import.meta.url);
 const read = path => readFileSync(file(path), 'utf8');
 const index = read('index.html');
 // Where works are: lived-in rooms, places on the veranda, and things growing in the garden (the plum tree).
-const lived = [...HOUSE.rooms.filter(r => r.work), ...verandaWorks(), ...gardenWorks()], planned = HOUSE.rooms.filter(r => !r.work);
+const lived = [...HOUSE.rooms.filter(r => r.work), ...verandaWorks(), ...gardenWorks(), ...gateWorks()], planned = HOUSE.rooms.filter(r => !r.work);
 /** The opening a view is seen through is between two of the veranda's posts (every 2.5 u). */
 const betweenPosts = x => Math.floor(x / 2.5) === Math.floor((x - 1.18) / 2.5) && Math.floor(x / 2.5) === Math.floor((x + 1.18) / 2.5);
 const pngSize = path => { const b = readFileSync(file(path)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };

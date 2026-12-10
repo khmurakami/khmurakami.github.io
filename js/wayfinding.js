@@ -54,6 +54,11 @@
             shape('rect', { x: s.x + 0.1, y: s.y + 0.1, width: s.w - 0.2, height: s.h - 0.2, class: s.id === ROOM ? 'here' : 'lived' });
             if (s.id === ROOM) shape('circle', { cx: s.x + s.w / 2, cy: s.y + s.h / 2, r: 0.3, class: 'dot' });
         });
+        // Out of the front door, the path to the station: when you're there, the door is marked.
+        (HOUSEPLAN.gate || []).filter(function (s) { return s.work; }).forEach(function (s) {
+            shape('line', { x1: 0, y1: 0.5, x2: -0.4, y2: 0.5, class: 'part' });
+            if (s.id === ROOM) shape('circle', { cx: 0, cy: 0.5, r: 0.36, class: 'dot' });
+        });
         // Works that grow in the garden, past the veranda: a circle for the tree.
         HOUSEPLAN.garden.filter(function (g) { return g.work; }).forEach(function (g) {
             shape('circle', { cx: g.x, cy: g.y, r: g.r, class: g.id === ROOM ? 'here' : 'lived' });
@@ -73,7 +78,7 @@
         a.addEventListener('click', leave);
         document.body.appendChild(a);
         // The plan comes from the house's own data, so it can never disagree with the house.
-        import(new URL('./playground/house.js?v=ed2c082b53', me.src).href)
+        import(new URL('./playground/house.js?v=52cfbd8d5b', me.src).href)
             .then(function (m) { a.insertBefore(plan(m.HOUSE), bottom); })
             .catch(function () { /* the words still say where you are */ });
         var wash = document.createElement('div'); wash.className = 'wash'; wash.setAttribute('aria-hidden', 'true');

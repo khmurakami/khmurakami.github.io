@@ -1,0 +1,93 @@
+/* The station: the film fills the screen; over it, the words for each shot, Skip, the button in
+   the open doorway, the map of the line and what a stop's doors open on. Paper and ink from
+   paper.css; the small plan of the house and the eyes from work.css. */
+
+:root {
+    --glass: light-dark(#dedad1, #2a2926);      /* window glass: a shade off the paper, never shiny */
+    --wash-ink: light-dark(#e7e3da, #1f1e1c);   /* roofs, sleepers, the floor: a wash of grey */
+    --dark: light-dark(#3a3834, #050505);       /* the inside of a car seen through an open door */
+}
+html, body { height: 100%; overflow: hidden; }
+body { max-width: none; padding: 0; }
+#film { position: fixed; inset: 0; display: block; touch-action: manipulation; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* What the camera is doing, as a storyboard's caption says it. */
+.say {
+    position: fixed; z-index: 4; left: max(18px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
+    max-width: min(560px, calc(100vw - 150px)); margin: 0; padding: 7px 10px;
+    background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--ink);
+    font: 13px/1.5 var(--sans);
+}
+.say:empty { display: none; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+.skip, .board, .piece button, .map .stop {
+    background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 0;
+    font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.skip, .board, .piece button { min-height: 40px; padding: 0 16px; }
+.skip { position: fixed; z-index: 4; right: max(18px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+:is(.skip, .board, .piece button, .map .stop):hover { background: var(--ink); color: var(--paper); }
+:is(.skip, .board, .piece button, .map .stop):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* In the open doorway: step aboard. */
+.board { position: fixed; z-index: 4; transform: translate(-50%, -50%); border-color: var(--accent); color: var(--accent); animation: beckon 1.6s ease-in-out infinite; }
+.board:hover { background: var(--accent); color: var(--paper); }
+@keyframes beckon { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent); } }
+
+/* The map of the line, close up, filling the frame as the camera pushes in to it. */
+.map {
+    position: fixed; z-index: 4; left: 50%; top: 46%; transform: translate(-50%, -50%);
+    width: min(680px, calc(100vw - 32px)); padding: 16px 22px 22px; background: var(--paper); border: 1.4px solid var(--ink);
+    animation: plate 0.45s var(--ease) both;
+}
+@keyframes plate { from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } }
+.map header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+.map h2 { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.map .next { font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.map ol { --n: 5; position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); list-style: none; margin: 26px 0 0; padding: 0; }
+/* the line itself, through the stops; past the last, the line goes on, dashed: more to come */
+.map ol::before { content: ""; position: absolute; left: 10%; right: 0; top: 17px; height: 5px; background: linear-gradient(90deg, var(--ink) 0 88%, transparent 88%) 0 0 / 100% 100% no-repeat; }
+.map ol::after { content: ""; position: absolute; left: 96%; right: -8px; top: 17px; height: 5px; background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 11px); }
+.map li { display: flex; justify-content: center; }
+.map .stop { position: relative; display: grid; justify-items: center; gap: 5px; width: 100%; padding: 0 0 8px; border: 0; background: none; text-transform: none; }
+.map .stop:hover { background: none; color: var(--accent); }
+.map .stop i { width: 22px; height: 22px; margin-top: 8px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+.map .stop.soon i { border-style: dashed; border-color: var(--soft); }
+.map .stop.here i { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 5px var(--accent), inset 0 0 0 9px var(--paper); }
+.map .stop:hover i { border-color: var(--accent); }
+.map .stop b { font: 500 13px/1 var(--mono); }
+.map .stop span { font: 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.map .stop small { font: 10px/1.2 var(--mono); color: var(--soft); }
+.map .stop.here small { color: var(--accent); }
+/* the train mark, running along the line from where you are to where you're going */
+.map.going ol > :first-child::after {
+    content: ""; position: absolute; top: -6px; left: calc((var(--from) + 0.5) / var(--n) * 100% - 17px); width: 34px; height: 16px; border-radius: 5px; background: var(--ink);
+    animation: run 1.2s var(--ease) forwards;
+}
+@keyframes run { to { left: calc((var(--to) + 0.5) / var(--n) * 100% - 17px); } }
+
+/* At a stop, through the open doors: the piece. Until it's made, its place is a dashed sheet. */
+.piece {
+    position: fixed; z-index: 4; right: max(18px, env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
+    width: min(330px, calc(100vw - 36px)); padding: 16px 18px; background: var(--paper); border: 1.2px solid var(--ink);
+    animation: plate-side 0.45s var(--ease) both;
+}
+@keyframes plate-side { from { opacity: 0; transform: translateY(-46%); } }
+.piece.soon { border: 1.4px dashed var(--soft); }
+.piece h2 { margin: 0 0 6px; font: 500 16px/1.3 var(--sans); }
+.piece .what { margin: 0 0 14px; color: var(--soft); font-size: 13px; line-height: 1.5; }
+.piece .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+    .say { max-width: calc(100vw - 36px); bottom: max(66px, calc(env(safe-area-inset-bottom) + 58px)); font-size: 12px; }
+    .map { padding: 12px 10px 16px; }
+    .map .stop span { display: none; }
+    .piece { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); transform: none; left: max(18px, env(safe-area-inset-left)); width: auto; animation: none; }
+    body:has(.piece:not([hidden])) .say { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .board, .map, .piece, .map.going ol > :first-child::after { animation: none; } }
+
+/* The picture the house's front door shows (works/station/poster*.png): the drawing alone. */
+html.poster .say, html.poster .skip { display: none; }

@@ -10,7 +10,7 @@ const types = {
 };
 const siteFiles = [
     /^\/(?:index\.html|site\.webmanifest|favicon\.ico|icon\.svg|apple-touch-icon\.png|(?:icon(?:-maskable)?|favicon)-\d+\.png)$/,
-    /^\/(?:research|experience|room)\/index\.html$/,
+    /^\/(?:research|experience|room|station)\/index\.html$/,
     /^\/data\/record(?:\.schema)?\.json$/,
     /^\/js\/(?:[\w-]+\/)*[\w-]+\.js$/, /^\/css\/[\w-]+\.css$/,
     /^\/studio\/[\w-]+\.html$/, /^\/works\/[\w-]+\/[\w-]+\.(?:png|webp)$/,

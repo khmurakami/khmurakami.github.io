@@ -68,6 +68,12 @@ export const HOUSE = {
             ]
         }
     ],
+    // Out of the house: the front door, at the west end of the corridor, and the path from it.
+    // The Station is down that path; on the plan it's named where the path leaves the sheet,
+    // north of the entry. Its door is the house's own front door (geometry.js, doorOf).
+    gate: [
+        { id: 'station', name: 'Station', work: 'station', rev: 'F', x: -2.65, y: -2.35, w: 2.3, h: 2.0 }
+    ],
     garden: [
         { kind: 'stone', x: 2.2, y: 6.9, r: 0.28 }, { kind: 'stone', x: 3.1, y: 7.35, r: 0.24 }, { kind: 'stone', x: 4.0, y: 7.1, r: 0.3 },
         { kind: 'stone', x: 4.9, y: 7.55, r: 0.22 }, { kind: 'tree', x: 8.6, y: 7.4, r: 0.9 }, { kind: 'lantern', x: 7.3, y: 6.95, r: 0.22 },
@@ -84,6 +90,8 @@ export const HOUSE = {
 
 /** The works that grow in the garden rather than live in a room. */
 export const gardenWorks = () => HOUSE.garden.filter(g => g.work);
+/** The works out of the front door, down the path. */
+export const gateWorks = () => HOUSE.gate.filter(s => s.work);
 /** The works that are a place on the veranda. */
 export const verandaWorks = () => HOUSE.veranda.filter(s => s.work);
 
