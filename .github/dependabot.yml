@@ -1,0 +1,12 @@
+# Keeps what the checks use up to date: the pinned GitHub Actions and the Python
+# libraries the tests run (the site itself uses no packages). Weekly, a PR each.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
