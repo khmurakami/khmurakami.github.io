@@ -1,7 +1,8 @@
 {
   "name": "khmurakami.github.io",
+  "version": "2.1.0",
   "private": true,
-  "description": "A pixel-art veranda you can sit on, kept on real time.",
+  "description": "My portfolio, drawn as the plan of a Japanese house: each room is a work, reached by a walk.",
   "scripts": {
     "render": "node scripts/render.mjs",
     "styles": "node scripts/styles.mjs",
