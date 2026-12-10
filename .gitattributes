@@ -1,0 +1,9 @@
+# Every text file is stored with LF line endings, whatever machine edits it.
+* text=auto eol=lf
+
+# Pictures, icons and fonts are bytes, never text.
+*.png binary
+*.webp binary
+*.jpg binary
+*.ico binary
+*.pdf binary
