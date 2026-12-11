@@ -2,7 +2,7 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf } from './house.js?v=52cfbd8d5b';
+import { HOUSE, U, matsOf, gateWorks } from './house.js?v=64cdf17e8e';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -162,14 +162,8 @@ export function buildDrawing() {
     path([[-1.1, 0.5], [-0.25, 0.5]], 'arrow', 1.4, 0.3);
     path([[-0.45, 0.35], [-0.25, 0.5], [-0.45, 0.65]], 'arrow', 1.65, 0.15);
     labels.push({ x: -1.15, y: 0.5, text: 'ENTRY', kind: 'tiny', t: 1.75, align: 'right' });
-    // And the way out: the path from the front door turns north and leaves the sheet, to the station.
-    HOUSE.gate.filter(s => s.work).forEach((s, i) => {
-        const x = s.x + s.w / 2, t = 1.9 + i * 0.1, box = { x: s.x, y: s.y, w: s.w, h: s.h };
-        path([[-1.1, 0.38], [-1.5, 0.38], [-1.5, s.y + s.h + 0.05]], 'hidden', 1.75, 0.35, { dash: [4, 4] });
-        path([[-1.62, s.y + s.h + 0.22], [-1.5, s.y + s.h + 0.05], [-1.38, s.y + s.h + 0.22]], 'arrow', 2.05, 0.12);
-        labels.push({ x, y: s.y + s.h * 0.45, dy: -8, text: s.name, kind: 'room', key: s.rev, t, room: s.id, box });
-        labels.push({ x, y: s.y + s.h * 0.45, dy: 9, text: '駅 · out the front door', kind: 'sub', t: t + 0.08, room: s.id, box, fits: ['駅'] });
-    });
+    // And the way out: the path from the front door, west to the station.
+    if (gateWorks().length) station(path, loop, labels);
     labels.push({ x: W / 2, y: 0.5, text: 'CORRIDOR', kind: 'tiny', t: 1.8 });
     labels.push({ x: 8.75, y: 5.5, text: 'ENGAWA · VERANDA', kind: 'tiny', t: 1.85 });
     labels.push({ x: c.x + c.w / 2, y: c.y + c.h / 2, text: 'OSHIIRE', kind: 'tiny', t: 1.85 });
@@ -209,30 +203,233 @@ export function buildDrawing() {
 }
 
 /**
- * The plum tree, seen from above as a plan draws a tree, but a plum: its crown is
- * angular, because plum wood grows in straight runs that turn at a joint; a trunk;
- * branches out to the crown; and blossoms along them.
+ * The station, out of the front door and down the path: drawn after the house, as one more
+ * place on the sheet. The path to the station house; the station house, its office and ticket
+ * window, the ticket machine, a bench and the gates in its west door; its forecourt, with the
+ * bicycles under their roof, the drinks machines and the post box; the two tracks on their
+ * sleepers, broken off where they leave the sheet, a signal at the end of each, and the train in
+ * at platform 1; the two platforms with their tactile lines, the canopy over platform 1, the
+ * waiting room on platform 2; and the footbridge between them, overhead, with its stairs.
+ * Anything above the cut (the canopy, the bridge, the bicycles' roof) is dashed.
+ */
+function station(path, loop, labels) {
+    const S = HOUSE.station, s = gateWorks()[0], b = S.house, c = S.canopy, d = S.door, tr = S.train;
+    const m = { room: s.id }, T = 2.0, R = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+    const bx1 = b.x + b.w, by1 = b.y + b.h, [p1, p2] = S.platforms, br = S.bridge;
+
+    // The path: a walk of beaten earth from the front door to the station house, its two edges.
+    path([[-0.25, d.y0 + 0.05], [bx1, d.y0 + 0.05]], 'garden-fine', 1.8, 0.35);
+    path([[-0.25, d.y1 - 0.05], [bx1, d.y1 - 0.05]], 'garden-fine', 1.82, 0.35);
+
+    // The tracks first, as the ground: sleepers, then the rails over them, hidden where the train stands.
+    const ty0 = tr.cars[0][0], ty1 = tr.cars[tr.cars.length - 1][1];
+    S.tracks.forEach((rails, j) => {
+        const under = y => j === 0 && y > ty0 && y < ty1;
+        for (let y = S.line.y0 + 0.2, k = 0; y < S.line.y1 - 0.1; y += 0.46, k++)
+            if (!under(y)) path([[rails[0] - 0.38, y], [rails[1] + 0.38, y]], 'sleeper', T + k * 0.012, 0.06, m);
+        rails.forEach((x, i) => {
+            if (j === 0) { path([[x, S.line.y0], [x, ty0]], 'rail', T + 0.1 + i * 0.05, 0.1, m); if (ty1 < S.line.y1) path([[x, ty1], [x, S.line.y1]], 'rail', T + 0.15 + i * 0.05, 0.1, m); }
+            else path([[x, S.line.y0], [x, S.line.y1]], 'rail', T + 0.1 + i * 0.05, 0.4, m);
+        });
+        // A starting signal at the north end of each, on the platform side: its post, its arm, its lamp.
+        const sx = j === 0 ? rails[1] + 0.48 : rails[0] - 0.48, sy = S.line.y0 + 0.35, out = j === 0 ? -0.3 : 0.3;
+        loop(rectAt(sx, sy, 0.1), 'post', T + 0.6, 0.04, m);
+        path([[sx, sy], [sx + out, sy]], 'thing', T + 0.62, 0.04, m);
+        loop(circleAt(sx + out, sy, 0.09), 'thing', T + 0.64, 0.04, m);
+    });
+    // Broken off at each end, as a drawing breaks a thing that goes on past the sheet.
+    const lx0 = S.tracks[1][0] - 0.6, lx1 = S.tracks[0][1] + 0.5;
+    for (const y of [S.line.y0, S.line.y1]) {
+        const brk = x => [[x - 0.22, y], [x - 0.08, y - 0.18], [x + 0.08, y + 0.18], [x + 0.22, y]];
+        path([[lx0, y], ...brk((S.tracks[1][0] + S.tracks[1][1]) / 2), ...brk((S.tracks[0][0] + S.tracks[0][1]) / 2), [lx1, y]], 'dim', T + 0.45, 0.2, m);
+    }
+    train(path, loop, tr, T + 0.25, m);
+    // Overhead, dashed: the contact wire along each track, which the pantograph rides, and the
+    // poles between the tracks with their arms out over both.
+    const mid = S.tracks.map(([a, b]) => (a + b) / 2), mast = (S.tracks[0][0] + S.tracks[1][1]) / 2;
+    mid.forEach((x, j) => path([[x, S.line.y0], [x, S.line.y1]], 'hidden', T + 0.9 + j * 0.05, 0.4, { ...m, dash: [7, 3, 1, 3] }));
+    for (const y of [-0.3, 2.85, 6.0]) {
+        loop(rectAt(mast, y, 0.16), 'post', T + 0.85, 0.04, m);
+        path([[mid[1] - 0.25, y], [mid[0] + 0.25, y]], 'hidden', T + 0.88, 0.08, { ...m, dash: [3, 2] });
+    }
+
+    // The platforms: each one's edge, the tactile line a little in from it, and the fence at its back.
+    for (const p of S.platforms) {
+        const t = T + 0.2 + p.n * 0.05, inward = p.edge < p.back ? 1 : -1, py1 = p.y + p.h;
+        loop(R(p.x, p.y, p.w, p.h), 'platform', t, 0.45, m);
+        path([[p.edge + inward * 0.38, p.y + 0.1], [p.edge + inward * 0.38, py1 - 0.1]], 'tactile', t + 0.2, 0.3, { ...m, dash: [2, 3] });
+        const from = p.n === 1 ? by1 + 0.4 : p.y + 0.3;
+        for (let y = from; y < py1; y += 0.5) path([[p.back, y], [p.back + inward * 0.12, y]], 'garden-fine', t + 0.3, 0.04, m);
+    }
+    // Platform 1: the canopy overhead on a row of posts, benches against the fence, the nameboard on two legs.
+    loop(R(c.x, c.y, c.w, c.h), 'hidden', T + 0.5, 0.35, { ...m, dash: [5, 4] });
+    for (const y of [0.1, 1.6, 3.1]) loop(rectAt(c.x + 0.6, y, 0.14), 'post', T + 0.55, 0.06, m);
+    for (const y of [2.3, 3.5]) loop(R(p1.back - 0.32, y, 0.24, 0.8), 'thing', T + 0.6, 0.1, m);
+    const board = (x, y0, y1, t) => { path([[x, y0], [x, y1]], 'thing', t, 0.1, m); for (const y of [y0, y1]) loop(rectAt(x, y, 0.09), 'post', t + 0.05, 0.04, m); };
+    board(p1.x + 0.55, 4.3, 5.2, T + 0.65);
+    // Platform 2: its waiting room, a bench inside, its open front facing the track; and its nameboard.
+    const sh = S.shelter;
+    path([[sh.x + sh.w, sh.y], [sh.x, sh.y], [sh.x, sh.y + sh.h], [sh.x + sh.w, sh.y + sh.h]], 'inner', T + 0.55, 0.2, m);
+    loop(R(sh.x + 0.08, sh.y + 0.25, 0.22, sh.h - 0.5), 'thing', T + 0.6, 0.08, m);
+    board(p2.edge - 0.5, 4.3, 5.2, T + 0.7);
+
+    // The footbridge, overhead from platform to platform, and its stairs: treads, and the arrow up.
+    loop(R(p2.x + 0.15, br.y, p1.x + 1.2 - p2.x, br.h), 'hidden', T + 0.75, 0.35, { ...m, dash: [5, 4] });
+    for (const x0 of [p1.x + 0.6, p2.x + 0.15]) {
+        const x1 = x0 + 0.65, y0 = br.y - br.stairs;
+        path([[x0, y0], [x0, br.y]], 'thing', T + 0.8, 0.08, m); path([[x1, y0], [x1, br.y]], 'thing', T + 0.8, 0.08, m);
+        for (let y = y0; y <= br.y + 0.01; y += 0.19) path([[x0, y], [x1, y]], 'thing-fine', T + 0.82, 0.03, m);
+        const ax = (x0 + x1) / 2;
+        path([[ax, y0 + 0.1], [ax, br.y - 0.1]], 'arrow', T + 0.85, 0.08, m);
+        path([[ax - 0.1, br.y - 0.25], [ax, br.y - 0.1], [ax + 0.1, br.y - 0.25]], 'arrow', T + 0.88, 0.04, m);
+    }
+
+    // The station house: its walls, cut, with a door each side, east off the path and west through the gates.
+    path([[bx1, d.y0], [bx1, b.y], [b.x, b.y], [b.x, d.y0]], 'inner', T + 0.1, 0.35, m);
+    path([[bx1, d.y1], [bx1, by1], [b.x, by1], [b.x, d.y1]], 'inner', T + 0.15, 0.35, m);
+    // Its eaves, overhead, a little past the walls.
+    loop(R(b.x - 0.2, b.y - 0.2, b.w + 0.45, b.h + 0.4), 'hidden', T + 0.2, 0.3, { ...m, dash: [5, 4] });
+    // The office at the north end, its wall with the ticket window, a counter under it, and a desk.
+    path([[b.x, S.office], [b.x + 0.7, S.office]], 'inner', T + 0.3, 0.1, m);
+    path([[b.x + 1.3, S.office], [bx1, S.office]], 'inner', T + 0.32, 0.1, m);
+    path([[b.x + 0.7, S.office - 0.04], [b.x + 1.3, S.office - 0.04]], 'thing-fine', T + 0.4, 0.06, m);
+    loop(R(b.x + 1.2, b.y + 0.15, b.w - 1.32, 0.35), 'thing', T + 0.45, 0.1, m);
+    // The ticket machine by the east door, a bench along the south wall, the gates in the west door.
+    loop(R(bx1 - 0.32, d.y1 + 0.2, 0.24, 0.4), 'thing', T + 0.5, 0.1, m);
+    loop(R(b.x + 0.25, by1 - 0.32, 1.0, 0.24), 'thing', T + 0.52, 0.1, m);
+    for (const y of [d.y0, (d.y0 + d.y1) / 2, d.y1]) loop(R(b.x - 0.28, y - 0.05, 0.56, 0.1), 'thing', T + 0.6, 0.08, m);
+
+    // The forecourt: the bicycles in a row under their roof, two drinks machines against the
+    // station house, a street lamp, and the post box, red, by the path.
+    const f = S.forecourt, bike = (x, y, t) => {
+        path([[x + 0.1, y], [x + 0.6, y]], 'thing-fine', t, 0.04, m);
+        for (const wx of [x + 0.1, x + 0.6]) loop(circleAt(wx, y, 0.09), 'thing-fine', t + 0.02, 0.03, m);
+        path([[x + 0.5, y - 0.12], [x + 0.5, y + 0.12]], 'thing-fine', t + 0.03, 0.02, m);   // the handlebars
+    };
+    loop(R(f.x, f.y + 3.9, 1.05, f.h - 3.9), 'hidden', T + 0.7, 0.3, { ...m, dash: [5, 4] });
+    for (let y = f.y + 4.15, k = 0; y < f.y + f.h - 0.1; y += 0.3, k++) bike(f.x + 0.12, y, T + 0.72 + k * 0.02);
+    for (const x of [b.x + 1.05, b.x + 1.45]) loop(R(x, by1 + 0.05, 0.34, 0.3), 'thing', T + 0.75, 0.06, m);
+    const lamp = [bx1 + 0.4, d.y0 - 0.45];   // the lamp by the station house's door, lighting the path
+    loop(circleAt(lamp[0], lamp[1], 0.12), 'thing-fine', T + 0.78, 0.04, m);
+    path([[lamp[0] - 0.15, lamp[1]], [lamp[0] + 0.15, lamp[1]]], 'thing-fine', T + 0.8, 0.02, m);
+    path([[lamp[0], lamp[1] - 0.15], [lamp[0], lamp[1] + 0.15]], 'thing-fine', T + 0.8, 0.02, m);
+    loop(rectAt(bx1 + 0.35, d.y1 + 0.45, 0.24), 'post-red', T + 0.82, 0.04, m);
+
+    // Its name, in the forecourt, and the small words: the gates, the platforms' numbers, the nameboards, the way up.
+    const box = { x: s.x, y: s.y, w: s.w, h: s.h }, x = -2.1, y = 4.2, t = T + 0.3;
+    labels.push({ x, y, dy: -8, text: s.name, kind: 'room', key: s.rev, t, room: s.id, box });
+    labels.push({ x, y, dy: 9, text: '駅 · out the front door', kind: 'sub', t: t + 0.08, room: s.id, box, fits: ['駅'] });
+    labels.push({ x: b.x + 0.8, y: 1.3, text: 'KAISATSU', kind: 'tiny', t: T + 0.7 });
+    labels.push({ x: p1.x + 0.85, y: 0.85, text: '1番線', kind: 'tiny', t: T + 0.75 });
+    labels.push({ x: p2.x + p2.w / 2, y: 0.4, text: '2番線', kind: 'tiny', t: T + 0.75 });
+    labels.push({ x: p1.x + 1.3, y: 5.6, text: 'いえ · HOME', kind: 'tiny', t: T + 0.8 });
+}
+
+/**
+ * The local train, seen from above, as a station drawing shows one standing in: long and narrow.
+ * The lead car's cab, its nose rounded, the windscreen across it and the headlights at its foot;
+ * the roof, its gutters down both sides, the air-conditioning units along its middle and the
+ * pantograph up to the wire; the doors, marked outside the body each side; the gangway to the
+ * next car, and that car running on off the sheet, broken off where the track is.
+ */
+function train(path, loop, tr, T, m) {
+    const xl = tr.x, xr = tr.x + tr.w, cx = (xl + xr) / 2, half = tr.w / 2, NOSE = 0.55, last = tr.cars.length - 1;
+    const R = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+    // The nose: half an ellipse across the body, from one side round to the other, bulging north.
+    const nose = (y, k = 1, bulge = NOSE) => Array.from({ length: 15 }, (_, i) => {
+        const a = Math.PI * (i / 14);
+        return [cx - Math.cos(a) * half * k, y - Math.sin(a) * bulge * k];
+    });
+    tr.cars.forEach(([ya, yb], i) => {
+        const t = T + i * 0.15, cab = i === 0, off = i === last, top = cab ? ya + NOSE : ya;
+        // The body: down one side, across the end (or not, where it runs off the sheet), up the other.
+        if (cab) path([[xl, yb], ...nose(top), [xr, yb], ...(off ? [] : [[xl, yb]])], 'thing', t, 0.5, m);
+        else path([[xl, yb], [xl, ya], [xr, ya], [xr, yb], ...(off ? [] : [[xl, yb]])], 'thing', t, 0.45, m);
+        if (off) {
+            const y = yb, zig = [[xl - 0.1, y], [cx - 0.2, y], [cx - 0.07, y - 0.16], [cx + 0.07, y + 0.16], [cx + 0.2, y], [xr + 0.1, y]];
+            path(zig, 'dim', t + 0.4, 0.1, m);
+        }
+        // The roof's gutters, a little in from each side.
+        const g0 = cab ? top + 0.15 : ya + 0.12, g1 = off ? yb : yb - 0.12;
+        for (const x of [xl + 0.14, xr - 0.14]) path([[x, g0], [x, g1]], 'thing-fine', t + 0.1, 0.3, m);
+        if (cab) {
+            // The windscreen across the nose, the cab's back wall, and two headlights at the very front.
+            path(nose(top + 0.05, 0.8), 'thing', t + 0.15, 0.12, m);
+            path([[xl + 0.14, top + 0.15], [xr - 0.14, top + 0.15]], 'thing-fine', t + 0.18, 0.06, m);
+            for (const dx of [-0.42, 0.42]) loop(circleAt(cx + dx, top - NOSE * 0.55, 0.07), 'thing', t + 0.2, 0.03, m);
+        }
+        // Down the middle of the roof: the air-conditioning units, and on the lead car the pantograph,
+        // its frame folded into a diamond and the bar across it that rides the wire.
+        const len = g1 - g0, units = cab ? [0.25, 0.85] : [0.18, 0.62];
+        for (const f of units) loop(R(cx - 0.38, g0 + len * f - 0.3, 0.76, 0.6), 'thing', t + 0.22, 0.08, m);
+        if (cab) {
+            const py = g0 + len * 0.55;
+            loop([[cx, py - 0.5], [cx + 0.3, py], [cx, py + 0.5], [cx - 0.3, py]], 'thing', t + 0.26, 0.1, m);
+            path([[xl + 0.2, py], [xr - 0.2, py]], 'rail', t + 0.3, 0.06, m);
+            for (const dy of [-0.5, 0.5]) path([[cx - 0.1, py + dy], [cx + 0.1, py + dy]], 'thing', t + 0.3, 0.02, m);
+        }
+        // The doors, three a side on a whole car, as short bars just outside the body.
+        const doors = cab ? [0.12, 0.45, 0.8].map(f => g0 + len * f) : [0.4].map(f => g0 + len * f);
+        for (const y of doors) for (const x of [xl - 0.06, xr + 0.06]) path([[x, y - 0.24], [x, y + 0.24]], 'door', t + 0.32, 0.04, m);
+        // The gangway to the next car: its bellows, and the coupler.
+        if (!off) {
+            const y0 = yb, y1 = tr.cars[i + 1][0];
+            for (const x of [cx - 0.38, cx + 0.38]) path([[x, y0], [x, y1]], 'thing', t + 0.35, 0.04, m);
+        }
+    });
+}
+
+const circleAt = (cx, cy, r) => Array.from({ length: 12 }, (_, k) => [cx + Math.cos(k * Math.PI / 6) * r, cy + Math.sin(k * Math.PI / 6) * r]);
+
+const rectAt = (cx, cy, r) => [[cx - r / 2, cy - r / 2], [cx + r / 2, cy - r / 2], [cx + r / 2, cy + r / 2], [cx - r / 2, cy + r / 2]];
+
+/**
+ * The plum tree, seen from above as a plan draws a tree, but a plum in flower: its crown is
+ * angular, because plum wood grows in straight runs that turn at a joint; a trunk; five
+ * branches out to the crown, twigs off each, and blossoms all along them, white, but for the
+ * one red, as in the painting (the work I led); and petals fallen on the ground around it.
  */
 /** The plan's plum tree: its five branches, each out from the trunk with one turn, a blossom at its end. */
 export const plumBranches = g => [0.4, 1.7, 2.9, 4.3, 5.4].map((a, k) => {
     const l = g.r * 0.72, mid = [g.x + Math.cos(a) * l * 0.5, g.y + Math.sin(a) * l * 0.5];
-    return { mid, end: [mid[0] + Math.cos(a + 0.5) * l * 0.5, mid[1] + Math.sin(a + 0.5) * l * 0.5], red: k === 1 };
+    return { mid, end: [mid[0] + Math.cos(a + 0.5) * l * 0.5, mid[1] + Math.sin(a + 0.5) * l * 0.5], red: k === 1, a };
 });
 
 export function plumTree(g, t, more) {
-    const out = [], n = 9;
+    const out = [], n = 13;
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const flower = (x, y, r, tt, kind = 'blossom') => out.push({ pts: circle(x, y, r, 8), kind, t: tt, d: 0.05, closed: true, more });
     const crown = Array.from({ length: n }, (_, k) => {
-        const a = (k / n) * Math.PI * 2 + 0.3, rr = g.r * (0.78 + 0.22 * Math.abs(Math.sin(k * 2.3)));
-        return [g.x + Math.cos(a) * rr, g.y + Math.sin(a) * rr * 0.9];
+        const a = (k / n) * Math.PI * 2 + 0.3, rr = g.r * (0.8 + 0.2 * Math.abs(Math.sin(k * 2.3)));
+        return [g.x + Math.cos(a) * rr, g.y + Math.sin(a) * rr * 0.92];
     });
     out.push({ pts: crown, kind: 'garden', t, d: 0.5, closed: true, more });
-    out.push({ pts: circle(g.x, g.y, 0.06, 10), kind: 'garden', t: t + 0.15, d: 0.1, closed: true, more });
-    // Branches: straight runs out from the trunk, each with one turn.
-    plumBranches(g).forEach(({ mid, end }, k) => {
-        out.push({ pts: [[g.x, g.y], mid, end], kind: 'garden-fine', t: t + 0.2 + k * 0.04, d: 0.15, more });
-        // One blossom red, as in the painting: the work I led.
-        out.push({ pts: circle(end[0], end[1], k === 1 ? 0.08 : 0.06, 8), kind: k === 1 ? 'plum-red' : 'garden-fine', t: t + 0.4 + k * 0.05, d: 0.08, closed: true, more });
+    out.push({ pts: circle(g.x, g.y, 0.07, 10), kind: 'garden', t: t + 0.15, d: 0.1, closed: true, more });
+    const fl = g.r * 0.075;   // a blossom's radius
+    plumBranches(g).forEach(({ mid, end, a }, k) => {
+        const tb = t + 0.2 + k * 0.04;
+        out.push({ pts: [[g.x, g.y], mid, end], kind: 'plum-wood', t: tb, d: 0.15, more });
+        // Twigs: two off the joint and two off the end, each one straight run, a blossom at its tip.
+        [[mid, a - 0.8], [mid, a + 1.3], [end, a + 1.2], [end, a - 0.2]].forEach(([from, dir], j) => {
+            const len = g.r * (0.2 + rnd() * 0.12), tip = [from[0] + Math.cos(dir) * len, from[1] + Math.sin(dir) * len];
+            out.push({ pts: [from, tip], kind: 'garden-fine', t: tb + 0.1 + j * 0.02, d: 0.06, more });
+            flower(tip[0], tip[1], fl, tb + 0.3 + j * 0.03, 'blossom-end');
+            flower(from[0] + (tip[0] - from[0]) * 0.55, from[1] + (tip[1] - from[1]) * 0.55, fl * 0.8, tb + 0.32 + j * 0.03);
+        });
+        // Blossoms along the branch itself, close to the wood.
+        for (const [p, q] of [[[g.x, g.y], mid], [mid, end]]) for (const f of [0.45, 0.8]) {
+            const side = (rnd() - 0.5) * fl * 2;
+            flower(p[0] + (q[0] - p[0]) * f + side, p[1] + (q[1] - p[1]) * f - side, fl * 0.85, tb + 0.35);
+        }
+        // The branch's own blossom at its end: on one branch, the red one.
+        flower(end[0], end[1], k === 1 ? fl * 1.5 : fl * 1.1, t + 0.55 + k * 0.05, k === 1 ? 'plum-red' : 'blossom-end');
     });
+    // Petals fallen round it, more on the side the wind takes them, toward the veranda.
+    for (let i = 0; i < 12; i++) {
+        const ang = -Math.PI / 2 + (rnd() - 0.5) * 3.4, rr = g.r * (1.05 + rnd() * 0.45);
+        flower(g.x + Math.cos(ang) * rr, g.y + Math.sin(ang) * rr * 0.85, fl * 0.55, t + 0.7 + i * 0.02);
+    }
     return out;
 }
 

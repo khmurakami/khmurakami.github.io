@@ -68,19 +68,42 @@ export const HOUSE = {
             ]
         }
     ],
-    // Out of the house: the front door, at the west end of the corridor, and the path from it.
-    // The Station is down that path; on the plan it's named where the path leaves the sheet,
-    // north of the entry. Its door is the house's own front door (geometry.js, doorOf).
+    // Out of the house: the front door, at the west end of the corridor, and the path from it west
+    // to the station. The Station is a work: its place is the whole station, and its door is the
+    // house's own front door (geometry.js, doorOf).
     gate: [
-        { id: 'station', name: 'Station', work: 'station', rev: 'F', x: -2.65, y: -2.35, w: 2.3, h: 2.0 }
+        { id: 'station', name: 'Station', work: 'station', rev: 'F', x: -13.0, y: -0.95, w: 11.5, h: 9.05 }
     ],
+    // The station, a small country one on a line with a passing loop: its station house (ekisha)
+    // with the ticket office and the gates, and its forecourt; platform 1 under a canopy, beside
+    // the station house, and platform 2 across the tracks, reached by a footbridge; the two tracks,
+    // which run off the sheet both ways. The path from the front door comes in at the station
+    // house's east door.
+    station: {
+        house: { x: -4.6, y: -0.9, w: 2.0, h: 2.8 },        // the station house; the office is its north end
+        office: -0.1,                                       // the office wall, with the ticket window in it
+        door: { y0: 0.1, y1: 0.9 },                         // its east door, off the path, and its west one, through the gates
+        platforms: [
+            { n: 1, x: -6.8, y: -0.9, w: 2.2, h: 8.6, edge: -6.8, back: -4.6 },
+            { n: 2, x: -12.9, y: -0.9, w: 1.3, h: 8.6, edge: -11.6, back: -12.9 }
+        ],
+        canopy: { x: -6.15, y: -0.9, w: 1.55, h: 5.1 },
+        shelter: { x: -12.75, y: 1.3, w: 0.7, h: 1.9 },     // platform 2's waiting room
+        tracks: [[-8.5, -7.35], [-10.975, -9.825]],         // each pair 1,067 mm apart, as on Japan's local lines
+        line: { y0: -1.0, y1: 8.2 },                        // where the track is broken off
+        bridge: { y: 7.0, h: 0.6, stairs: 1.5 },            // the footbridge over the tracks, its stairs down to each platform
+        // The local, in at platform 1, seen from above: its lead car, cab to the north, and the next
+        // car behind it, which runs on past the bridge and off the sheet.
+        train: { x: -8.8, w: 1.75, cars: [[-0.6, 4.9], [5.15, 8.2]] },
+        forecourt: { x: -4.5, y: 1.95, w: 3.0, h: 5.75 }    // in front of the station house: bicycles, machines, the post box
+    },
     garden: [
         { kind: 'stone', x: 2.2, y: 6.9, r: 0.28 }, { kind: 'stone', x: 3.1, y: 7.35, r: 0.24 }, { kind: 'stone', x: 4.0, y: 7.1, r: 0.3 },
         { kind: 'stone', x: 4.9, y: 7.55, r: 0.22 }, { kind: 'tree', x: 8.6, y: 7.4, r: 0.9 }, { kind: 'lantern', x: 7.3, y: 6.95, r: 0.22 },
         { kind: 'tree', x: 0.7, y: 7.6, r: 0.6 },
         // The plum tree (ume) is a work: my research, growing. You see it from the veranda,
         // sitting between two of its posts: `view` is the middle of that opening, at the veranda's edge.
-        { kind: 'plum', id: 'research', name: 'Research', work: 'research', rev: 'B', x: 6.1, y: 7.45, r: 0.62, view: { x: 6.25, y: 6 } }
+        { kind: 'plum', id: 'research', name: 'Research', work: 'research', rev: 'B', x: 6.1, y: 7.45, r: 0.82, view: { x: 6.25, y: 6 } }
     ],
     // The north point, beside the house's east wall near its north end (clear of the dimensions
     // above): its ring's radius, and how far out (as a share of that radius) its letter and the

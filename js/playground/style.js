@@ -13,8 +13,14 @@ export const STYLE = {
     hatch: { px: 0.5, ink: 'faint', alpha: 0.65 }, hidden: { px: 0.8, ink: 'soft' },
     thing: { px: 1.1, ink: 'ink' }, 'thing-fine': { px: 0.7, ink: 'ink' }, cat: { px: 1.2, ink: 'ink' },
     garden: { px: 0.9, ink: 'soft' }, 'garden-fine': { px: 0.6, ink: 'faint' },
-    'plum-red': { px: 1, ink: 'accent', fill: true },   // the red plum blossom: work I led, as in the painting
-    dim: { px: 0.7, ink: 'soft' }, arrow: { px: 1.1, ink: 'ink' }
+    'plum-red': { px: 1, ink: 'accent', fill: true },
+    // The plum's branches, the blossom at each branch's end, and its other blossoms, which only
+    // show drawn large enough to tell apart (`from`, in px per u: a phone's plan is smaller).
+    'plum-wood': { px: 1.1, ink: 'ink' }, 'blossom-end': { px: 0.8, ink: 'ink' }, blossom: { px: 0.7, ink: 'ink', from: 30 },   // the red plum blossom: work I led, as in the painting
+    dim: { px: 0.7, ink: 'soft' }, arrow: { px: 1.1, ink: 'ink' },
+    // The station: its rails, the sleepers under them, the platform's edge and its tactile line.
+    rail: { px: 1.2, ink: 'ink' }, sleeper: { px: 0.6, ink: 'faint' }, platform: { px: 1, ink: 'ink' }, tactile: { px: 1.4, ink: 'soft' },
+    'post-red': { px: 1, ink: 'accent', fill: true }   // the post box, red, as they are
 };
 
 /** How the drawing's words are set. Sizes are in px for a drawing at its usual size. */
@@ -24,7 +30,7 @@ export const LABEL = {
     margin: 6,                    // clean paper between a label and a wall
     edge: 30,                     // nearest a label comes to the screen's edge, if the sheet doesn't say
     // At a small scale a drawing keeps only its main words: below these scales (px per u), drop the rest.
-    keep: { notes: 46, other: 38 },
+    keep: { notes: 35, other: 32 },
     // Drawn large, the words are set larger, as on a bigger print: from this scale (a phone's is
     // below it, so a phone keeps the sizes above), up to this much.
     grow: { from: 60, most: 1.5 },

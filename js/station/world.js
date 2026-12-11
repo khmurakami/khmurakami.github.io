@@ -2,7 +2,7 @@
 // canopy, the poles that carry the wire, the level crossing, the nameboard, the little station
 // building, the house up the path; and the train, two cars of a plain local train. The track runs
 // along x, the platform is on its +z side, and the house stands back from it, up the path.
-import { P, Scene } from './ink.js?v=3f0e5adc63';
+import { P, Scene } from './ink.js?v=47a2b6c11d';
 
 /** Where things are. The house is up the path from the platform's west end; the crossing is down the line, west. */
 export const SITE = {
@@ -68,8 +68,57 @@ function town(S) {
     S.box(x - 2.1, x + 2.1, 2.3, 2.42, z - 9.5, z - 8.5, { fill: 'wash' });
     // a lamp by the street, and the station's sign beyond, on its post
     S.box(-46.1, -45.9, 0, 4.2, 27.6, 27.8, {}); S.box(-46.4, -45.6, 4.2, 4.45, 27.4, 28, { fill: 'glass' });
+    // the plum tree in the garden, inside the hedge by the gate, leaning over the path
+    plum(S, x + 3.8, z - 6.6);
     // its front door, facing the path
     S.poly([P(x - 1, 0, z - 5.01), P(x - 1, 2, z - 5.01), P(x + 1, 2, z - 5.01), P(x + 1, 0, z - 5.01)], { n: P(0, 0, -1), w: 1.1 });
+}
+
+/**
+ * The plum tree (ume), as it stands in the house's garden on the plan: a short trunk, and wood
+ * that grows in straight runs, turning at each joint, thinning as it goes, with blossoms along it,
+ * white, and a few red, as in the painting. A blossom is a dot, an inked ring with paper inside,
+ * its size its own at any distance.
+ */
+function plum(S, x, z) {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const blossom = (p, red) => {
+        const q = P(p.x + 0.001, p.y, p.z);
+        S.line(p, q, { size: 0.2, w: 8, min: 2.2, order: 0 });
+        S.line(p, q, { size: 0.13, w: 5.4, min: 1.2, stroke: red ? 'accent' : 'paper', order: 1 });
+    };
+    // The trunk: a stout foot, then a bend, as old plum trunks have.
+    S.box(x - 0.2, x + 0.2, 0, 0.9, z - 0.2, z + 0.2, {});
+    const knee = P(x + 0.35, 2.1, z - 0.15);
+    S.line(P(x, 0.9, z), knee, { w: 6 });
+    // Six limbs out from the bend, each four straight runs that turn at a joint and thin as they go,
+    // with twigs off them; the second limb leans out over the gate.
+    let reds = 0;
+    [0.2, 1.3, 2.3, 3.3, 4.3, 5.4].forEach((a, k) => {
+        let at = knee, dir = a, rise = 0.75, w = 3.6;
+        for (let run = 0; run < 4; run++) {
+            const len = 1.25 - run * 0.2 + rnd() * 0.35, out = len * (k === 1 ? 1.25 : 0.95);
+            const next = P(at.x + Math.cos(dir) * out, at.y + len * rise, at.z + Math.sin(dir) * out);
+            S.line(at, next, { w });
+            // A twig off the joint, a blossom at its tip.
+            if (run > 0) {
+                const td = dir + (rnd() < 0.5 ? 1 : -1) * (0.7 + rnd() * 0.5), tl = 0.45 + rnd() * 0.3;
+                const tip = P(at.x + Math.cos(td) * tl, at.y + tl * 0.6, at.z + Math.sin(td) * tl);
+                S.line(at, tip, { w: Math.max(0.8, w * 0.5) });
+                blossom(tip, false);
+            }
+            // Blossoms along the run; now and then a red one, as in the painting.
+            for (let b = 0; b < 3 + run; b++) {
+                const f = 0.25 + rnd() * 0.75, side = (rnd() - 0.5) * 0.4;
+                const red = run >= 2 && reds < 3 && rnd() < 0.12;
+                if (red) reds++;
+                blossom(P(at.x + (next.x - at.x) * f + side, at.y + (next.y - at.y) * f + 0.1, at.z + (next.z - at.z) * f - side), red);
+            }
+            at = next; dir += (rnd() - 0.5) * 1.0; rise *= 0.72; w *= 0.66;
+        }
+        blossom(at, false);
+    });
 }
 
 /** The nameboard on its two legs: returns its face, for the page to letter. */

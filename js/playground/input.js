@@ -1,9 +1,9 @@
 // The visitor's hands on the plan: hovering and the drafting crosshair, dragging and flinging
 // the paper, zooming with the wheel or a pinch, clicking a room, and the keys (arrows between
 // rooms, Enter in, Escape out, + and - to zoom). Part of plan.js, which hands over the house.
-import { focusBox, KEYWALK } from './draw.js?v=806c85cfa0';
+import { focusBox, KEYWALK } from './draw.js?v=1ed6c3a902';
 import { WORKS } from './works.js?v=628670fb8e';
-import { U, HOUSE } from './house.js?v=52cfbd8d5b';
+import { U, HOUSE } from './house.js?v=64cdf17e8e';
 
 /** The tour round the works: how long it stays at each (ms). */
 export const TOUR = { each: 2800 };
@@ -103,7 +103,7 @@ export function handsOn(h) {
         const at = cam.unproject(state.ptr.x, state.ptr.y), r = roomAt(state.ptr.x, state.ptr.y, at);
         state.snap = state.place === 'house' ? snapTo(state.ptr) : null;
         const info = [`ZONE ${zoneAt(state.ptr.x, state.ptr.y)} · X ${(at[0] * U).toFixed(2)}  Y ${(at[1] * U).toFixed(2)} M`];
-        if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : r.spot ? `${r.name.toUpperCase()} · 縁側 ON THE VERANDA` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
+        if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : r.spot ? `${r.name.toUpperCase()} · 縁側 ON THE VERANDA` : r.gate ? `${r.name.toUpperCase()} · 駅 OUT THE FRONT DOOR` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
         if (r && state.place === 'house') info.push(r.work ? 'CLICK TO VISIT' : 'CLICK TO LOOK');
         state.ptr.info = info;
         // In the house the room under the pointer pops up; in a room, others are only outlined.
@@ -204,6 +204,7 @@ export function handsOn(h) {
         if (!said || !r) return;
         said.textContent = r.tree ? `${r.name}: the plum tree in the garden, revision ${r.rev}. Enter to go to it.`
             : r.spot ? `${r.name}: on the veranda, revision ${r.rev}. Enter to go to it.`
+            : r.gate ? `${r.name}: out of the front door and down the path, revision ${r.rev}. Enter to go to it.`
             : r.work ? `${r.name}: ${r.mats} mats, revision ${r.rev}. Enter to go to it.`
             : `Room ${r.rev}: ${r.mats} mats, planned. Enter to look.`;
     }

@@ -13,19 +13,19 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=52cfbd8d5b';
-import { buildDrawing, plumBranches } from './geometry.js?v=83229123cd';
+import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=64cdf17e8e';
+import { buildDrawing, plumBranches } from './geometry.js?v=f83145f3ae';
 import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=806c85cfa0';
-import { palette, font } from './style.js?v=c6d42ebb8e';
-import { drawLabels } from './labels.js?v=6c05fbe47c';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=75d7c3a936';
-import { posesFor } from './poses.js?v=05a066a91f';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=1ed6c3a902';
+import { palette, font } from './style.js?v=7327d01272';
+import { drawLabels } from './labels.js?v=1ccf2099c2';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=274c9a12f0';
+import { posesFor } from './poses.js?v=67c122fce0';
 import { storiesFor } from './story.js?v=e9f62d13d8';
-import { handsOn } from './input.js?v=9bd2b15e03';
+import { handsOn } from './input.js?v=788c39e294';
 import { brushwork, drawBrush, BRUSH } from './brush.js?v=4b8e1a3007';
 import { drawPopup } from './popups.js?v=7af39add12';
-import { writeTitle, TITLE } from './title.js?v=2f5a3dfd5e';
+import { writeTitle, TITLE } from './title.js?v=bcf2588e41';
 import { cueList, cue, door, tap, play as foley } from './foley.js?v=d294de998f';
 import { WORKS } from './works.js?v=628670fb8e';
 import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=be462d8a49';

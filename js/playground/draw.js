@@ -1,9 +1,9 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=52cfbd8d5b';
-import { STYLE, ease, textUp, MONO } from './style.js?v=c6d42ebb8e';
-import { wallsOf } from './geometry.js?v=83229123cd';
+import { WALL_H, HOUSE } from './house.js?v=64cdf17e8e';
+import { STYLE, ease, textUp, MONO } from './style.js?v=7327d01272';
+import { wallsOf } from './geometry.js?v=f83145f3ae';
 import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=be462d8a49';
 
 /** Draw part of a path: the first fraction f of its length. */
@@ -48,6 +48,7 @@ export function drawPlan(g, cam, art, T, col, room, handover = null) {
         if (f <= 0) continue;
         if ((p.lay || p.slide) && v < 1.3) [q, a, f] = [settling(p, v), Math.min(1, v * 3), 1];
         const st = STYLE[p.kind];
+        if (st.from && cam.ppu * z < st.from) continue;   // a detail drawn only from this scale up (px per u)
         g.globalAlpha = (st.alpha ?? 1) * a * (p.room ? room(p.room) : room(null));
         g.strokeStyle = g.fillStyle = col[st.ink];
         g.lineWidth = st.world ? Math.min(st.world * cam.ppu * z, cam.near > 0.2 ? 3 : 1e9) : st.px * Math.min(1.8, Math.sqrt(z));

@@ -8,9 +8,9 @@
 // front door, where the house opens your eyes. A click on Skip, or a key, goes to the end of a shot.
 //
 //   ?shot=crane&t=0    one frame of one shot, held (for posters and checks)
-import { camera, draw, at2, P } from './ink.js?v=3f0e5adc63';
-import { boardFace } from './world.js?v=b33dfd4629';
-import * as SHOTS from './shots.js?v=65212b9c75';
+import { camera, draw, at2, P } from './ink.js?v=47a2b6c11d';
+import { boardFace } from './world.js?v=e608049cd8';
+import * as SHOTS from './shots.js?v=2724cfd300';
 import { STOPS, stopById, besides } from './line.js?v=31c1f06711';
 import { SOUND } from './sound.js?v=5d666d350e';
 

@@ -8,7 +8,7 @@
 // Later visits, reduced motion and any moment past the end leave the block exactly as written.
 
 import './today.js?v=a6276d9235';   // the date is in the block before it's written
-import { keyLit } from './style.js?v=c6d42ebb8e';
+import { keyLit } from './style.js?v=7327d01272';
 
 /** When, on the drawing's clock (seconds), and how long. */
 export const TITLE = {

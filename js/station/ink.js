@@ -124,7 +124,7 @@ export function draw(g, scenes, cam, colour, { weight = 1, far = 400 } = {}) {
     const layer = it => (it.ground ? 0 : it.top ? 2 : 1);
     out.sort((a, b) => layer(a.it) - layer(b.it) || b.depth - a.depth || (a.it.order || 0) - (b.it.order || 0));
     g.lineJoin = 'round'; g.lineCap = 'round';
-    for (const { it, pts, skip } of out) {
+    for (const { it, pts, skip, depth } of out) {
         if (skip) continue;
         g.beginPath();
         g.moveTo(pts[0][0], pts[0][1]);
@@ -136,7 +136,9 @@ export function draw(g, scenes, cam, colour, { weight = 1, far = 400 } = {}) {
             const fill = it.fill || 'paper';
             if (fill !== 'none') { g.fillStyle = colour(fill); g.fill(); }
         }
-        if (stroke && stroke !== 'none') { g.strokeStyle = colour(stroke); g.lineWidth = (it.w ?? 1) * weight; g.stroke(); }
+        // A dot with a `size` (in metres) is as big as that at its distance, between `min` and `w` px.
+        const lw = it.size ? Math.min(it.w ?? 9, Math.max(it.min ?? 1, (it.size * cam.F) / Math.max(depth, NEAR))) : it.w ?? 1;
+        if (stroke && stroke !== 'none') { g.strokeStyle = colour(stroke); g.lineWidth = lw * weight; g.stroke(); }
     }
     g.setLineDash([]);
 }
