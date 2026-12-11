@@ -12,7 +12,11 @@ import { camera, draw, at2, P } from './ink.js?v=47a2b6c11d';
 import { boardFace } from './world.js?v=ea72b09816';
 import * as SHOTS from './shots.js?v=a98d72c332';
 import { STOPS, stopById, besides } from './line.js?v=31c1f06711';
-import { SOUND } from './sound.js?v=5d666d350e';
+import { SOUND } from './sound.js?v=283d402d48';
+import { mountDial } from '../sound-dial.js?v=c39c64620f';
+
+// How loud the site is: the sound dial, under the small plan of the house in the corner.
+mountDial();
 
 const canvas = document.getElementById('film'), g = canvas.getContext('2d');
 const say = document.getElementById('say'), skipButton = document.getElementById('skip'), boardButton = document.getElementById('board');

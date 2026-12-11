@@ -2,9 +2,10 @@
 // the paper, zooming with the wheel or a pinch, clicking a room, turning the sound dial, and the
 // keys (arrows between rooms, Enter in, Escape out, + and - to zoom, M for sound off or on).
 // Part of plan.js, which hands over the house.
-import { focusBox, KEYWALK } from './draw.js?v=f1a59e6f90';
+import { focusBox, KEYWALK } from './draw.js?v=085521fcce';
+import { levelAt } from '../sound-dial.js?v=c39c64620f';
 import { WORKS } from './works.js?v=628670fb8e';
-import { U, HOUSE } from './house.js?v=963db3e4c2';
+import { U, HOUSE } from './house.js?v=14460c6a01';
 
 /** The tour round the works: how long it stays at each (ms). */
 export const TOUR = { each: 2800 };
@@ -30,8 +31,8 @@ export function handsOn(h) {
     const DL = HOUSE.dial, onDial = ([x, y]) => Math.hypot(x - DL.x, y - DL.y) < Math.max(DL.r * 1.6, 22 / (cam.ppu * cam.zoom.v));
     /** The level the dial is turned to with the pointer at (sx, sy): its angle round from the stop, on the screen (draw.js keeps the dial upright there); in the gap at its foot, the nearer end. */
     function dialAt(sx, sy) {
-        const [cx, cy] = cam.project(DL.x, DL.y), a = Math.atan2(sx - cx, cy - sy), k = (a / Math.PI + 0.75) / 1.5;
-        return k < 0 || k > 1 ? (level() > 0.5 ? 1 : 0) : Math.round(k * 20) / 20;
+        const [cx, cy] = cam.project(DL.x, DL.y);
+        return levelAt(Math.atan2(sx - cx, cy - sy), level());
     }
 
     /** Back to the plan as it first lay: out of any room, the paper unpanned and unzoomed. */

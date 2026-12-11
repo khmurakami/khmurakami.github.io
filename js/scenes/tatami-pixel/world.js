@@ -1,9 +1,9 @@
 // The wind you make, the light you carry, and turning the season.
 
-import { bake } from './bake.js?v=82d61786d2';
+import { bake } from './bake.js?v=28aa0a9ca1';
 import { Pixel, R, Stage, TAU, clamp, lerp, rng } from './base.js?v=06a0a4453c';
-import { px } from './frame.js?v=82d61786d2';
-import { cat } from './objects.js?v=82d61786d2';
+import { px } from './frame.js?v=28aa0a9ca1';
+import { cat } from './objects.js?v=28aa0a9ca1';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
 
 // ── The wind you make ────────────────────────────────────────────────

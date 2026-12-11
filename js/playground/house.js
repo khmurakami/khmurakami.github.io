@@ -102,6 +102,12 @@ export const HOUSE = {
         { kind: 'stone', x: 2.2, y: 6.9, r: 0.28 }, { kind: 'stone', x: 3.1, y: 7.35, r: 0.24 }, { kind: 'stone', x: 4.0, y: 7.1, r: 0.3 },
         { kind: 'stone', x: 4.9, y: 7.55, r: 0.22 }, { kind: 'tree', x: 8.6, y: 7.4, r: 0.9 }, { kind: 'lantern', x: 7.3, y: 6.95, r: 0.22 },
         { kind: 'tree', x: 0.7, y: 7.6, r: 0.6 },
+        // The shishi-odoshi below the stepping stones: a bamboo on a pivot, filled by a pipe (kakehi)
+        // until it tips and spills into its stone basin, then swings back and knocks on its stone
+        // (heard: ambience.js; seen tipping: draw.js, drawShishi). From its pivot: the bamboo's two
+        // ends, the stone its end knocks on (radius), the basin [dx, dy, radius], and the pipe's run from
+        // its bamboo post to over the mouth; `r`, how far it all reaches.
+        { kind: 'shishi', x: 3.6, y: 8.05, r: 0.9, tail: 0.45, mouth: 0.37, knock: 0.08, basin: [0.62, 0.1, 0.21], pipe: [[0.76, -0.36], [0.4, -0.05]] },
         // The plum tree (ume) is a work: my research, growing. You see it from the veranda,
         // sitting between two of its posts: `view` is the middle of that opening, at the veranda's edge.
         { kind: 'plum', id: 'research', name: 'Research', work: 'research', rev: 'B', x: 6.1, y: 7.45, r: 0.82, view: { x: 6.25, y: 6 } }

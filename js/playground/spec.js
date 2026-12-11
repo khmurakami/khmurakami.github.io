@@ -14,6 +14,7 @@
 // resume, plainly, with the same words as the PDF (never a phone number: that's only on the PDF).
 import { resumeHead, resumeSections, overview, esc } from '../resume.js?v=63a2d15573';
 import { loadRecord } from '../record.js?v=0c10b60b89';
+import { play as foley } from './foley.js?v=69e2fa1a5c';
 
 const body = document.body, plan = document.getElementById('sheet-1'), under = document.getElementById('sheet-2');
 const spec = document.getElementById('specification'), card = document.getElementById('ov');
@@ -221,6 +222,8 @@ function turn(to, { instant = false, then } = {}) {
     clearTimeout(timer);
     const mine = ++turns;
     const quick = instant || calm.matches;
+    // The sheet heard sliding over the table (foley.js); put straight there, as on arriving at #overview, it isn't.
+    if (!instant) foley('leaf', quick ? 0.25 : TURN / 1000);
     if (to === 2) {
         under.hidden = false;
         body.dataset.sheet = '2';

@@ -12,7 +12,7 @@
 
 import { add, face } from './tiles.js?v=3443562524';
 import { plush, mood } from './pets.js?v=17aa29d8b1';
-import * as sound from './sound.js?v=21bddaf891';
+import * as sound from './sound.js?v=1c4773cfeb';
 import { RUNS, blossoms as bloomsOf } from '../plum.js?v=be462d8a49';
 
 const CANCEL = Symbol('cancel');

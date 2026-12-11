@@ -6,8 +6,8 @@
 // cut-out by name, `pop` in house.js.
 
 import { TRAIN, panes } from '../train.js?v=c7043a730d';
-import { HOUSE } from './house.js?v=963db3e4c2';
-import { trainOnPlan } from './geometry.js?v=b23209b225';
+import { HOUSE } from './house.js?v=14460c6a01';
+import { trainOnPlan } from './geometry.js?v=83a040303f';
 
 const ok = (...qs) => qs.every(Boolean);
 const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));

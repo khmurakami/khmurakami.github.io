@@ -3,7 +3,7 @@
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
 import { TRAIN } from '../train.js?v=c7043a730d';
-import { HOUSE, U, matsOf, gateWorks } from './house.js?v=963db3e4c2';
+import { HOUSE, U, matsOf, gateWorks } from './house.js?v=14460c6a01';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -142,12 +142,21 @@ export function buildDrawing() {
         }
     }));
 
-    // The garden: stepping stones, a stone lantern, trees.
+    // The garden: stepping stones, a stone lantern, trees, the water clacker (its bamboo is drawn as it tips: draw.js).
     HOUSE.garden.forEach((g, i) => {
         const t = 1.35 + i * 0.06;
         if (g.kind === 'stone') loop(circle(g.x, g.y, g.r, 16, 0.18, i), 'garden', t, 0.2);
         if (g.kind === 'lantern') { loop(rect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2), 'garden', t, 0.15); path([[g.x - g.r, g.y - g.r], [g.x + g.r, g.y + g.r]], 'garden-fine', t + 0.1, 0.1); path([[g.x + g.r, g.y - g.r], [g.x - g.r, g.y + g.r]], 'garden-fine', t + 0.15, 0.1); }
         if (g.kind === 'tree') { loop(circle(g.x, g.y, g.r, 44, 0.12, i), 'garden', t, 0.5); loop(circle(g.x, g.y, g.r * 0.55, 30, 0.2, i + 3), 'garden-fine', t + 0.2, 0.3); }
+        if (g.kind === 'shishi') {
+            const [bx, by, br] = g.basin, P = ([dx, dy], oy = 0) => [g.x + dx, g.y + dy + oy];
+            loop(circle(g.x + bx, g.y + by, br, 20, 0.15, i), 'garden', t, 0.2);                          // the basin's stone
+            loop(circle(g.x + bx, g.y + by, br * 0.55, 16, 0.05, i + 1), 'garden-fine', t + 0.1, 0.15);   // the water in it
+            loop(circle(g.x - g.tail, g.y, g.knock, 10, 0.15, i + 2), 'garden', t + 0.12, 0.1);            // the stone it knocks on
+            for (const s of [-1, 1]) loop(rect(g.x - 0.035, g.y + s * 0.1 - 0.03, 0.07, 0.06), 'garden', t + 0.15, 0.05);   // the pivot's posts
+            loop(circle(...P(g.pipe[0]), 0.055, 10, 0.05, i + 3), 'garden', t + 0.18, 0.05);             // the pipe's bamboo post
+            for (const oy of [-0.025, 0.025]) path(g.pipe.map(p => P(p, oy)), 'garden', t + 0.2, 0.2);   // the pipe that fills it
+        }
         if (g.kind === 'plum') plumTree(g, t, { room: g.id }).forEach(p => (p.closed ? loop : path)(p.pts, p.kind, p.t, p.d, p.more));
     });
 

@@ -13,21 +13,22 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=963db3e4c2';
-import { buildDrawing, plumBranches } from './geometry.js?v=b23209b225';
+import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=14460c6a01';
+import { buildDrawing, plumBranches } from './geometry.js?v=83a040303f';
 import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
-import { drawPlan, drawSun, drawCompass, drawDial, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=f1a59e6f90';
+import { drawPlan, drawSun, drawCompass, drawDial, drawShishi, SHISHI, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=085521fcce';
 import { palette, font } from './style.js?v=f41f4be3a1';
 import { drawLabels } from './labels.js?v=a08c881dc3';
 import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=0bed2d30a1';
-import { posesFor } from './poses.js?v=433f3b5076';
+import { posesFor } from './poses.js?v=77f5aab9c4';
 import { storiesFor } from './story.js?v=1430acb39f';
-import { handsOn } from './input.js?v=c6c43efe93';
+import { handsOn } from './input.js?v=3a820bcb68';
 import { brushwork, drawBrush, BRUSH } from './brush.js?v=4b8e1a3007';
-import { drawPopup, risesOf } from './popups.js?v=7737789037';
+import { drawPopup, risesOf } from './popups.js?v=24fa24548d';
 import { writeTitle, TITLE } from './title.js?v=9545fa7fd1';
-import { cueList, cue, door, tap, play as foley, soundLevel, setSoundLevel } from './foley.js?v=9ce03ea828';
-import { startAmbience } from './ambience.js?v=5e5b78f1c4';
+import { cueList, cue, door, tap, play as foley } from './foley.js?v=69e2fa1a5c';
+import { soundLevel, setSoundLevel, toggleSound as toggleLevel, onSoundLevel } from '../sound-level.js?v=9249fddfb8';
+import { startAmbience } from './ambience.js?v=04ccc764f6';
 import { WORKS } from './works.js?v=628670fb8e';
 import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=be462d8a49';
 import { loadRecord } from '../record.js?v=0c10b60b89';
@@ -60,7 +61,7 @@ const roomById = id => rooms.find(r => r.id === id);
 const state = {
     place: 'house', active: null, hot: null, popped: null, story: null, labelTargets: [],
     view: { x: 5, y: 3.4, zoom: 1 }, home: { x: 0, y: 0, zoom: 1 }, middle: { cx: 0.5, cy: 0.5 },
-    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null, spunAt: null, walk: null, bumpAt: null, dial: null, dialFocus: false
+    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null, spunAt: null, walk: null, bumpAt: null, dial: null, dialFocus: false, shishiAt: null
 };
 let col = palette();
 const hotK = new Spring(0, 160, 22), dim = new Spring(0, 50, 14);
@@ -303,7 +304,8 @@ function frame(now) {
     const drifting = state.drift && (now - state.drift.at) / 1000 < DRIFT.fly + DRIFT.rest;
     const spinning = state.spunAt !== null && (now - state.spunAt) / 1000 < RECENTRE.done;
     const walking = (state.walk && (now - state.walk.at) / 1000 < KEYWALK.steps + KEYWALK.fade) || (state.bumpAt && (now - state.bumpAt) / 1000 < KEYWALK.bump);
-    raf = moving || T - LATER < ENTRANCE || state.story || drifting || spinning || walking ? requestAnimationFrame(frame) : 0;
+    const knocking = state.shishiAt !== null && (now - state.shishiAt) / 1000 < SHISHI.done;
+    raf = moving || T - LATER < ENTRANCE || state.story || drifting || spinning || walking || knocking ? requestAnimationFrame(frame) : 0;
 }
 
 /**
@@ -356,6 +358,7 @@ function render(clock) {
     drawPlan(g, cam, art, T, col, presence, brush && { done: clock >= brush.end });
     state.labelTargets = drawLabels(g, cam, art, T, col, presence);
     drawBrush(g, cam, brush, clock, col);
+    drawShishi(g, cam, col, fade * presence(null), state.shishiAt === null ? null : (performance.now() - state.shishiAt) / 1000);
     const spun = state.spunAt === null ? null : (performance.now() - state.spunAt) / 1000;
     if (spun !== null && spun < RECENTRE.done) drawRipple(g, cam, spun, col);
     drawCompass(g, cam, sun, col, fade * (1 - dim.v), spun);
@@ -390,28 +393,25 @@ const how = document.getElementById('how');
 if (how && matchMedia('(pointer: coarse)').matches) how.textContent = 'Tap · hold · pinch';
 
 // ── Sound ───────────────────────────────────────────────────────────────
-// How loud the house is: the sound dial beside the compass (draw.js, drawDial) turns it, by a drag
-// round it, a press (off, or back on), or the keyboard on its slider (index.html, #sound-dial).
+// How loud the site is (sound-level.js): the sound dial beside the compass (draw.js, drawDial)
+// turns it, by a drag round it, a press (off, or back on), or the keyboard on its slider
+// (index.html, #sound-dial). Turned in another tab, or on a work's page, its needle swings here too.
 const dialEl = document.getElementById('sound-dial');
-let lastLevel = soundLevel() || 0.7;
 function showLevel() {
     const v = soundLevel(), n = Math.round(v * 10);
     if (!dialEl) return;
     dialEl.setAttribute('aria-valuenow', String(n));
     dialEl.setAttribute('aria-valuetext', n ? `${n} of 10` : 'off');
 }
-/** Sets how loud the house is (0 off to 1), and swings the needle there; a tick is heard as it passes each mark. */
+onSoundLevel(v => { soundK.to = v; showLevel(); wake(); });
+/** Sets how loud it is (0 off to 1); a tick is heard as the needle passes each mark. */
 function setLevel(v) {
-    v = Math.max(0, Math.min(1, v));
     const was = soundLevel();
-    if (v === was) return;
     setSoundLevel(v);
-    if (v > 0) lastLevel = v;
-    soundK.to = v; showLevel(); wake();
-    if (v > 0 && Math.round(v * 10) !== Math.round(was * 10)) foley('crease');
+    if (soundLevel() > 0 && Math.round(soundLevel() * 10) !== Math.round(was * 10)) foley('crease');
 }
 /** Sound off, or back on as loud as it was. */
-function toggleSound() { setLevel(soundLevel() > 0 ? 0 : lastLevel); }
+function toggleSound() { const was = soundLevel(); toggleLevel(); if (!was && soundLevel() > 0) foley('crease'); }
 if (dialEl) {
     showLevel();
     dialEl.addEventListener('keydown', e => {
@@ -427,9 +427,11 @@ if (dialEl) {
     dialEl.addEventListener('blur', () => { state.dialFocus = false; wake(); });
 }
 startAmbience();
+// The water clacker in the garden tips as it's heard knocking (ambience.js): drawn tipping (draw.js), unless motion is unwelcome.
+addEventListener('shishi', () => { if (calm.matches || document.hidden) return; state.shishiAt = performance.now(); wake(); });
 
 // For checks and the console.
-window.Playground = { tour: () => tour(), drift: (s = 0) => { state.drift = { at: performance.now() - s * 1000, from: plumBranches(plum)[0].end, seed: 1 }; wake(); }, visit, leaveRoom, stepIn, pop, skip: skipStory, cues: CUES, sound: v => (v === undefined ? soundLevel() : setLevel(v)), get state() { return { place: state.place, active: state.active, hot: state.hot, popped: state.popped, story: state.story && state.story.way }; },
+window.Playground = { tour: () => tour(), drift: (s = 0) => { state.drift = { at: performance.now() - s * 1000, from: plumBranches(plum)[0].end, seed: 1 }; wake(); }, visit, leaveRoom, stepIn, pop, skip: skipStory, cues: CUES, sound: v => (v === undefined ? soundLevel() : setLevel(v)), shishi: (s = 0) => { state.shishiAt = performance.now() - s * 1000; wake(); }, get state() { return { place: state.place, active: state.active, hot: state.hot, popped: state.popped, story: state.story && state.story.way }; },
     get pose() { return { ...now(), base: cam.base, C: cam.C }; },
     get tree() { return state.treeAt && { a: [state.treeAt.a[0] / cam.w, state.treeAt.a[1] / cam.h], b: [state.treeAt.b[0] / cam.w, state.treeAt.b[1] / cam.h], w: cam.w, h: cam.h }; } };
 

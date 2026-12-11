@@ -52,12 +52,27 @@
             return true;
         },
 
-        set(on) {
-            this.on = on;
-            if (on && !this.start()) return;
+        // How loud: the site's one level (js/sound-level.js), set with the sound dial under the small
+        // plan in the corner: kept under 'house-sound', and told on window as a 'sound' event. The
+        // room's sound is made for the normal level, 0.7; at 0 it's off.
+        level() {
+            try { const v = localStorage.getItem('house-sound'); if (v !== null && v !== '' && !isNaN(+v)) return Math.max(0, Math.min(1, +v)); } catch (e) { /* fine: the normal level */ }
+            return 0.7;
+        },
+        last: 0.7,
+        /** Hears the level: louder, quieter, off. Started only from a click, tap or key (browsers ask that). */
+        hear(v, gesture) {
+            this.on = v > 0; if (v > 0) this.last = v;
+            if (this.on && gesture && !this.start()) return;
             if (!this.ac) return;
-            if (on) this.ac.resume();
-            this.master.gain.setTargetAtTime(on ? 1 : 0, this.ac.currentTime, 0.4);
+            if (this.on) this.ac.resume();
+            this.master.gain.setTargetAtTime(v / 0.7, this.ac.currentTime, 0.4);
+        },
+        /** Sound on (as loud as it last was) or off, for the whole site: the radio turned on, say. */
+        set(on) {
+            const v = on ? (this.level() || this.last) : 0;
+            try { localStorage.setItem('house-sound', String(v)); } catch (e) { /* fine: just not kept */ }
+            window.dispatchEvent(new CustomEvent('sound', { detail: v }));
         },
 
         tick(w) {
@@ -249,15 +264,13 @@
 
     // ── The page around the canvas ───────────────────────────────────────
 
-    const soundBtn = document.getElementById('sound');
-    if (soundBtn) {
-        soundBtn.addEventListener('click', () => {
-            const on = !Sound.on;
-            Sound.set(on);
-            soundBtn.textContent = on ? 'sound on' : 'sound off';
-            soundBtn.setAttribute('aria-pressed', String(on));
-        });
-    }
+    // The sound: on from the first click, tap or key, as loud as the site's sound dial says; the dial
+    // (js/sound-dial.js, under the small plan in the corner), another tab, or the radio turns it.
+    Sound.on = Sound.level() > 0;
+    const wakeSound = () => { if (!Sound.ac || Sound.ac.state !== 'running') Sound.hear(Sound.level(), true); };
+    addEventListener('pointerdown', wakeSound, true); addEventListener('keydown', wakeSound, true);
+    addEventListener('sound', e => Sound.hear(e.detail, true));
+    addEventListener('storage', e => { if (e.key === 'house-sound') Sound.hear(Sound.level(), false); });
     document.addEventListener('visibilitychange', () => {
         if (!Sound.ac) return;
         if (document.hidden) Sound.ac.suspend(); else if (Sound.on) Sound.ac.resume();

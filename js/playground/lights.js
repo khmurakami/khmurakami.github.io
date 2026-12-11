@@ -9,6 +9,8 @@
 // a moment. Like a Japanese wall switch, its little pilot lamp glows when the lights are off, so
 // it can be found in the dark. With reduced motion, it changes without the flicker.
 
+import { loudness } from '../sound-level.js?v=9249fddfb8';
+
 const KEY = 'lights';
 const root = document.documentElement;
 const night = matchMedia('(prefers-color-scheme: dark)');
@@ -46,16 +48,11 @@ function snap(a, at, freq, len, gain) {
 function tone(a, at, freq, len, gain, type = 'sine', to = freq) {
     const o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, at); o.frequency.exponentialRampToValueAtTime(to, at + len);
-    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
     o.connect(g).connect(a.destination); o.start(at); o.stop(at + len + 0.02);
 }
-/** How loud the house is, as its sound dial is set (foley.js keeps it): 0 is off, and the switch is silent too. */
-function loud() {
-    try { const v = localStorage.getItem('house-sound'); if (v !== null && v !== '' && !Number.isNaN(Number(v))) return Math.max(0, Math.min(1, Number(v))); } catch { /* fine: the default */ }
-    return 0.7;
-}
 function click(on) {
-    const v = PLAY.volume * loud(); if (!v) return;
+    const v = PLAY.volume * loudness(); if (!v) return;   // as loud as the sound dial says (sound-level.js): off, silent
     const a = audio(); if (!a) return;
     const t = a.currentTime + 0.01;
     // The rocker: a snap, and the thump of the plate under the finger (a little higher going on).

@@ -1,7 +1,7 @@
 // Interaction rings sit on exposed pixels of the artwork, in screen coordinates.
 import { R, Stage } from './base.js?v=06a0a4453c';
 import { A, S } from './state.js?v=1d5f1ef3fb';
-import { alphaOf, pick } from './things.js?v=82d61786d2';
+import { alphaOf, pick } from './things.js?v=28aa0a9ca1';
 
 let visible = true;
 try { visible = localStorage.getItem('room-markers') !== 'off'; } catch { /* Storage is optional. */ }

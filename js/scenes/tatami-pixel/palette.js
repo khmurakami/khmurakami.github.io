@@ -1,7 +1,7 @@
 // Palettes: one colour ramp per material, and how each season repaints them.
 
 import { Ramp } from './base.js?v=06a0a4453c';
-import { px } from './frame.js?v=82d61786d2';
+import { px } from './frame.js?v=28aa0a9ca1';
 import { S } from './state.js?v=1d5f1ef3fb';
 
 // ── Palettes: one ramp per material, dark to light ────────────────────

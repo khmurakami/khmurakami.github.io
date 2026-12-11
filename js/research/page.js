@@ -4,6 +4,15 @@
 import { ME, shown, shortList } from '../record.js?v=0c10b60b89';
 import { layout } from './branch.js?v=3feb80aa7c';
 import { paint } from './paint.js?v=dfd5a93c70';
+import { mountDial } from '../sound-dial.js?v=c39c64620f';
+import { startAmbience } from '../playground/ambience.js?v=04ccc764f6';
+import { play as foley } from '../playground/foley.js?v=69e2fa1a5c';
+
+// How loud the site is: the sound dial, under the small plan of the house in the corner.
+mountDial();
+// The garden's own sound, as the house has it (ambience.js): here you're at the plum, where the wind
+// is in the branches. A blossom touched stirs; a paper's card opens like a slip of paper, and is put down.
+startAmbience({ plum: true });
 
 const svg = document.getElementById('branch'), caption = document.getElementById('caption'), list = document.getElementById('papers');
 const legend = caption.innerHTML;
@@ -15,7 +24,10 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const roleText = b => (b.role === 'first author' || b.role === 'first inventor' ? b.role : '');
 
 /** The caption under the painting: the blossom pointed at, or the legend. */
+let pointed = null;
 function show(b) {
+    if (b && b !== pointed) foley('petal');
+    pointed = b;
     if (!b) { caption.innerHTML = legend; return; }
     const it = b.item, where = it.number ? `${it.number}, patent ${it.status}` : `${it.venue}, ${it.year}`;
     caption.replaceChildren(el('strong', it.title), el('span', ` · ${where}`), ...(roleText(b) ? [el('span', ` · ${roleText(b)}`, 'led')] : []), el('span', ' · pick it to open', 'hint'));
@@ -44,6 +56,7 @@ function pick(b, at) {
     tag.hidden = false;
     place(at);
     tag.classList.remove('open'); void tag.offsetWidth; tag.classList.add('open');
+    foley('paper');
     read.focus({ preventScroll: true });
 }
 /** Beside the blossom: to its right if there's room, else its left; under it on a narrow screen. */
@@ -70,6 +83,7 @@ function place(at) {
 }
 function closeTag() {
     if (!picked) return;
+    foley('settle');
     const at = picked.el;
     at.classList.remove('picked');
     picked = null; tag.hidden = true; tag.classList.remove('open');

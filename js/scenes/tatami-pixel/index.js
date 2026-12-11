@@ -14,19 +14,23 @@
  * tilt), near things shifting more than far ones.
  */
 
-import { bake, lanternLit } from './bake.js?v=82d61786d2';
+import { bake, lanternLit } from './bake.js?v=28aa0a9ca1';
 import { R, Stage, chime, clamp } from './base.js?v=06a0a4453c';
-import { frame } from './frame.js?v=82d61786d2';
-import { RT, nap } from './night.js?v=82d61786d2';
+import { frame } from './frame.js?v=28aa0a9ca1';
+import { RT, nap } from './night.js?v=28aa0a9ca1';
 import { A, S } from './state.js?v=1d5f1ef3fb';
-import { FINGER, activate, labelOf, phoneish, targetAt } from './things.js?v=82d61786d2';
+import { FINGER, activate, labelOf, phoneish, targetAt } from './things.js?v=28aa0a9ca1';
 import { aim, stepView, view } from './view.js?v=da535f88a3';
-import { changeSeason, glow, gust, gustAt } from './world.js?v=82d61786d2';
-import './palette.js?v=82d61786d2';
+import { changeSeason, glow, gust, gustAt } from './world.js?v=28aa0a9ca1';
+import './palette.js?v=28aa0a9ca1';
 import './camera.js?v=0e02d3a832';
-import './objects.js?v=82d61786d2';
-import './draw.js?v=82d61786d2';
-import './motion.js?v=82d61786d2';
+import './objects.js?v=28aa0a9ca1';
+import './draw.js?v=28aa0a9ca1';
+import './motion.js?v=28aa0a9ca1';
+import { mountDial } from '../../sound-dial.js?v=c39c64620f';
+
+// How loud the site is: the sound dial, under the small plan of the house in the corner.
+mountDial();
 
 // For checks (scripts and the console): where each thing is on screen, and what state it is in.
 window.TatamiPixel = {

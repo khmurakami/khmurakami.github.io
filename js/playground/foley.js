@@ -10,35 +10,28 @@
 // the entrance's cues (plan.js calls `cue` every frame with the drawing's clock) are heard if
 // that gesture comes while it's still drawing; later, a room's paper and its sliding door are.
 
+import { soundLevel, loudness, onSoundLevel } from '../sound-level.js?v=9249fddfb8';
+export { soundLevel, setSoundLevel, toggleSound } from '../sound-level.js?v=9249fddfb8';
+
 const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
 let ac = null, out = null, last = null, doorTap = 0;
 
-// How loud the house is, all of it (foley and the garden's sound, ambience.js), as the sound dial
-// on the plan sets it: 0 (off) to 1. The visitor's choice is kept in this browser.
-const KEY = 'house-sound';
-let level = 0.7;
-try { const v = localStorage.getItem(KEY); if (v !== null && v !== '' && !Number.isNaN(Number(v))) level = Math.max(0, Math.min(1, Number(v))); } catch { /* fine: the default */ }
-/** How loud the house is now, 0 (off) to 1. */
-export const soundLevel = () => level;
-/** Sets how loud the house is, and keeps it; everything listening hears of it ('sound', on window). */
-export function setSoundLevel(v) {
-    level = Math.max(0, Math.min(1, v));
-    if (out) out.gain.setTargetAtTime(FOLEY.volume * level, ac.currentTime, 0.06);
-    try { localStorage.setItem(KEY, String(Math.round(level * 100) / 100)); } catch { /* fine: just not kept */ }
-    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('sound', { detail: level }));
-}
+// How loud the house is, all of it (foley and the garden's sound, ambience.js): the site's one
+// level (sound-level.js), as the sound dial on the plan, or on any work's page, sets it.
+onSoundLevel(v => { if (out) out.gain.setTargetAtTime(FOLEY.volume * loudness(v), ac.currentTime, 0.06); });
 
 /** How loud, overall and each sound. */
 export const FOLEY = {
     step: 0.5, bump: 0.6, volume: 0.5, brush: 0.5, pen: 0.16, paper: 0.35, slide: 0.3, clack: 0.4, seal: 0.6,
-    crease: 0.28, tile: 0.34, origami: 0.3, suzu: 0.07, rustle: 0.2, uguisu: 0.09, pantograph: 0.3, settle: 0.22, breeze: 0.26
+    crease: 0.28, tile: 0.34, origami: 0.3, suzu: 0.07, rustle: 0.2, uguisu: 0.09, pantograph: 0.3, settle: 0.22, breeze: 0.26,
+    leaf: 0.3, petal: 0.05
 };
 /** The least time between two of a sound (ms): a bird that sang a moment ago doesn't sing again yet. */
-export const RESTS = { uguisu: 45000, breeze: 4000 };
+export const RESTS = { uguisu: 45000, breeze: 4000, petal: 160 };
 
 function wake() {
     if (!AC) return;
-    if (!ac) { ac = new AC(); out = ac.createGain(); out.gain.value = FOLEY.volume * level; out.connect(ac.destination); }
+    if (!ac) { ac = new AC(); out = ac.createGain(); out.gain.value = FOLEY.volume * loudness(); out.connect(ac.destination); }
     if (ac.state === 'suspended') ac.resume();
 }
 if (typeof window !== 'undefined') {
@@ -47,7 +40,7 @@ if (typeof window !== 'undefined') {
     const again = () => { if (!ac || ac.state !== 'running') wake(); };
     addEventListener('pointerdown', again, true); addEventListener('keydown', again, true);
 }
-const ready = () => ac && ac.state === 'running' && level > 0;
+const ready = () => ac && ac.state === 'running' && soundLevel() > 0;
 /** The house's sound, once the visitor has let the page make it and while it isn't turned off: its context and where to send it. */
 export const audio = () => (ready() ? { ac, out } : null);
 
@@ -59,12 +52,12 @@ export const noise = (a, len) => {
     const s = a.createBufferSource(); s.buffer = buf; return s;
 };
 export const filter = (a, type, f, q = 0.7) => { const b = a.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
-export const env = (a, at, pts) => { const g = a.createGain(); g.gain.setValueAtTime(0.0001, at); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, at + t); return g; };
+export const env = (a, at, pts) => { const g = a.createGain(); g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, at); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, at + t); return g; };
 /** A struck tone of `f` Hz ringing away over `d` s, as metal and resin ring: straight up, then dying away exponentially. */
 export const ring = (a, to, at, f, d, v, type = 'sine') => {
     const o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+    g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
     o.connect(g).connect(to); o.start(at); o.stop(at + d + 0.02);
 };
 /** A whistled note: its pitch through `pitch` ([s, Hz]…) and its loudness through `loud` ([s, gain]…). */
@@ -72,7 +65,7 @@ export const whistle = (a, to, at, pitch, loud) => {
     const o = a.createOscillator(), g = a.createGain(), len = loud[loud.length - 1][0];
     o.type = 'sine'; o.frequency.setValueAtTime(pitch[0][1], at);
     for (const [t, f] of pitch.slice(1)) o.frequency.linearRampToValueAtTime(f, at + t);
-    g.gain.setValueAtTime(0.0001, at); for (const [t, v] of loud) g.gain.linearRampToValueAtTime(Math.max(v, 0.0001), at + t);
+    g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, at); for (const [t, v] of loud) g.gain.linearRampToValueAtTime(Math.max(v, 0.0001), at + t);
     o.connect(g).connect(to); o.start(at); o.stop(at + len + 0.02);
 };
 
@@ -224,6 +217,27 @@ export const SOUNDS = {
         p.connect(low).connect(env(a, at + 0.2, [[0.003, v], [0.03, 0.0001]])).connect(to); p.start(at + 0.2);
     },
     /** A breath of wind through the garden as a petal lets go: a low, soft swell, and the blossom stirring in it. */
+    /**
+     * The whole sheet slid aside across the table, or back over: lifted with a little crackle, a long
+     * airy hush of paper over paper (rising as it gets going, falling as it slows), and laid down
+     * with a soft pat of air. `len` is how long it slides (s).
+     */
+    leaf(a, to, at, len = 0.8) {
+        const v = FOLEY.leaf, s = noise(a, len + 0.1), bp = filter(a, 'bandpass', 1400, 0.5), lp = filter(a, 'lowpass', 5200);
+        bp.frequency.setValueAtTime(900, at); bp.frequency.linearRampToValueAtTime(2300, at + len * 0.35); bp.frequency.linearRampToValueAtTime(1000, at + len);
+        s.connect(bp).connect(lp).connect(env(a, at, [[len * 0.25, v * 0.5], [len * 0.7, v * 0.35], [len, 0.0001]])).connect(to); s.start(at); s.stop(at + len + 0.1);
+        for (let k = 0; k < 3; k++) {
+            const t = at + k * 0.035 + Math.random() * 0.02, c = noise(a, 0.02), bc = filter(a, 'bandpass', 2800 + Math.random() * 2400, 1.5);
+            c.connect(bc).connect(env(a, t, [[0.002, v * (0.35 + Math.random() * 0.3)], [0.018, 0.0001]])).connect(to); c.start(t);
+        }
+        const p = noise(a, 0.09), plp = filter(a, 'lowpass', 520);
+        p.connect(plp).connect(env(a, at + len, [[0.008, v * 0.9], [0.08, 0.0001]])).connect(to); p.start(at + len);
+    },
+    /** A blossom touched on the research page's branch: the smallest whisper of air, a petal stirring. */
+    petal(a, to, at) {
+        const s = noise(a, 0.26), hp = filter(a, 'highpass', 2600), bp = filter(a, 'bandpass', 5600 + Math.random() * 1400, 0.7);
+        s.connect(hp).connect(bp).connect(env(a, at, [[0.04, FOLEY.petal], [0.24, 0.0001]])).connect(to); s.start(at);
+    },
     breeze(a, to, at, len = 2.6) {
         const v = FOLEY.breeze, s = noise(a, len), bp = filter(a, 'bandpass', 380, 0.5);
         bp.frequency.setValueAtTime(300, at); bp.frequency.linearRampToValueAtTime(620, at + len * 0.45); bp.frequency.linearRampToValueAtTime(340, at + len);

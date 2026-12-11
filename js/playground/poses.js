@@ -1,8 +1,8 @@
 // Where the camera stands, for each place in the house: over the whole plan, over a room,
 // before a door (standing or sitting), high on the way there, by the plum tree, on the veranda;
 // and the way you walk to a door. The house and the camera are handed in; nothing is drawn here.
-import { HOUSE, WALL_H } from './house.js?v=963db3e4c2';
-import { doorOf as doorAt } from './geometry.js?v=b23209b225';
+import { HOUSE, WALL_H } from './house.js?v=14460c6a01';
+import { doorOf as doorAt } from './geometry.js?v=83a040303f';
 import { FAR } from './camera.js?v=61b0026945';
 
 /**

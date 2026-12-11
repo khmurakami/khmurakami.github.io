@@ -1,7 +1,10 @@
 // The station's sounds, made live in Web Audio, never recordings: the crossing's bell (kan kan),
 // the train's rumble coming on, the brakes letting out their breath, the door chime and the doors
 // sliding, the joints of the rails going by under the car. Quiet, under the picture. Nothing
-// sounds until the visitor's first click, tap or key.
+// sounds until the visitor's first click, tap or key, and all of it is as loud as the site's sound
+// dial says (sound-level.js; the dial is under the small plan in the corner).
+
+import { loudness, soundLevel, onSoundLevel } from '../sound-level.js?v=9249fddfb8';
 
 const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
 let ac = null, out = null;
@@ -9,14 +12,15 @@ const LOUD = { volume: 0.45, bell: 0.16, rumble: 0.5, hiss: 0.22, chime: 0.18, d
 
 function wake() {
     if (!AC) return;
-    if (!ac) { ac = new AC(); out = ac.createGain(); out.gain.value = LOUD.volume; out.connect(ac.destination); }
+    if (!ac) { ac = new AC(); out = ac.createGain(); out.gain.value = LOUD.volume * loudness(); out.connect(ac.destination); }
     if (ac.state === 'suspended') ac.resume();
 }
 if (typeof window !== 'undefined') {
     const again = () => { if (!ac || ac.state !== 'running') wake(); };
     addEventListener('pointerdown', again, true); addEventListener('keydown', again, true);
 }
-const ready = () => ac && ac.state === 'running';
+const ready = () => ac && ac.state === 'running' && soundLevel() > 0;
+onSoundLevel(v => { if (out) out.gain.setTargetAtTime(LOUD.volume * loudness(v), ac.currentTime, 0.06); });
 
 const noise = len => {
     const n = Math.max(1, Math.ceil(ac.sampleRate * len)), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
@@ -24,7 +28,7 @@ const noise = len => {
     const s = ac.createBufferSource(); s.buffer = buf; return s;
 };
 const filter = (type, f, q = 0.7) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
-const env = (at, pts) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, at); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, at + t); return g; };
+const env = (at, pts) => { const g = ac.createGain(); g.gain.value = 0.0001; g.gain.setValueAtTime(0.0001, at); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, at + t); return g; };
 function tone(f, at, len, v, type = 'sine') {
     const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
     o.connect(env(at, [[0.005, v], [len, 0.0001]])).connect(out); o.start(at); o.stop(at + len + 0.02);

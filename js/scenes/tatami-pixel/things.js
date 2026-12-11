@@ -1,14 +1,14 @@
 // Things you can touch: declaring them, finding what a finger or mouse is on, taps and swipes.
 
-import { lanternLit } from './bake.js?v=82d61786d2';
+import { lanternLit } from './bake.js?v=28aa0a9ca1';
 import { Pixel, R, Stage, chime, clamp, lerp } from './base.js?v=06a0a4453c';
 import { crop } from './camera.js?v=0e02d3a832';
-import { markerAt, markersVisible, setMarkersVisible } from './markers.js?v=82d61786d2';
-import { BITS, burst, poke, ripple, since } from './motion.js?v=82d61786d2';
-import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=82d61786d2';
-import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=82d61786d2';
+import { markerAt, markersVisible, setMarkersVisible } from './markers.js?v=28aa0a9ca1';
+import { BITS, burst, poke, ripple, since } from './motion.js?v=28aa0a9ca1';
+import { RT, bamboo, bambooAt, moonName, nap } from './night.js?v=28aa0a9ca1';
+import { bookStack, cat, craneToy, hangingScroll, laptop, onPlane, pig, radio, tray } from './objects.js?v=28aa0a9ca1';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
-import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=82d61786d2';
+import { SEASONS, captionButton, changeSeason, glow, gust } from './world.js?v=28aa0a9ca1';
 
 // ── Things you can touch ─────────────────────────────────────────────
 // Each is its own sprite at the room's depth, with its own outline for when
@@ -115,7 +115,7 @@ function bakeThings() {
                 else if (station) for (let i = 0; i < 3; i++) S.notes.push({ t0: S.t + 0.4 + i * 0.18, x: radioC.x + radioC.w * (0.3 + i * 0.22), y: radioC.y, ph: i * 2 });
                 return station;
             }
-            const b = document.getElementById('sound'); if (b) b.click(); else Stage.Sound.set(!Stage.Sound.on);
+            Stage.Sound.set(!Stage.Sound.on);
         } });
 
     const pigC = spriteThing(pig(P ? -0.5 : -0.9, 3.05));

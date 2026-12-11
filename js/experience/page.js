@@ -5,11 +5,14 @@
 
 import { shown } from '../record.js?v=0c10b60b89';
 import { game, doraFacts } from './hands.js?v=d3298bca44';
-import { Table } from './table.js?v=8f5fc894d8';
-import * as sound from './sound.js?v=21bddaf891';
+import { Table } from './table.js?v=15a04bf0e7';
+import { mountDial } from '../sound-dial.js?v=c39c64620f';
+
+// How loud the site is: the sound dial, under the small plan of the house in the corner.
+mountDial();
 
 const stage = document.getElementById('stage'), card = document.getElementById('card'), nav = document.getElementById('rounds');
-const list = document.getElementById('jobs'), note = document.getElementById('dora-note'), soundBtn = document.getElementById('sound');
+const list = document.getElementById('jobs'), note = document.getElementById('dora-note');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const month = m => (m === 'present' ? 'now' : m.replace('-', '.'));
 
@@ -132,11 +135,6 @@ async function turnDora(event) {
     clearTimeout(turnDora.later);
     turnDora.later = setTimeout(() => { note.hidden = true; }, 5000);
 }
-
-// ── Sound on and off ─────────────────────────────────────────────────────
-const showSound = () => { soundBtn.textContent = sound.isOn() ? '♪ sound on' : '♪ sound off'; soundBtn.setAttribute('aria-pressed', String(sound.isOn())); };
-soundBtn.addEventListener('click', () => { sound.setOn(!sound.isOn()); showSound(); });
-showSound();
 
 addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input, textarea')) return;

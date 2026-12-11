@@ -1,9 +1,10 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=963db3e4c2';
+import { WALL_H, HOUSE } from './house.js?v=14460c6a01';
+import { paintDial } from '../sound-dial.js?v=c39c64620f';
 import { STYLE, ease, textUp, MONO } from './style.js?v=f41f4be3a1';
-import { wallsOf } from './geometry.js?v=b23209b225';
+import { wallsOf } from './geometry.js?v=83a040303f';
 import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=be462d8a49';
 
 /** Draw part of a path: the first fraction f of its length. */
@@ -184,51 +185,57 @@ export function drawCompass(g, cam, sun, col, fade, spin = null) {
     g.restore();
 }
 
-/** Where the sound dial's needle points for a level `k` (0 to 1): from its stop, 135° left of north, round through north to 135° right. */
-export const dialAngle = k => (-0.75 + 1.5 * k) * Math.PI;
-
 /**
- * The sound dial, below the compass and drawn like it: its ring; a scale of ticks round its top,
- * growing toward loud; an ink needle on how loud the house is; and outside the ring, dashed in
- * vermilion as the compass has the sun's path, the arc from quiet up to that level. Turned right
- * down, the needle rests on its stop, the arc is gone and its word goes pale. `k` is where the
- * needle is now (it swings there, plan.js); `focus` rings it for the keyboard.
+ * The sound dial, below the compass and drawn like it (sound-dial.js paints it, as every work's
+ * page has it too). `k` is where the needle is now (it swings there, plan.js); `focus` rings it for
+ * the keyboard. Unlike the compass it isn't turned with the plan (on a tall screen the plan lies
+ * turned, plan.js): its scale stays the right way up on the screen.
  */
 export function drawDial(g, cam, col, fade, k, on, focus) {
     fade *= 1 - Math.min(1, cam.near * 3);
     if (fade <= 0) return;
     const D = HOUSE.dial, r = D.r, R = r * D.reach;
     if (!ok(...[[-R, -R], [R, -R], [R, R], [-R, R]].map(([x, y]) => cam.project(D.x + x, D.y + y)))) return;
-    // Unlike the compass it isn't turned with the plan (on a tall screen the plan lies turned, plan.js):
-    // its scale stays the right way up on the screen. `turn` is how far round the plan's north is.
+    // `turn`: how far round the plan's north is on the screen; `a` is from the screen's up, clockwise.
     const [cx, cy] = cam.project(D.x, D.y), [ux, uy] = cam.project(D.x, D.y - 1), turn = Math.atan2(ux - cx, cy - uy);
-    const at = (a, rr) => cam.project(D.x + Math.sin(a - turn) * rr, D.y - Math.cos(a - turn) * rr);   // `a` from the screen's up, clockwise
-    const pts = n => Array.from({ length: n + 1 }, (_, i) => i / n);
+    const at = (a, d) => cam.project(D.x + Math.sin(a - turn) * d, D.y - Math.cos(a - turn) * d);
     g.save(); g.globalAlpha = fade;
-    g.strokeStyle = col.soft; g.lineWidth = 0.8;
-    g.beginPath(); for (const t of pts(48)) g.lineTo(...at(t * Math.PI * 2, r)); g.stroke();
-    // The scale: nine ticks, each a little longer than the last, from quiet to loud.
-    for (const t of pts(8)) {
-        const a = dialAngle(t), len = r * (0.1 + 0.2 * t);
-        g.beginPath(); g.moveTo(...at(a, r * 0.92 - len)); g.lineTo(...at(a, r * 0.92)); g.stroke();
+    paintDial(g, at, { r, k, on, focus, col, side: 0.08, font: `400 ${Math.round(10 * textUp(cam.ppu * cam.zoom.v))}px ${MONO}` });
+    g.restore();
+}
+
+/** The water clacker tipping, in seconds from when it starts to go: over and spilling, back, a knock, still. */
+export const SHISHI = { done: 1.6 };
+/** How far it's tipped (radians, the mouth going down) `s` seconds in: over, held while it spills, back hard onto its stone, a little rebound. */
+const tipOf = s => (s === null || s < 0 || s > 0.62 ? 0 : s < 0.16 ? (s / 0.16) * 0.6 : s < 0.3 ? 0.6 : s < 0.38 ? 0.6 - ((s - 0.3) / 0.08) * 0.75 : -0.15 * (1 - (s - 0.38) / 0.24));
+
+/**
+ * The shishi-odoshi's bamboo (the rest of it is in the plan's drawing: geometry.js). Seen from above,
+ * tipping foreshortens it: its mouth comes in as it dips, and swings back out. As it spills, rings go
+ * out across the water in its basin. `s`: seconds since it began to tip (null, never yet).
+ */
+export function drawShishi(g, cam, col, alpha, s) {
+    const G = HOUSE.garden.find(o => o.kind === 'shishi');
+    if (!G || alpha <= 0) return;
+    const th = tipOf(s), w = 0.05, m = G.mouth * Math.cos(th), tl = G.tail * Math.cos(th);
+    const P = (dx, dy) => cam.project(G.x + dx, G.y + dy), body = [P(-tl, -w), P(m, -w), P(m + 0.06, w), P(-tl, w)];
+    if (!ok(...body)) return;
+    g.save(); g.globalAlpha = alpha; g.strokeStyle = col.soft; g.lineWidth = 0.9;
+    // The bamboo, its mouth cut on the slant, and its nodes.
+    g.beginPath(); body.forEach(q => g.lineTo(...q)); g.closePath(); g.stroke();
+    g.lineWidth = 0.6;
+    for (const x of [-tl * 0.62, m * 0.2, m * 0.68]) { g.beginPath(); g.moveTo(...P(x, -w)); g.lineTo(...P(x, w)); g.stroke(); }
+    // The rings on the basin's water as it spills.
+    if (s !== null && s > 0.1 && s < SHISHI.done) {
+        const [bx, by, br] = G.basin;
+        for (const d of [0, 0.35]) {
+            const q = (s - 0.1 - d) / 1.1;
+            if (q <= 0 || q >= 1) continue;
+            g.globalAlpha = alpha * (1 - q); g.beginPath();
+            for (let k = 0; k <= 28; k++) { const a = (k / 28) * Math.PI * 2, rr = br * 0.55 * (0.12 + q * 0.88); g.lineTo(...cam.project(G.x + bx + Math.cos(a) * rr, G.y + by + Math.sin(a) * rr)); }
+            g.stroke();
+        }
     }
-    // How loud: the arc up to it, dashed in vermilion outside the ring.
-    if (on && k > 0.005) {
-        g.setLineDash([2, 3]); g.strokeStyle = col.accent; g.beginPath();
-        for (const t of pts(24)) g.lineTo(...at(dialAngle(t * k), r * 1.35));
-        g.stroke(); g.setLineDash([]);
-    }
-    // The needle, as the compass's: ink, its point out past the ring.
-    const a = dialAngle(Math.max(0, Math.min(1, k))) - turn, ca = Math.cos(a), sa = Math.sin(a);
-    const P = (dx, dy) => cam.project(D.x + dx * ca - dy * sa, D.y + dx * sa + dy * ca);
-    const [nx, ny] = P(0, -r * 1.15), [sx, sy] = P(0, r * 0.5), [lx, ly] = P(-0.08, 0), [rx, ry] = P(0.08, 0);
-    g.fillStyle = col.ink; g.beginPath(); g.moveTo(nx, ny); g.lineTo(rx, ry); g.lineTo(sx, sy); g.lineTo(lx, ly); g.closePath(); g.fill();
-    // Its word, at its foot, in the gap of the scale: 音, sound.
-    const [tx, ty] = at(Math.PI, r * 1.65);
-    g.fillStyle = on ? col.ink : col.soft;
-    g.font = `400 ${Math.round(10 * textUp(cam.ppu * cam.zoom.v))}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('音', tx, ty);
-    // Focused from the keyboard: a vermilion ring round it, open at its foot for its word.
-    if (focus) { g.strokeStyle = col.accent; g.lineWidth = 1.2; g.beginPath(); for (const t of pts(48)) g.lineTo(...at(Math.PI + 0.42 + t * (Math.PI * 2 - 0.84), r * 1.6)); g.stroke(); }
     g.restore();
 }
 

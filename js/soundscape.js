@@ -32,7 +32,7 @@
         get stationName() { return STATIONS[this.station]; },
         tune() {
             this.station = (this.station + 1) % STATIONS.length;
-            if (this.station && !Sound.on) { const b = document.getElementById('sound'); if (b) b.click(); else Sound.set(true); }
+            if (this.station && !Sound.on) Sound.set(true);   // the radio on: the sound back on, for the whole site
             if (Sound.ac) { radio(); staticBurst(); this.music = { at: Sound.ac.currentTime + 0.4, step: 0 }; }
             return this.stationName;
         },

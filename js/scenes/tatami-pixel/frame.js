@@ -1,15 +1,15 @@
 // One frame of the room, back to front, and the little moving parts drawn in it.
 
-import { lanternShows, nightSwap, relight } from './bake.js?v=82d61786d2';
+import { lanternShows, nightSwap, relight } from './bake.js?v=28aa0a9ca1';
 import { R, Stage, TAU, chime, clamp, lerp } from './base.js?v=06a0a4453c';
-import { drawThings, screen } from './draw.js?v=82d61786d2';
-import { ripples, since } from './motion.js?v=82d61786d2';
-import { RT, fireflies, lamp, lantern, moonRabbit, napStep, nightSky, strips } from './night.js?v=82d61786d2';
-import { falling } from './palette.js?v=82d61786d2';
+import { drawThings, screen } from './draw.js?v=28aa0a9ca1';
+import { ripples, since } from './motion.js?v=28aa0a9ca1';
+import { RT, fireflies, lamp, lantern, moonRabbit, napStep, nightSky, strips } from './night.js?v=28aa0a9ca1';
+import { falling } from './palette.js?v=28aa0a9ca1';
 import { A, S, cam } from './state.js?v=1d5f1ef3fb';
 import { view } from './view.js?v=da535f88a3';
-import { drawMarkers } from './markers.js?v=82d61786d2';
-import { catEyes, glow, glowSpark, gustAt, gustLeaves, nightOf, remake, riceWave } from './world.js?v=82d61786d2';
+import { drawMarkers } from './markers.js?v=28aa0a9ca1';
+import { catEyes, glow, glowSpark, gustAt, gustLeaves, nightOf, remake, riceWave } from './world.js?v=28aa0a9ca1';
 
 // ── Frame ────────────────────────────────────────────────────────────
 
