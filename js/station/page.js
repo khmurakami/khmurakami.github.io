@@ -9,8 +9,8 @@
 //
 //   ?shot=crane&t=0    one frame of one shot, held (for posters and checks)
 import { camera, draw, at2, P } from './ink.js?v=47a2b6c11d';
-import { boardFace } from './world.js?v=e608049cd8';
-import * as SHOTS from './shots.js?v=2724cfd300';
+import { boardFace } from './world.js?v=ea72b09816';
+import * as SHOTS from './shots.js?v=a98d72c332';
 import { STOPS, stopById, besides } from './line.js?v=31c1f06711';
 import { SOUND } from './sound.js?v=5d666d350e';
 

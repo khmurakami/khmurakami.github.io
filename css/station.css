@@ -3,7 +3,6 @@
    paper.css; the small plan of the house and the eyes from work.css. */
 
 :root {
-    --glass: light-dark(#dedad1, #2a2926);      /* window glass: a shade off the paper, never shiny */
     --wash-ink: light-dark(#e7e3da, #1f1e1c);   /* roofs, sleepers, the floor: a wash of grey */
     --dark: light-dark(#3a3834, #050505);       /* the inside of a car seen through an open door */
 }

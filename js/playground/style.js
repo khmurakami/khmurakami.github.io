@@ -64,7 +64,7 @@ export function palette() {
     const probe = document.createElement('i');
     probe.hidden = true; document.body.append(probe);
     const v = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
-    const col = { paper: v('--paper'), ink: v('--ink'), soft: v('--soft'), faint: v('--faint'), accent: v('--accent'), wash: v('--wash') };
+    const col = { paper: v('--paper'), ink: v('--ink'), soft: v('--soft'), faint: v('--faint'), accent: v('--accent'), wash: v('--wash'), glass: v('--glass') };
     probe.remove();
     return col;
 }

@@ -1,8 +1,13 @@
 // What stands up when you hover a work, as the plum tree does: a paper cut-out of the work's own
 // thing, rising off the plan with the room's lift and turned to face you. Experience is a game of
 // riichi mahjong, so a low table rises with a hand of tiles stood on it; the Engawa is things on
-// the veranda, so its paper crane and its cat get up. Drawn in the plan's ink on paper, with the
-// one vermilion. A room asks for its cut-out by name, `pop` in house.js.
+// the veranda, so its paper crane and its cat get up; and the Station's own train rises off its
+// rails, in place. Drawn in the plan's ink on paper, with the one vermilion. A room asks for its
+// cut-out by name, `pop` in house.js.
+
+import { TRAIN, panes } from '../train.js?v=c7043a730d';
+import { HOUSE } from './house.js?v=ac1182790a';
+import { trainOnPlan } from './geometry.js?v=63fa7911b2';
 
 const ok = (...qs) => qs.every(Boolean);
 const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -18,7 +23,7 @@ export const POP = {
     crane: { h: 1.2 },
     cat: { h: 0.75 },
     // Getting up in turn: the table, then its tiles one after another; the crane, then the cat.
-    turns: { table: [0, 0.6], tiles: [0.35, 0.3, 0.07], crane: [0, 0.75], cat: [0.22, 0.78] },
+    turns: { table: [0, 0.6], tiles: [0.35, 0.3, 0.07], crane: [0, 0.75], cat: [0.22, 0.78], train: { pantograph: [0.6, 0.4] } },
     shadow: { alpha: 0.1, depth: 0.16, off: [0.05, 0.07] }   // the soft shadow each casts on the floor, in u
 };
 
@@ -121,11 +126,123 @@ function veranda(g, cam, r, lift, col, things) {
     }
 }
 
+// ── The station's train, standing up ───────────────────────────────────
+// Not a cut-out: the plan's own train (trainOnPlan) rises straight up off its rails, in place and
+// full length, as a paper model, the way a room's walls stand up. Each car is a box; only the
+// faces turned to you are drawn, so it reads solid from any turn of the plan. Its measures are
+// the station film's (train.js): heights are true to the train's width as drawn, and stand as
+// drawn, as the cut-outs do (POP.stand).
+
+/** The faces of a box in u, each wound the same way seen from outside: which side it is, and its corners. */
+function boxFaces(x0, x1, y0, y1, z0, z1) {
+    return [
+        { side: 'top', pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]] },
+        { side: 'e', pts: [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]] },
+        { side: 'w', pts: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]] },
+        { side: 's', pts: [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]] },
+        { side: 'n', pts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]] }
+    ];
+}
+const area = q => q.reduce((a, p, i) => { const n = q[(i + 1) % q.length]; return a + p[0] * n[1] - n[0] * p[1]; }, 0);
+
+/** Draws the faces of a box that are turned to you, filled and inked; calls `then` with each one drawn. */
+function solid(g, cam, faces, col, { fill = col.paper, line = col.ink, width = 1.2, then } = {}) {
+    const q = faces.map(f => f.pts.map(p => cam.project(...p)));
+    if (!q.every(f => ok(...f))) return;
+    const up = Math.sign(area(q[0]));   // the top is always turned to you; a face is if it winds the same way on screen
+    faces.forEach((f, i) => {
+        if (Math.sign(area(q[i])) !== up) return;
+        g.beginPath(); q[i].forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
+        g.fillStyle = fill; g.fill(); g.strokeStyle = line; g.lineWidth = width; g.stroke();
+        if (then) then(f);
+    });
+}
+/** A flat shape on a face, its corners in u, filled and inked. */
+function plate(g, cam, pts, col, { fill = col.paper, line = col.ink, width = 0.7 } = {}) {
+    const q = pts.map(p => cam.project(...p));
+    if (!ok(...q)) return;
+    g.beginPath(); q.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
+    g.fillStyle = fill; g.fill(); if (line) { g.strokeStyle = line; g.lineWidth = width; g.stroke(); }
+}
+/** A line between two points in u. */
+function line3(g, cam, a, b, col, width = 1, ink = col.ink) {
+    const p = cam.project(...a), q = cam.project(...b);
+    if (!ok(p, q)) return;
+    g.strokeStyle = ink; g.lineWidth = width; g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke();
+}
+
+/** The station's train standing up off its rails, rising with the lift; last, the pantograph goes up to the wire. */
+function train(g, cam, r, lift, col) {
+    const T = TRAIN, L = trainOnPlan(HOUSE.station.train), { xl, xr, cx, kw } = L, kz = kw * lift * POP.stand, kp = share(lift, ...POP.turns.train.pantograph);
+    const [y0, y1] = T.body, Z = h => h * kz, X = u => cx + u * kw;
+    const glass = { fill: col.glass, width: 0.6 }, dark = { fill: col.ink, line: col.ink, width: 0.6 }, red = { fill: col.accent, line: null };
+    const detail = lift > 0.35;   // the windows, doors and stripe come once it has some height to carry them
+    // The car farther from you first.
+    const cars = [...L.cars].sort((a, b) => cam.depth(cx, (a.front + a.rear) / 2, 0) - cam.depth(cx, (b.front + b.rear) / 2, 0));
+    for (const c of cars) {
+        const { at, front, rear, span: [d0, d1] } = c, Y = d => Math.min(rear, Math.max(front, at(d)));
+        // Underneath: the bogies and the boxes slung under the floor, dark.
+        for (const b of T.bogies.at) if (b - T.bogies.half >= d0) solid(g, cam, boxFaces(X(-T.bogies.halfWidth), X(T.bogies.halfWidth), Math.min(Y(b - T.bogies.half), Y(b + T.bogies.half)), Math.max(Y(b - T.bogies.half), Y(b + T.bogies.half)), Z(T.bogies.y[0]), Z(T.bogies.y[1])), col, dark);
+        solid(g, cam, boxFaces(X(-1.1), X(1.1), Math.min(Y(T.under.x[0]), Y(T.under.x[1])), Math.max(Y(T.under.x[0]), Y(T.under.x[1])), Z(T.under.y[0]), Z(T.under.y[1])), col, dark);
+        // A side: the stripe, the doors with their glass, the windows, each where the film has them.
+        const side = x => {
+            const on = (a, b, v0, v1, o) => { if (b <= d0 || a >= d1) return; const A = Math.max(a, d0), B = Math.min(b, d1); plate(g, cam, [[x, Y(A), Z(v0)], [x, Y(B), Z(v0)], [x, Y(B), Z(v1)], [x, Y(A), Z(v1)]], col, o); };
+            on(0, T.length, ...T.stripe, red);
+            for (const d of T.doors) {
+                if (d - T.door.half < d0) continue;
+                on(d - T.door.half, d + T.door.half, y0 + 0.08, T.door.top, { width: 0.8 });
+                line3(g, cam, [x, Y(d), Z(y0 + 0.08)], [x, Y(d), Z(T.door.top)], col, 0.6);
+                for (const a of [d - T.door.leaf, d]) on(a + 0.14, a + T.door.leaf - 0.14, ...T.door.glass, glass);
+            }
+            for (const [a, b] of panes()) if (a >= d0) on(a, b, ...T.windows.y, glass);
+        };
+        // An end: the cab, on the head car's front; the stripe across where the cars are coupled; nothing on the cut end.
+        const end = (y, cab) => {
+            const E = (u0, u1, v0, v1, o) => plate(g, cam, [[X(u0), y, Z(v0)], [X(u1), y, Z(v0)], [X(u1), y, Z(v1)], [X(u0), y, Z(v1)]], col, o);
+            E(-T.halfWidth, T.halfWidth, ...T.stripe, red);
+            if (!cab) return;
+            for (const [a, b] of T.cab.windows) E(a, b, ...T.cab.y, glass);
+            E(T.cab.blind[0], T.cab.blind[1], T.cab.blind[2], T.cab.blind[3], dark);
+            for (const u of T.cab.lamps) E(u - 0.18, u + 0.18, ...T.cab.lampY, { width: 1 });
+        };
+        solid(g, cam, boxFaces(xl, xr, front, rear, Z(y0), Z(y1)), col, { width: 1.3, then: f => {
+            if (!detail) return;
+            if (f.side === 'e') side(xr); else if (f.side === 'w') side(xl);
+            else if (f.side === 'n') end(front, c.head);
+            else if (f.side === 's' && !c.off) end(rear, false);
+        } });
+        // The raised roof on top.
+        const rs = (T.halfWidth - T.roof.side), ri = T.roof.inset * L.k;
+        solid(g, cam, boxFaces(X(-rs), X(rs), front + ri, c.off ? rear : rear - ri, Z(y1), Z(y1 + T.roof.h)), col, { width: 0.9 });
+        // The air-conditioning on it, finned across its top.
+        const A = T.units, ra = y1 + T.roof.h;
+        for (const [a, b] of A.runs) {
+            if (b <= d0) continue;
+            const ya = Y(Math.max(a, d0)), yb = Y(b), lo = Math.min(ya, yb), hi = Math.max(ya, yb);
+            solid(g, cam, boxFaces(X(-A.halfWidth), X(A.halfWidth), lo, hi, Z(ra), Z(ra + A.h)), col, { width: 1, then: f => {
+                if (f.side !== 'top' || !detail) return;
+                for (let d = a + A.fins; d < b - 0.1; d += A.fins) if (d > d0) line3(g, cam, [X(-A.halfWidth + 0.12), Y(d), Z(ra + A.h)], [X(A.halfWidth - 0.12), Y(d), Z(ra + A.h)], col, 0.6, col.soft);
+            } });
+        }
+        if (!c.head || kp <= 0.01) continue;
+        // The pantograph: its frame on the roof, two arms up to the knee and on forward, and the bar across that rides the wire.
+        const Pn = T.pantograph, base = y1 + T.roof.h, top = base + (Pn.top - base) * kp, knee = base + (top - base) / 2;
+        solid(g, cam, boxFaces(X(-0.6), X(0.6), Math.min(Y(Pn.at - Pn.half), Y(Pn.at + Pn.half)), Math.max(Y(Pn.at - Pn.half), Y(Pn.at + Pn.half)), Z(base), Z(base + 0.12)), col, { width: 1 });
+        for (const u of [-0.5, 0.5]) {
+            line3(g, cam, [X(u), Y(Pn.at - 1), Z(base)], [X(u), Y(Pn.at), Z(knee)], col, 1.4);
+            line3(g, cam, [X(u), Y(Pn.at), Z(knee)], [X(u), Y(Pn.at + Pn.reach), Z(top)], col, 1.4);
+        }
+        line3(g, cam, [X(-0.5), Y(Pn.at), Z(knee)], [X(0.5), Y(Pn.at), Z(knee)], col, 1);
+        line3(g, cam, [X(-0.8), Y(Pn.at + Pn.reach), Z(top)], [X(0.8), Y(Pn.at + Pn.reach), Z(top)], col, 2.2);
+    }
+}
+
 /** Draws a work's cut-out for room `r` at `lift` (0 flat on the plan, 1 stood up). */
 export function drawPopup(g, cam, r, lift, col) {
     if (lift <= 0.002 || !r.pop) return;
     g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
     if (r.pop === 'mahjong') mahjong(g, cam, r, lift, col);
     else if (r.pop === 'things') veranda(g, cam, r, lift, col, r.things || []);
+    else if (r.pop === 'train') train(g, cam, r, lift, col);
     g.restore();
 }

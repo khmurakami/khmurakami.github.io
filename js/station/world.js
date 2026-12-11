@@ -3,6 +3,7 @@
 // building, the house up the path; and the train, two cars of a plain local train. The track runs
 // along x, the platform is on its +z side, and the house stands back from it, up the path.
 import { P, Scene } from './ink.js?v=47a2b6c11d';
+import { TRAIN, panes } from '../train.js?v=c7043a730d';
 
 /** Where things are. The house is up the path from the platform's west end; the crossing is down the line, west. */
 export const SITE = {
@@ -162,55 +163,59 @@ export function crossing(down, lamp) {
     return S;
 }
 
-/** Where the doors are along a car, from its rear end (m). */
-export const DOORS = [3.4, 10, 16.6];
-export const CAR = 20, GAP = 0.6;
+/** Where the doors are along a car, from its rear end (m): the train's own measures (train.js). */
+export const DOORS = TRAIN.doors;
+export const CAR = TRAIN.length, GAP = TRAIN.gap;
 
 /**
  * One car of a local train: a boxy steel body, the vermilion stripe at the waist, three pairs of
  * sliding doors a side, a row of windows, and at the cab end two big windows, the destination
- * blind and two headlamps; a pantograph up to the wire, the bogies dark underneath. `open`
- * slides the platform side's doors (0 shut, 1 open).
+ * blind and two headlamps; the air-conditioning on the roof, a pantograph up to the wire, the
+ * bogies dark underneath. `open`
+ * slides the platform side's doors (0 shut, 1 open). Its measures are the train's (train.js).
  */
 function car(S, x0, { head = false, tail = false, open = 0, pant = false, lit = true } = {}) {
-    const L = CAR, x1 = x0 + L, zH = 1.45, y0 = 1.15, y1 = 4.0;
+    const T = TRAIN, L = CAR, x1 = x0 + L, zH = T.halfWidth, [y0, y1] = T.body, D = T.door, Rf = T.roof;
     const body = S.box(x0, x1, y0, y1, -zH, zH, { w: 1.4 }, 5);
-    S.box(x0 + 0.3, x1 - 0.3, y1, y1 + 0.22, -zH + 0.25, zH - 0.25, {}, 5);
-    for (const side of ['+z', '-z']) for (let i = 0; i < 5; i++) S.decal(body, side, x0 + i * 4, x0 + (i + 1) * 4, 1.85, 2.08, { fill: 'accent', stroke: 'none' }, 1);
+    S.box(x0 + Rf.inset, x1 - Rf.inset, y1, y1 + Rf.h, -zH + Rf.side, zH - Rf.side, {}, 5);
+    // The air-conditioning on the roof, finned across its top.
+    const A = T.units, ya = y1 + Rf.h;
+    for (const [a, b] of A.runs) {
+        const unit = S.box(x0 + a, x0 + b, ya, ya + A.h, -A.halfWidth, A.halfWidth, {});
+        for (let x = x0 + a + A.fins; x < x0 + b - 0.1; x += A.fins) S.decal(unit, '+y', x - 0.03, x + 0.03, -A.halfWidth + 0.12, A.halfWidth - 0.12, { fill: 'soft', stroke: 'none' });
+    }
+    for (const side of ['+z', '-z']) for (let i = 0; i < 5; i++) S.decal(body, side, x0 + i * 4, x0 + (i + 1) * 4, ...T.stripe, { fill: 'accent', stroke: 'none' }, 1);
     for (const side of ['+z', '-z']) {
         const slide = side === '+z' ? open : 0;
         for (const d of DOORS) {
             const c = x0 + d, s = slide * 0.62;
-            S.decal(body, side, c - 0.66, c + 0.66, y0 + 0.08, 3.45, { fill: slide > 0.02 ? 'dark' : 'paper', w: 1.1 }, 2);
+            S.decal(body, side, c - D.half, c + D.half, y0 + 0.08, D.top, { fill: slide > 0.02 ? 'dark' : 'paper', w: 1.1 }, 2);
             for (const k of [-1, 1]) {
-                const a = c + (k < 0 ? -0.65 : 0) + k * s, b = a + 0.65;
-                S.decal(body, side, a, b, y0 + 0.1, 3.43, { w: 1 }, 3);
-                S.decal(body, side, a + 0.14, b - 0.14, 2.35, 3.15, { fill: 'glass', w: 0.8 }, 4);
+                const a = c + (k < 0 ? -D.leaf : 0) + k * s, b = a + D.leaf;
+                S.decal(body, side, a, b, y0 + 0.1, D.top - 0.02, { w: 1 }, 3);
+                S.decal(body, side, a + 0.14, b - 0.14, ...D.glass, { fill: 'glass', w: 0.8 }, 4);
             }
         }
-        for (const [a, b] of [[0.6, 2.5], [4.5, 9.0], [11.0, 15.5], [17.6, 19.4]]) {
-            const n = Math.max(1, Math.round((b - a) / 1.6)), step = (b - a) / n;
-            for (let i = 0; i < n; i++) S.decal(body, side, x0 + a + i * step + 0.06, x0 + a + (i + 1) * step - 0.06, 2.35, 3.2, { fill: 'glass', w: 0.9 }, 2);
-        }
+        for (const [a, b] of panes()) S.decal(body, side, x0 + a, x0 + b, ...T.windows.y, { fill: 'glass', w: 0.9 }, 2);
     }
     if (head || tail) {
-        const side = head ? '+x' : '-x';
-        S.decal(body, side, -1.3, -0.08, 2.5, 3.5, { fill: 'glass', w: 1.1 }, 2);
-        S.decal(body, side, 0.08, 1.3, 2.5, 3.5, { fill: 'glass', w: 1.1 }, 2);
-        S.decal(body, side, -0.62, 0.62, 3.62, 3.9, { fill: 'ink' }, 2);
-        S.decal(body, side, -1.45, 1.45, 1.85, 2.08, { fill: 'accent', stroke: 'none' }, 2);
-        for (const z of [-1.0, 1.0]) S.decal(body, side, z - 0.18, z + 0.18, 1.45, 1.65, { fill: head && lit ? 'paper' : 'accent', w: 1.2 }, 3);
-        const xf = head ? x1 : x0, dx = head ? 1 : -1;
-        S.box(Math.min(xf, xf + dx * 0.5), Math.max(xf, xf + dx * 0.5), 0.75, 1.05, -0.25, 0.25, { fill: 'ink' });
-        S.box(Math.min(xf, xf + dx * 0.15), Math.max(xf, xf + dx * 0.15), 0.55, 1.15, -1.3, 1.3, {});
+        const side = head ? '+x' : '-x', C = T.cab;
+        for (const [a, b] of C.windows) S.decal(body, side, a, b, ...C.y, { fill: 'glass', w: 1.1 }, 2);
+        S.decal(body, side, ...C.blind, { fill: 'ink' }, 2);
+        S.decal(body, side, -zH, zH, ...T.stripe, { fill: 'accent', stroke: 'none' }, 2);
+        for (const z of C.lamps) S.decal(body, side, z - 0.18, z + 0.18, ...C.lampY, { fill: head && lit ? 'paper' : 'accent', w: 1.2 }, 3);
+        const xf = head ? x1 : x0, dx = head ? 1 : -1, cp = T.coupler, sk = T.skirt;
+        S.box(Math.min(xf, xf + dx * cp.reach), Math.max(xf, xf + dx * cp.reach), ...cp.y, -0.25, 0.25, { fill: 'ink' });
+        S.box(Math.min(xf, xf + dx * sk.reach), Math.max(xf, xf + dx * sk.reach), ...sk.y, -1.3, 1.3, {});
     }
-    for (const b of [2.6, L - 2.6]) S.box(x0 + b - 1.3, x0 + b + 1.3, 0.25, 1.1, -1.15, 1.15, { fill: 'ink' });
-    S.box(x0 + 5, x0 + 15, 0.65, 1.15, -1.1, 1.1, { fill: 'ink' }, 2);
+    const B = T.bogies, U = T.under;
+    for (const b of B.at) S.box(x0 + b - B.half, x0 + b + B.half, ...B.y, -B.halfWidth, B.halfWidth, { fill: 'ink' });
+    S.box(x0 + U.x[0], x0 + U.x[1], ...U.y, -1.1, 1.1, { fill: 'ink' }, 2);
     if (pant) {
-        const c = x0 + 6, y = y1 + 0.22, top = 5.6;
-        for (const z of [-0.5, 0.5]) { S.line(P(c - 1, y, z), P(c, (y + top) / 2, z), { w: 1.3 }); S.line(P(c, (y + top) / 2, z), P(c + 0.6, top, z), { w: 1.3 }); }
-        S.line(P(c + 0.6, top, -0.8), P(c + 0.6, top, 0.8), { w: 2 });
-        S.box(c - 1.3, c + 1.3, y, y + 0.12, -0.6, 0.6, { fill: 'ink' });
+        const Pn = T.pantograph, c = x0 + Pn.at, y = y1 + Rf.h, top = Pn.top;
+        for (const z of [-0.5, 0.5]) { S.line(P(c - 1, y, z), P(c, (y + top) / 2, z), { w: 1.3 }); S.line(P(c, (y + top) / 2, z), P(c + Pn.reach, top, z), { w: 1.3 }); }
+        S.line(P(c + Pn.reach, top, -0.8), P(c + Pn.reach, top, 0.8), { w: 2 });
+        S.box(c - Pn.half, c + Pn.half, y, y + 0.12, -0.6, 0.6, { fill: 'ink' });
     }
 }
 

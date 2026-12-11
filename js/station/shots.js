@@ -4,7 +4,7 @@
 // them (the nameboard's lettering, the cab's windows, the map). Shots are cut together the way
 // a film is: each has its own angle, and coming home plays them back the other way.
 import { P, lerp, lerpP, ease, easeOut, easeIn } from './ink.js?v=47a2b6c11d';
-import { station, crossing, train, aboard, doorAt, SITE, CAR } from './world.js?v=e608049cd8';
+import { station, crossing, train, aboard, doorAt, SITE, CAR } from './world.js?v=ea72b09816';
 
 const world = station();
 const still = { down: 0, lamp: -1 };

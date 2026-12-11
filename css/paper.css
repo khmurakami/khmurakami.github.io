@@ -14,6 +14,7 @@
     --faint: light-dark(#b9b4aa, #4a4843);
     --accent: light-dark(#c33f27, #f0623f);  /* vermilion: the seal, the sun, the lit room, the red plum (4.5:1 with paper, so the letters on it read) */
     --wash: light-dark(#f0a46c, #f08a4a);
+    --glass: light-dark(#dedad1, #2a2926);   /* window glass: a shade off the paper, never shiny (the station's train, wherever it's drawn) */
     --rule: light-dark(rgba(26, 25, 23, 0.14), rgba(233, 230, 222, 0.14));
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }

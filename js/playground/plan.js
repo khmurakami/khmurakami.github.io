@@ -13,19 +13,19 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=64cdf17e8e';
-import { buildDrawing, plumBranches } from './geometry.js?v=f83145f3ae';
+import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=ac1182790a';
+import { buildDrawing, plumBranches } from './geometry.js?v=63fa7911b2';
 import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=1ed6c3a902';
-import { palette, font } from './style.js?v=7327d01272';
-import { drawLabels } from './labels.js?v=1ccf2099c2';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=274c9a12f0';
-import { posesFor } from './poses.js?v=67c122fce0';
+import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=cba2c1b57c';
+import { palette, font } from './style.js?v=f41f4be3a1';
+import { drawLabels } from './labels.js?v=a08c881dc3';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=537f27afe0';
+import { posesFor } from './poses.js?v=3dc854039c';
 import { storiesFor } from './story.js?v=e9f62d13d8';
-import { handsOn } from './input.js?v=788c39e294';
+import { handsOn } from './input.js?v=70de72ff7f';
 import { brushwork, drawBrush, BRUSH } from './brush.js?v=4b8e1a3007';
-import { drawPopup } from './popups.js?v=7af39add12';
-import { writeTitle, TITLE } from './title.js?v=bcf2588e41';
+import { drawPopup } from './popups.js?v=7b4a9e2eea';
+import { writeTitle, TITLE } from './title.js?v=9545fa7fd1';
 import { cueList, cue, door, tap, play as foley } from './foley.js?v=d294de998f';
 import { WORKS } from './works.js?v=628670fb8e';
 import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=be462d8a49';
@@ -404,4 +404,8 @@ where();
 if (query.has('t')) state.T0 = performance.now() - Number(query.get('t')) * 1000;
 if (query.has('from')) arriveFrom(query.get('from'));
 else if (query.has('focus')) setTimeout(() => visit(query.get('focus')), 50);
-else if (query.has('pop')) setTimeout(() => { state.hot = query.get('pop'); hotK.to = 1; pop(state.hot); }, 50);
+// A held still (`t`) of a work popped up shows it all the way up, once its walls have had their turns to fold.
+else if (query.has('pop')) setTimeout(() => {
+    state.hot = query.get('pop'); hotK.to = 1; pop(state.hot);
+    if (query.has('t')) setTimeout(() => { settleAll(); wake(); }, MOTION.popDwell + 4 * MOTION.foldEach + 100);
+}, 50);

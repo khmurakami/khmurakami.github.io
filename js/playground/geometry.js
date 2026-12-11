@@ -2,7 +2,8 @@
 // each one is drawn in. Times are seconds from the moment the page appears,
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
-import { HOUSE, U, matsOf, gateWorks } from './house.js?v=64cdf17e8e';
+import { TRAIN } from '../train.js?v=c7043a730d';
+import { HOUSE, U, matsOf, gateWorks } from './house.js?v=ac1182790a';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {
@@ -326,56 +327,67 @@ function station(path, loop, labels) {
 }
 
 /**
- * The local train, seen from above, as a station drawing shows one standing in: long and narrow.
- * The lead car's cab, its nose rounded, the windscreen across it and the headlights at its foot;
- * the roof, its gutters down both sides, the air-conditioning units along its middle and the
- * pantograph up to the wire; the doors, marked outside the body each side; the gangway to the
- * next car, and that car running on off the sheet, broken off where the track is.
+ * The local train, seen from above, as a station drawing shows one standing in: the station
+ * film's own train (train.js), so it is the same train here. The head car's flat cab front with
+ * its coupler; the raised roof and the air-conditioning on it; the pantograph up to the wire; the doors, marked outside the body
+ * each side where the film has them; and the car behind, running on off the sheet, broken off
+ * where the track is.
  */
+/**
+ * How the station's train lies on the plan (train.js measures, in metres): `k` u a metre along it,
+ * `kw` u a metre across it (and up, when it stands), and for each car where a point `d` m from its
+ * rear falls, its front, its rear (the sheet's edge, for the car that runs off it), and the
+ * stretch of it, in m from its rear, that is on the sheet. The head car's front is its north end;
+ * the car behind is coupled by its front and runs off the sheet. The plan draws it flat from
+ * this; hovered, it stands up from this (popups.js), so the two are the same train in the same place.
+ */
+export function trainOnPlan(tr) {
+    const k = (tr.cars[0][1] - tr.cars[0][0]) / TRAIN.length, kw = (tr.w / 2) / TRAIN.halfWidth, last = tr.cars.length - 1;
+    return { k, kw, xl: tr.x, xr: tr.x + tr.w, cx: tr.x + tr.w / 2, cars: tr.cars.map(([ya, yb], i) => {
+        const head = i === 0, at = d => (head ? yb - d * k : ya + (TRAIN.length - d) * k), rear = Math.min(at(0), yb);
+        return { head, off: i === last, at, front: ya, rear, span: [head ? 0 : TRAIN.length - (rear - ya) / k, TRAIN.length] };
+    }) };
+}
+
 function train(path, loop, tr, T, m) {
-    const xl = tr.x, xr = tr.x + tr.w, cx = (xl + xr) / 2, half = tr.w / 2, NOSE = 0.55, last = tr.cars.length - 1;
-    const R = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-    // The nose: half an ellipse across the body, from one side round to the other, bulging north.
-    const nose = (y, k = 1, bulge = NOSE) => Array.from({ length: 15 }, (_, i) => {
-        const a = Math.PI * (i / 14);
-        return [cx - Math.cos(a) * half * k, y - Math.sin(a) * bulge * k];
-    });
-    tr.cars.forEach(([ya, yb], i) => {
-        const t = T + i * 0.15, cab = i === 0, off = i === last, top = cab ? ya + NOSE : ya;
-        // The body: down one side, across the end (or not, where it runs off the sheet), up the other.
-        if (cab) path([[xl, yb], ...nose(top), [xr, yb], ...(off ? [] : [[xl, yb]])], 'thing', t, 0.5, m);
-        else path([[xl, yb], [xl, ya], [xr, ya], [xr, yb], ...(off ? [] : [[xl, yb]])], 'thing', t, 0.45, m);
+    // The train of the station film, seen from above, laid out on the plan by trainOnPlan.
+    const R0 = TRAIN, L = trainOnPlan(tr), { xl, xr, cx, k, kw } = L;
+    const R = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    L.cars.forEach(({ head, off, at, front, rear }, i) => {
+        const t = T + i * 0.15;
+        // The body: down one side, across the front, up the other, and across the rear unless it runs off the sheet.
+        path([[xl, rear], [xl, front], [xr, front], [xr, rear], ...(off ? [] : [[xl, rear]])], 'thing', t, 0.45, m);
         if (off) {
-            const y = yb, zig = [[xl - 0.1, y], [cx - 0.2, y], [cx - 0.07, y - 0.16], [cx + 0.07, y + 0.16], [cx + 0.2, y], [xr + 0.1, y]];
+            const y = rear, zig = [[xl - 0.1, y], [cx - 0.2, y], [cx - 0.07, y - 0.16], [cx + 0.07, y + 0.16], [cx + 0.2, y], [xr + 0.1, y]];
             path(zig, 'dim', t + 0.4, 0.1, m);
         }
-        // The roof's gutters, a little in from each side.
-        const g0 = cab ? top + 0.15 : ya + 0.12, g1 = off ? yb : yb - 0.12;
-        for (const x of [xl + 0.14, xr - 0.14]) path([[x, g0], [x, g1]], 'thing-fine', t + 0.1, 0.3, m);
-        if (cab) {
-            // The windscreen across the nose, the cab's back wall, and two headlights at the very front.
-            path(nose(top + 0.05, 0.8), 'thing', t + 0.15, 0.12, m);
-            path([[xl + 0.14, top + 0.15], [xr - 0.14, top + 0.15]], 'thing-fine', t + 0.18, 0.06, m);
-            for (const dx of [-0.42, 0.42]) loop(circleAt(cx + dx, top - NOSE * 0.55, 0.07), 'thing', t + 0.2, 0.03, m);
+        // The raised roof, in from the ends and the sides.
+        const rs = (R0.halfWidth - R0.roof.side) * kw, r0 = front + R0.roof.inset * k, r1 = off ? rear : rear - R0.roof.inset * k;
+        path([[cx - rs, r1], [cx - rs, r0], [cx + rs, r0], [cx + rs, r1], ...(off ? [] : [[cx - rs, r1]])], 'thing-fine', t + 0.1, 0.3, m);
+        // The air-conditioning down the middle of the roof, finned across, where it is on the film's train.
+        const A = R0.units, aw = A.halfWidth * kw, onSheet = y => Math.min(rear, Math.max(front, y));
+        for (const [a, b] of A.runs) {
+            const ya = onSheet(Math.min(at(a), at(b))), yb = onSheet(Math.max(at(a), at(b)));
+            if (yb - ya < 0.05) continue;
+            loop(R(cx - aw, ya, cx + aw, yb), 'thing', t + 0.2, 0.08, m);
+            for (let d = a + A.fins; d < b - 0.1; d += A.fins) { const y = at(d); if (y > ya && y < yb) path([[cx - aw + 0.06, y], [cx + aw - 0.06, y]], 'thing-fine', t + 0.24, 0.02, m); }
         }
-        // Down the middle of the roof: the air-conditioning units, and on the lead car the pantograph,
-        // its frame folded into a diamond and the bar across it that rides the wire.
-        const len = g1 - g0, units = cab ? [0.25, 0.85] : [0.18, 0.62];
-        for (const f of units) loop(R(cx - 0.38, g0 + len * f - 0.3, 0.76, 0.6), 'thing', t + 0.22, 0.08, m);
-        if (cab) {
-            const py = g0 + len * 0.55;
-            loop([[cx, py - 0.5], [cx + 0.3, py], [cx, py + 0.5], [cx - 0.3, py]], 'thing', t + 0.26, 0.1, m);
-            path([[xl + 0.2, py], [xr - 0.2, py]], 'rail', t + 0.3, 0.06, m);
-            for (const dy of [-0.5, 0.5]) path([[cx - 0.1, py + dy], [cx + 0.1, py + dy]], 'thing', t + 0.3, 0.02, m);
+        // The doors, three pairs a side, as bars just outside the body, where they are on the film's train.
+        for (const d of R0.doors) {
+            const y = at(d), h = R0.door.half * k;
+            if (y - h < front || y + h > rear) continue;
+            for (const x of [xl - 0.06, xr + 0.06]) path([[x, y - h], [x, y + h]], 'door', t + 0.32, 0.04, m);
         }
-        // The doors, three a side on a whole car, as short bars just outside the body.
-        const doors = cab ? [0.12, 0.45, 0.8].map(f => g0 + len * f) : [0.4].map(f => g0 + len * f);
-        for (const y of doors) for (const x of [xl - 0.06, xr + 0.06]) path([[x, y - 0.24], [x, y + 0.24]], 'door', t + 0.32, 0.04, m);
-        // The gangway to the next car: its bellows, and the coupler.
-        if (!off) {
-            const y0 = yb, y1 = tr.cars[i + 1][0];
-            for (const x of [cx - 0.38, cx + 0.38]) path([[x, y0], [x, y1]], 'thing', t + 0.35, 0.04, m);
-        }
+        if (!head) return;
+        // The cab's front: its coupler, and the skirt below it, just ahead of the body.
+        const cp = R0.coupler.reach * k, sk = R0.skirt.reach * k;
+        path([[xl + 0.08, front - sk], [xr - 0.08, front - sk]], 'thing-fine', t + 0.15, 0.06, m);
+        loop(R(cx - 0.25 * kw, front - cp, cx + 0.25 * kw, front), 'thing', t + 0.18, 0.03, m);
+        // The pantograph, raised to the wire: its frame on the roof, the arms running forward, the bar across that rides the wire.
+        const Pn = R0.pantograph, c = at(Pn.at), top = at(Pn.at + Pn.reach), back = at(Pn.at - 1);
+        loop(R(cx - 0.6 * kw, at(Pn.at + Pn.half), cx + 0.6 * kw, at(Pn.at - Pn.half)), 'thing', t + 0.22, 0.08, m);
+        for (const z of [-0.5, 0.5]) path([[cx + z * kw, back], [cx + z * kw, c], [cx + z * kw, top]], 'thing', t + 0.26, 0.06, m);
+        path([[cx - 0.8 * kw, top], [cx + 0.8 * kw, top]], 'rail', t + 0.3, 0.06, m);
     });
 }
 

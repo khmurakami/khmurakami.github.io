@@ -72,7 +72,8 @@ export const HOUSE = {
     // to the station. The Station is a work: its place is the whole station, and its door is the
     // house's own front door (geometry.js, doorOf).
     gate: [
-        { id: 'station', name: 'Station', work: 'station', rev: 'F', x: -13.0, y: -0.95, w: 11.5, h: 9.05 }
+        { id: 'station', name: 'Station', work: 'station', rev: 'F', x: -13.0, y: -0.95, w: 11.5, h: 9.05,
+            pop: 'train' }   // hovered or tapped, its train rises off its rails, in place (popups.js)
     ],
     // The station, a small country one on a line with a passing loop: its station house (ekisha)
     // with the ticket office and the gates, and its forecourt; platform 1 under a canopy, beside

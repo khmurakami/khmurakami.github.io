@@ -1,9 +1,9 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=64cdf17e8e';
-import { STYLE, ease, textUp, MONO } from './style.js?v=7327d01272';
-import { wallsOf } from './geometry.js?v=f83145f3ae';
+import { WALL_H, HOUSE } from './house.js?v=ac1182790a';
+import { STYLE, ease, textUp, MONO } from './style.js?v=f41f4be3a1';
+import { wallsOf } from './geometry.js?v=63fa7911b2';
 import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=be462d8a49';
 
 /** Draw part of a path: the first fraction f of its length. */
