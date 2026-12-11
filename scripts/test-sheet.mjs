@@ -13,7 +13,7 @@ import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from '../js/
 import { buildDrawing } from '../js/playground/geometry.js';
 import { HOUSE } from '../js/playground/house.js';
 
-const art = buildDrawing(), e = extentOf(art, HOUSE.compass);
+const art = buildDrawing(), e = extentOf(art, [HOUSE.compass, HOUSE.dial]);
 
 test('the extent holds every line, every word and the north point', () => {
     for (const p of art.paths) for (const [x, y] of p.pts) assert.ok(x >= e.x0 && x <= e.x1 && y >= e.y0 && y <= e.y1, `${p.kind} at ${x},${y}`);

@@ -13,20 +13,21 @@
 //               A place on the veranda has no door either: you walk out onto the
 //               boards, the garden between the posts comes into colour, and you sit.
 // The camera only moves when the visitor asks; every move can be undone the same way.
-import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=ac1182790a';
-import { buildDrawing, plumBranches } from './geometry.js?v=63fa7911b2';
+import { HOUSE, gardenWorks, verandaWorks, gateWorks } from './house.js?v=963db3e4c2';
+import { buildDrawing, plumBranches } from './geometry.js?v=b23209b225';
 import { Camera, Spring, Glide } from './camera.js?v=61b0026945';
-import { drawPlan, drawSun, drawCompass, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=cba2c1b57c';
+import { drawPlan, drawSun, drawCompass, drawDial, drawStanding, drawTree, drawCrosshair, drawHot, drawFocus, drawSteps, KEYWALK, drawRoute, drawDoorway, drawPetals, drawDrift, DRIFT, drawRipple, RECENTRE, sunNow } from './draw.js?v=f1a59e6f90';
 import { palette, font } from './style.js?v=f41f4be3a1';
 import { drawLabels } from './labels.js?v=a08c881dc3';
-import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=537f27afe0';
-import { posesFor } from './poses.js?v=3dc854039c';
+import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=0bed2d30a1';
+import { posesFor } from './poses.js?v=433f3b5076';
 import { storiesFor } from './story.js?v=1430acb39f';
-import { handsOn } from './input.js?v=70de72ff7f';
+import { handsOn } from './input.js?v=c6c43efe93';
 import { brushwork, drawBrush, BRUSH } from './brush.js?v=4b8e1a3007';
-import { drawPopup, risesOf } from './popups.js?v=9f1d641407';
+import { drawPopup, risesOf } from './popups.js?v=7737789037';
 import { writeTitle, TITLE } from './title.js?v=9545fa7fd1';
-import { cueList, cue, door, tap, play as foley } from './foley.js?v=b157b1fa73';
+import { cueList, cue, door, tap, play as foley, soundLevel, setSoundLevel } from './foley.js?v=9ce03ea828';
+import { startAmbience } from './ambience.js?v=5e5b78f1c4';
 import { WORKS } from './works.js?v=628670fb8e';
 import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=be462d8a49';
 import { loadRecord } from '../record.js?v=0c10b60b89';
@@ -59,10 +60,12 @@ const roomById = id => rooms.find(r => r.id === id);
 const state = {
     place: 'house', active: null, hot: null, popped: null, story: null, labelTargets: [],
     view: { x: 5, y: 3.4, zoom: 1 }, home: { x: 0, y: 0, zoom: 1 }, middle: { cx: 0.5, cy: 0.5 },
-    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null, spunAt: null, walk: null, bumpAt: null
+    ptr: null, snap: null, drag: null, treeAt: null, petalsAt: 0, T0: 0, drift: null, spunAt: null, walk: null, bumpAt: null, dial: null, dialFocus: false
 };
 let col = palette();
 const hotK = new Spring(0, 160, 22), dim = new Spring(0, 50, 14);
+// The sound dial's needle: it swings to how loud the house is, a little past and back, as a meter's does.
+const soundK = new Spring(soundLevel(), 90, 9);
 let raf = 0, last = 0, sun = sunNow();
 let drawnBefore = false;
 try { drawnBefore = !!localStorage.getItem('plan-drawn'); localStorage.setItem('plan-drawn', '1'); } catch { /* fine */ }
@@ -80,7 +83,7 @@ const CUES = cueList(art, brush, BRUSH, TITLE, LATER);
 state.T0 = performance.now() + (drawnBefore ? -99000 : 250);
 
 // ── Fitting the drawing to the screen (sheet.js) ────────────────────────
-const EXTENT = extentOf(art, HOUSE.compass);
+const EXTENT = extentOf(art, [HOUSE.compass, HOUSE.dial]);
 const book = matchMedia('(horizontal-viewport-segments: 2)'), tabletop = matchMedia('(vertical-viewport-segments: 2)');
 const tall = () => tabletop.matches || (!book.matches && isTall(innerWidth, innerHeight));
 // Where the camera stands for each place, and the way to each door (poses.js).
@@ -277,7 +280,7 @@ function skipEntrance() {
     return true;
 }
 
-const { tour } = handsOn({ canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose, visit, leaveRoom, stepIn, pop, skipStory, skipEntrance, wake, calm, foley, tap, where });
+const { tour } = handsOn({ canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose, visit, leaveRoom, stepIn, pop, skipStory, skipEntrance, wake, calm, foley, tap, where, setLevel: v => setLevel(v), toggleSound: () => toggleSound(), level: () => soundLevel() });
 // The title block's Tour: the house walks you round its works (input.js).
 const tourButton = document.querySelector('#sheet-1 .tour');
 if (tourButton) tourButton.addEventListener('click', () => tour());
@@ -290,6 +293,7 @@ function frame(now) {
     let moving = cam.step(now);
     moving = dim.step(dt) || moving;
     moving = hotK.step(dt) || moving;
+    moving = soundK.step(dt) || moving;
     moving = routeK.step(now) || moving;
     moving = paperK.step(now) || moving;
     for (const r of rooms) { moving = r.open.step(dt) || moving; for (const h of r.hinge) moving = h.step(dt) || moving; hear(r); }
@@ -319,7 +323,7 @@ function hear(r) {
 
 function settleAll() {
     for (const r of rooms) { r.open.set(r.open.to); r.hinge.forEach(h => h.set(h.to)); }
-    dim.set(dim.to); hotK.set(hotK.to); routeK.set(routeK.to);
+    dim.set(dim.to); hotK.set(hotK.to); routeK.set(routeK.to); soundK.set(soundK.to);
     for (const part of Object.values(cam.parts())) part.set(part.to);
 }
 
@@ -355,6 +359,7 @@ function render(clock) {
     const spun = state.spunAt === null ? null : (performance.now() - state.spunAt) / 1000;
     if (spun !== null && spun < RECENTRE.done) drawRipple(g, cam, spun, col);
     drawCompass(g, cam, sun, col, fade * (1 - dim.v), spun);
+    drawDial(g, cam, col, fade * (1 - dim.v), soundK.v, soundLevel() > 0, state.dialFocus);
     if (state.story || routeK.v > 0) drawRoute(g, cam, routeOf(state.story ? state.story.r : roomById(state.active) || rooms[1]), routeK.v, col);
     const pv = popView();
     for (const r of [...rooms].sort((a, b) => pv.depth(a.x + a.w / 2, a.y + a.h / 2) - pv.depth(b.x + b.w / 2, b.y + b.h / 2))) {
@@ -384,8 +389,47 @@ function render(clock) {
 const how = document.getElementById('how');
 if (how && matchMedia('(pointer: coarse)').matches) how.textContent = 'Tap · hold · pinch';
 
+// ── Sound ───────────────────────────────────────────────────────────────
+// How loud the house is: the sound dial beside the compass (draw.js, drawDial) turns it, by a drag
+// round it, a press (off, or back on), or the keyboard on its slider (index.html, #sound-dial).
+const dialEl = document.getElementById('sound-dial');
+let lastLevel = soundLevel() || 0.7;
+function showLevel() {
+    const v = soundLevel(), n = Math.round(v * 10);
+    if (!dialEl) return;
+    dialEl.setAttribute('aria-valuenow', String(n));
+    dialEl.setAttribute('aria-valuetext', n ? `${n} of 10` : 'off');
+}
+/** Sets how loud the house is (0 off to 1), and swings the needle there; a tick is heard as it passes each mark. */
+function setLevel(v) {
+    v = Math.max(0, Math.min(1, v));
+    const was = soundLevel();
+    if (v === was) return;
+    setSoundLevel(v);
+    if (v > 0) lastLevel = v;
+    soundK.to = v; showLevel(); wake();
+    if (v > 0 && Math.round(v * 10) !== Math.round(was * 10)) foley('crease');
+}
+/** Sound off, or back on as loud as it was. */
+function toggleSound() { setLevel(soundLevel() > 0 ? 0 : lastLevel); }
+if (dialEl) {
+    showLevel();
+    dialEl.addEventListener('keydown', e => {
+        const steps = { ArrowUp: 0.1, ArrowRight: 0.1, ArrowDown: -0.1, ArrowLeft: -0.1, PageUp: 0.3, PageDown: -0.3 };
+        if (e.key in steps) setLevel(Math.round((soundLevel() + steps[e.key]) * 10) / 10);
+        else if (e.key === 'Home') setLevel(0);
+        else if (e.key === 'End') setLevel(1);
+        else if (e.key === 'Enter' || e.key === ' ') toggleSound();
+        else return;
+        e.preventDefault(); e.stopPropagation();
+    });
+    dialEl.addEventListener('focus', () => { state.dialFocus = true; wake(); });
+    dialEl.addEventListener('blur', () => { state.dialFocus = false; wake(); });
+}
+startAmbience();
+
 // For checks and the console.
-window.Playground = { tour: () => tour(), drift: (s = 0) => { state.drift = { at: performance.now() - s * 1000, from: plumBranches(plum)[0].end, seed: 1 }; wake(); }, visit, leaveRoom, stepIn, pop, skip: skipStory, cues: CUES, get state() { return { place: state.place, active: state.active, hot: state.hot, popped: state.popped, story: state.story && state.story.way }; },
+window.Playground = { tour: () => tour(), drift: (s = 0) => { state.drift = { at: performance.now() - s * 1000, from: plumBranches(plum)[0].end, seed: 1 }; wake(); }, visit, leaveRoom, stepIn, pop, skip: skipStory, cues: CUES, sound: v => (v === undefined ? soundLevel() : setLevel(v)), get state() { return { place: state.place, active: state.active, hot: state.hot, popped: state.popped, story: state.story && state.story.way }; },
     get pose() { return { ...now(), base: cam.base, C: cam.C }; },
     get tree() { return state.treeAt && { a: [state.treeAt.a[0] / cam.w, state.treeAt.a[1] / cam.h], b: [state.treeAt.b[0] / cam.w, state.treeAt.b[1] / cam.h], w: cam.w, h: cam.h }; } };
 

@@ -1,9 +1,10 @@
 // The visitor's hands on the plan: hovering and the drafting crosshair, dragging and flinging
-// the paper, zooming with the wheel or a pinch, clicking a room, and the keys (arrows between
-// rooms, Enter in, Escape out, + and - to zoom). Part of plan.js, which hands over the house.
-import { focusBox, KEYWALK } from './draw.js?v=cba2c1b57c';
+// the paper, zooming with the wheel or a pinch, clicking a room, turning the sound dial, and the
+// keys (arrows between rooms, Enter in, Escape out, + and - to zoom, M for sound off or on).
+// Part of plan.js, which hands over the house.
+import { focusBox, KEYWALK } from './draw.js?v=f1a59e6f90';
 import { WORKS } from './works.js?v=628670fb8e';
-import { U, HOUSE } from './house.js?v=ac1182790a';
+import { U, HOUSE } from './house.js?v=963db3e4c2';
 
 /** The tour round the works: how long it stays at each (ms). */
 export const TOUR = { each: 2800 };
@@ -13,7 +14,7 @@ export const LONG_PRESS = 450;
 
 export function handsOn(h) {
     const { canvas, cam, art, rooms, roomById, state, hotK, extent: EXTENT, zoneAt, housePose } = h;
-    const { visit, leaveRoom, stepIn, pop, skipStory, skipEntrance, wake, calm, foley, tap, where } = h;
+    const { visit, leaveRoom, stepIn, pop, skipStory, skipEntrance, wake, calm, foley, tap, where, setLevel, toggleSound, level } = h;
 
     function roomAt(sx, sy, [x, y] = cam.unproject(sx, sy)) {
         if (state.place === 'house') {
@@ -24,6 +25,14 @@ export function handsOn(h) {
     }
     // The compass, with the sun's path round it: pressing it puts everything back as it was.
     const C = HOUSE.compass, onCompass = ([x, y]) => Math.hypot(x - C.x, y - C.y) < C.r * 1.5;
+    // The sound dial below it: pressed, the sound goes off (or back on); dragged round, it's turned
+    // up or down. Never smaller to a finger than about 22 px round.
+    const DL = HOUSE.dial, onDial = ([x, y]) => Math.hypot(x - DL.x, y - DL.y) < Math.max(DL.r * 1.6, 22 / (cam.ppu * cam.zoom.v));
+    /** The level the dial is turned to with the pointer at (sx, sy): its angle round from the stop, on the screen (draw.js keeps the dial upright there); in the gap at its foot, the nearer end. */
+    function dialAt(sx, sy) {
+        const [cx, cy] = cam.project(DL.x, DL.y), a = Math.atan2(sx - cx, cy - sy), k = (a / Math.PI + 0.75) / 1.5;
+        return k < 0 || k > 1 ? (level() > 0.5 ? 1 : 0) : Math.round(k * 20) / 20;
+    }
 
     /** Back to the plan as it first lay: out of any room, the paper unpanned and unzoomed. */
     function recentre(spin = true) {
@@ -44,6 +53,7 @@ export function handsOn(h) {
     canvas.addEventListener('pointerdown', e => {
         if (skipStory() || skipEntrance()) return;
         canvas.setPointerCapture(e.pointerId);
+        if (state.place === 'house' && !touches.size && onDial(cam.unproject(e.clientX, e.clientY))) { state.dial = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; return; }
         touches.set(e.pointerId, [e.clientX, e.clientY]);
         state.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: e.timeStamp, moved: false };
         // A finger has no hover: held still on a room for a moment, the room stands up as if
@@ -61,6 +71,11 @@ export function handsOn(h) {
 
     canvas.addEventListener('pointermove', e => {
         if (e.pointerType === 'mouse') { state.ptr = { x: e.clientX, y: e.clientY }; state.keyed = false; hover(); }
+        const d = state.dial;
+        if (d && d.id === e.pointerId) {
+            if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+            d.moved = true; setLevel(dialAt(e.clientX, e.clientY)); return;
+        }
         if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
         if (touches.size === 2 && state.place === 'house') return pinchMove();
         if (!state.drag || state.drag.id !== e.pointerId || state.place !== 'house') return wake();
@@ -76,6 +91,7 @@ export function handsOn(h) {
     });
 
     canvas.addEventListener('pointerup', e => {
+        if (state.dial && state.dial.id === e.pointerId) { const d = state.dial; state.dial = null; if (!d.moved) toggleSound(); if (e.pointerType === 'mouse' && state.ptr) hover(); return; }
         touches.delete(e.pointerId); pinchStart = null;
         canvas.classList.remove('panning');
         const d = state.drag; state.drag = null;
@@ -93,7 +109,7 @@ export function handsOn(h) {
         else if (state.place === 'room') { if (!r) leaveRoom(); else if (r.id !== state.active) visit(r.id); }
     });
 
-    canvas.addEventListener('pointercancel', e => { touches.delete(e.pointerId); if (state.drag) clearTimeout(state.drag.hold); state.drag = null; pinchStart = null; });
+    canvas.addEventListener('pointercancel', e => { touches.delete(e.pointerId); if (state.drag) clearTimeout(state.drag.hold); state.drag = null; state.dial = null; pinchStart = null; });
 
     canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { state.ptr = null; state.snap = null; state.hot = null; hotK.to = 0; pop(null); wake(); } });
 
@@ -105,13 +121,15 @@ export function handsOn(h) {
         const info = [`ZONE ${zoneAt(state.ptr.x, state.ptr.y)} · X ${(at[0] * U).toFixed(2)}  Y ${(at[1] * U).toFixed(2)} M`];
         if (r) info.push(r.tree ? `${r.name.toUpperCase()} · 梅 PLUM TREE` : r.spot ? `${r.name.toUpperCase()} · 縁側 ON THE VERANDA` : r.gate ? `${r.name.toUpperCase()} · 駅 OUT THE FRONT DOOR` : `${r.work ? r.name.toUpperCase() : `ROOM ${r.rev} · PLANNED`} · ${r.mats}畳`);
         if (r && state.place === 'house') info.push(r.work ? 'CLICK TO VISIT' : 'CLICK TO LOOK');
+        const dialed = !r && state.place === 'house' && onDial(at);
+        if (dialed) info.push(`音 SOUND · ${Math.round(level() * 10) || 'OFF'}`, `CLICK FOR ${level() ? 'OFF' : 'ON'} · DRAG ROUND TO TURN`);
         state.ptr.info = info;
         // In the house the room under the pointer pops up; in a room, others are only outlined.
         const next = state.place === 'house' && r ? r.id : state.place === 'room' && r && r.id !== state.active ? r.id : null;
         if (next !== state.hot) { state.hot = next; hotK.set(0); }
         hotK.to = state.hot ? 1 : 0;
         if (state.place === 'house') pop(r ? r.id : null);
-        canvas.style.cursor = (r && (state.place === 'house' || r.id !== state.active)) || (!r && onCompass(at)) ? 'pointer' : state.drag ? 'grabbing' : 'crosshair';
+        canvas.style.cursor = (r && (state.place === 'house' || r.id !== state.active)) || (!r && onCompass(at)) || dialed || state.dial ? 'pointer' : state.drag ? 'grabbing' : 'crosshair';
     }
 
     /** The nearest wall line to the pointer, if it's within a few pixels. */
@@ -234,6 +252,7 @@ export function handsOn(h) {
         } else if (e.key === 'Enter' && !onButton) {
             if (state.place === 'house' && state.hot) visit(state.hot); else if (state.place === 'room') stepIn();
         } else if (e.key === 'Escape') leaveRoom();
+        else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleSound();   // M, as most games have it: sound off, or back on
         else if (e.key === '+' || e.key === '=') zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
         else if (e.key === '-') zoomAt(innerWidth / 2, innerHeight / 2, 0.8);
     });

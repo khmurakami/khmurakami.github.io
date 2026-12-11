@@ -13,6 +13,21 @@
 const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
 let ac = null, out = null, last = null, doorTap = 0;
 
+// How loud the house is, all of it (foley and the garden's sound, ambience.js), as the sound dial
+// on the plan sets it: 0 (off) to 1. The visitor's choice is kept in this browser.
+const KEY = 'house-sound';
+let level = 0.7;
+try { const v = localStorage.getItem(KEY); if (v !== null && v !== '' && !Number.isNaN(Number(v))) level = Math.max(0, Math.min(1, Number(v))); } catch { /* fine: the default */ }
+/** How loud the house is now, 0 (off) to 1. */
+export const soundLevel = () => level;
+/** Sets how loud the house is, and keeps it; everything listening hears of it ('sound', on window). */
+export function setSoundLevel(v) {
+    level = Math.max(0, Math.min(1, v));
+    if (out) out.gain.setTargetAtTime(FOLEY.volume * level, ac.currentTime, 0.06);
+    try { localStorage.setItem(KEY, String(Math.round(level * 100) / 100)); } catch { /* fine: just not kept */ }
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('sound', { detail: level }));
+}
+
 /** How loud, overall and each sound. */
 export const FOLEY = {
     step: 0.5, bump: 0.6, volume: 0.5, brush: 0.5, pen: 0.16, paper: 0.35, slide: 0.3, clack: 0.4, seal: 0.6,
@@ -23,7 +38,7 @@ export const RESTS = { uguisu: 45000, breeze: 4000 };
 
 function wake() {
     if (!AC) return;
-    if (!ac) { ac = new AC(); out = ac.createGain(); out.gain.value = FOLEY.volume; out.connect(ac.destination); }
+    if (!ac) { ac = new AC(); out = ac.createGain(); out.gain.value = FOLEY.volume * level; out.connect(ac.destination); }
     if (ac.state === 'suspended') ac.resume();
 }
 if (typeof window !== 'undefined') {
@@ -32,25 +47,28 @@ if (typeof window !== 'undefined') {
     const again = () => { if (!ac || ac.state !== 'running') wake(); };
     addEventListener('pointerdown', again, true); addEventListener('keydown', again, true);
 }
-const ready = () => ac && ac.state === 'running';
+const ready = () => ac && ac.state === 'running' && level > 0;
+/** The house's sound, once the visitor has let the page make it and while it isn't turned off: its context and where to send it. */
+export const audio = () => (ready() ? { ac, out } : null);
 
 // ── The sounds, each written onto any audio context `a` from `to`, starting at `at` ──
-const noise = (a, len) => {
+// (The makings are shared with the garden's sound, ambience.js.)
+export const noise = (a, len) => {
     const n = Math.max(1, Math.ceil(a.sampleRate * len)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     const s = a.createBufferSource(); s.buffer = buf; return s;
 };
-const filter = (a, type, f, q = 0.7) => { const b = a.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
-const env = (a, at, pts) => { const g = a.createGain(); g.gain.setValueAtTime(0.0001, at); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, at + t); return g; };
+export const filter = (a, type, f, q = 0.7) => { const b = a.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+export const env = (a, at, pts) => { const g = a.createGain(); g.gain.setValueAtTime(0.0001, at); for (const [t, v] of pts) g.gain.linearRampToValueAtTime(v, at + t); return g; };
 /** A struck tone of `f` Hz ringing away over `d` s, as metal and resin ring: straight up, then dying away exponentially. */
-const ring = (a, to, at, f, d, v, type = 'sine') => {
+export const ring = (a, to, at, f, d, v, type = 'sine') => {
     const o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
     o.connect(g).connect(to); o.start(at); o.stop(at + d + 0.02);
 };
 /** A whistled note: its pitch through `pitch` ([s, Hz]…) and its loudness through `loud` ([s, gain]…). */
-const whistle = (a, to, at, pitch, loud) => {
+export const whistle = (a, to, at, pitch, loud) => {
     const o = a.createOscillator(), g = a.createGain(), len = loud[loud.length - 1][0];
     o.type = 'sine'; o.frequency.setValueAtTime(pitch[0][1], at);
     for (const [t, f] of pitch.slice(1)) o.frequency.linearRampToValueAtTime(f, at + t);

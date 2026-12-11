@@ -1,9 +1,9 @@
 // Drawing the plan: lines drawn in as if by a pen, the sun across the mats,
 // rooms standing up as paper walls, the crosshair, the compass. Its measures are in
 // style.js; its words are set by labels.js.
-import { WALL_H, HOUSE } from './house.js?v=ac1182790a';
+import { WALL_H, HOUSE } from './house.js?v=963db3e4c2';
 import { STYLE, ease, textUp, MONO } from './style.js?v=f41f4be3a1';
-import { wallsOf } from './geometry.js?v=63fa7911b2';
+import { wallsOf } from './geometry.js?v=b23209b225';
 import { RUNS, STROKE, PETAL, CROWN, blossoms as bloomsOf, petals, nearestWood } from '../plum.js?v=be462d8a49';
 
 /** Draw part of a path: the first fraction f of its length. */
@@ -181,6 +181,54 @@ export function drawCompass(g, cam, sun, col, fade, spin = null) {
     for (const k of pts(24)) { const a = (90 + k * 180) * Math.PI / 180, [x, y] = cam.project(c[0] + Math.sin(a) * r * 1.35, c[1] - Math.cos(a) * r * 1.35); g.lineTo(x, y); }
     g.stroke(); g.setLineDash([]);
     if (sun) { const [x, y] = cam.project(c[0] + Math.sin(sun.az) * r * 1.35, c[1] - Math.cos(sun.az) * r * 1.35); g.fillStyle = col.accent; g.beginPath(); g.arc(x, y, 3.5, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+}
+
+/** Where the sound dial's needle points for a level `k` (0 to 1): from its stop, 135° left of north, round through north to 135° right. */
+export const dialAngle = k => (-0.75 + 1.5 * k) * Math.PI;
+
+/**
+ * The sound dial, below the compass and drawn like it: its ring; a scale of ticks round its top,
+ * growing toward loud; an ink needle on how loud the house is; and outside the ring, dashed in
+ * vermilion as the compass has the sun's path, the arc from quiet up to that level. Turned right
+ * down, the needle rests on its stop, the arc is gone and its word goes pale. `k` is where the
+ * needle is now (it swings there, plan.js); `focus` rings it for the keyboard.
+ */
+export function drawDial(g, cam, col, fade, k, on, focus) {
+    fade *= 1 - Math.min(1, cam.near * 3);
+    if (fade <= 0) return;
+    const D = HOUSE.dial, r = D.r, R = r * D.reach;
+    if (!ok(...[[-R, -R], [R, -R], [R, R], [-R, R]].map(([x, y]) => cam.project(D.x + x, D.y + y)))) return;
+    // Unlike the compass it isn't turned with the plan (on a tall screen the plan lies turned, plan.js):
+    // its scale stays the right way up on the screen. `turn` is how far round the plan's north is.
+    const [cx, cy] = cam.project(D.x, D.y), [ux, uy] = cam.project(D.x, D.y - 1), turn = Math.atan2(ux - cx, cy - uy);
+    const at = (a, rr) => cam.project(D.x + Math.sin(a - turn) * rr, D.y - Math.cos(a - turn) * rr);   // `a` from the screen's up, clockwise
+    const pts = n => Array.from({ length: n + 1 }, (_, i) => i / n);
+    g.save(); g.globalAlpha = fade;
+    g.strokeStyle = col.soft; g.lineWidth = 0.8;
+    g.beginPath(); for (const t of pts(48)) g.lineTo(...at(t * Math.PI * 2, r)); g.stroke();
+    // The scale: nine ticks, each a little longer than the last, from quiet to loud.
+    for (const t of pts(8)) {
+        const a = dialAngle(t), len = r * (0.1 + 0.2 * t);
+        g.beginPath(); g.moveTo(...at(a, r * 0.92 - len)); g.lineTo(...at(a, r * 0.92)); g.stroke();
+    }
+    // How loud: the arc up to it, dashed in vermilion outside the ring.
+    if (on && k > 0.005) {
+        g.setLineDash([2, 3]); g.strokeStyle = col.accent; g.beginPath();
+        for (const t of pts(24)) g.lineTo(...at(dialAngle(t * k), r * 1.35));
+        g.stroke(); g.setLineDash([]);
+    }
+    // The needle, as the compass's: ink, its point out past the ring.
+    const a = dialAngle(Math.max(0, Math.min(1, k))) - turn, ca = Math.cos(a), sa = Math.sin(a);
+    const P = (dx, dy) => cam.project(D.x + dx * ca - dy * sa, D.y + dx * sa + dy * ca);
+    const [nx, ny] = P(0, -r * 1.15), [sx, sy] = P(0, r * 0.5), [lx, ly] = P(-0.08, 0), [rx, ry] = P(0.08, 0);
+    g.fillStyle = col.ink; g.beginPath(); g.moveTo(nx, ny); g.lineTo(rx, ry); g.lineTo(sx, sy); g.lineTo(lx, ly); g.closePath(); g.fill();
+    // Its word, at its foot, in the gap of the scale: 音, sound.
+    const [tx, ty] = at(Math.PI, r * 1.65);
+    g.fillStyle = on ? col.ink : col.soft;
+    g.font = `400 ${Math.round(10 * textUp(cam.ppu * cam.zoom.v))}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('音', tx, ty);
+    // Focused from the keyboard: a vermilion ring round it, open at its foot for its word.
+    if (focus) { g.strokeStyle = col.accent; g.lineWidth = 1.2; g.beginPath(); for (const t of pts(48)) g.lineTo(...at(Math.PI + 0.42 + t * (Math.PI * 2 - 0.84), r * 1.6)); g.stroke(); }
     g.restore();
 }
 

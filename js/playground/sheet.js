@@ -24,16 +24,18 @@ export const SHEET = {
 export const isTall = (w, h) => h > w * SHEET.tall;
 
 /**
- * How far the drawing reaches, in u: its lines, its words' anchors, and the north point's ring.
+ * How far the drawing reaches, in u: its lines, its words' anchors, and the rings of the round
+ * instruments beside it (`rounds`: the north point and the sound dial).
  * `words` says on which sides a word is (or is about) the furthest thing, so room is kept
  * there for the word itself.
  */
-export function extentOf(art, compass) {
+export function extentOf(art, rounds) {
     const box = () => ({ x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
     const take = (e, x, y) => { e.x0 = Math.min(e.x0, x); e.x1 = Math.max(e.x1, x); e.y0 = Math.min(e.y0, y); e.y1 = Math.max(e.y1, y); };
     const lines = box(), words = box();
     for (const p of art.paths) for (const [x, y] of p.pts) take(lines, x, y);
-    if (compass) { const R = compass.r * compass.reach; take(lines, compass.x - R, compass.y - R); take(lines, compass.x + R, compass.y + R); }
+    // The round instruments drawn beside the house, the compass and the sound dial, with their words.
+    for (const c of [].concat(rounds || [])) { const R = c.r * c.reach; take(lines, c.x - R, c.y - R); take(lines, c.x + R, c.y + R); }
     for (const l of art.labels) take(words, l.x, l.y);
     const e = { x0: Math.min(lines.x0, words.x0), x1: Math.max(lines.x1, words.x1), y0: Math.min(lines.y0, words.y0), y1: Math.max(lines.y1, words.y1) };
     const n = SHEET.near;

@@ -78,7 +78,7 @@
         a.addEventListener('click', leave);
         document.body.appendChild(a);
         // The plan comes from the house's own data, so it can never disagree with the house.
-        import(new URL('./playground/house.js?v=ac1182790a', me.src).href)
+        import(new URL('./playground/house.js?v=963db3e4c2', me.src).href)
             .then(function (m) { a.insertBefore(plan(m.HOUSE), bottom); })
             .catch(function () { /* the words still say where you are */ });
         var wash = document.createElement('div'); wash.className = 'wash'; wash.setAttribute('aria-hidden', 'true');

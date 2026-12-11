@@ -32,17 +32,18 @@
 <!-- Modules, fetched together (written by scripts/stamp.mjs) -->
 <link rel="modulepreload" href="js/manga/nib.js?v=0a079f43a9">
 <link rel="modulepreload" href="js/manga/path.js?v=58b490adaf">
+<link rel="modulepreload" href="js/playground/ambience.js?v=5e5b78f1c4">
 <link rel="modulepreload" href="js/playground/brush.js?v=4b8e1a3007">
 <link rel="modulepreload" href="js/playground/camera.js?v=61b0026945">
-<link rel="modulepreload" href="js/playground/draw.js?v=cba2c1b57c">
-<link rel="modulepreload" href="js/playground/foley.js?v=b157b1fa73">
-<link rel="modulepreload" href="js/playground/geometry.js?v=63fa7911b2">
-<link rel="modulepreload" href="js/playground/house.js?v=ac1182790a">
-<link rel="modulepreload" href="js/playground/input.js?v=70de72ff7f">
+<link rel="modulepreload" href="js/playground/draw.js?v=f1a59e6f90">
+<link rel="modulepreload" href="js/playground/foley.js?v=9ce03ea828">
+<link rel="modulepreload" href="js/playground/geometry.js?v=b23209b225">
+<link rel="modulepreload" href="js/playground/house.js?v=963db3e4c2">
+<link rel="modulepreload" href="js/playground/input.js?v=c6c43efe93">
 <link rel="modulepreload" href="js/playground/labels.js?v=a08c881dc3">
-<link rel="modulepreload" href="js/playground/popups.js?v=9f1d641407">
-<link rel="modulepreload" href="js/playground/poses.js?v=3dc854039c">
-<link rel="modulepreload" href="js/playground/sheet.js?v=537f27afe0">
+<link rel="modulepreload" href="js/playground/popups.js?v=7737789037">
+<link rel="modulepreload" href="js/playground/poses.js?v=433f3b5076">
+<link rel="modulepreload" href="js/playground/sheet.js?v=0bed2d30a1">
 <link rel="modulepreload" href="js/playground/story.js?v=1430acb39f">
 <link rel="modulepreload" href="js/playground/style.js?v=f41f4be3a1">
 <link rel="modulepreload" href="js/playground/title.js?v=9545fa7fd1">
@@ -58,6 +59,8 @@
     <!-- Sheet 01, the plan. Sheet 02, the specification, lies under it: turn this one aside to read it. -->
     <div id="sheet-1" class="sheet">
     <canvas id="plan" aria-label="Plan of a house. Each room is a work: hover or use the arrow keys to stand a room up, Enter or click to go in."></canvas>
+    <!-- The sound dial drawn on the plan by the compass, for keyboards and screen readers: arrows turn it, Enter or M turns the sound off or on. -->
+    <span id="sound-dial" class="visually-hidden" role="slider" tabindex="0" aria-label="Sound" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7" aria-valuetext="7 of 10" aria-keyshortcuts="M"></span>
 
     <!-- The sheet's border and its zone references; plan.js writes the zones to fit the screen. -->
     <div class="sheet-frame" aria-hidden="true">
@@ -206,10 +209,10 @@
         <ul><li><a href="room/">01 · Engawa: my projects as things on a pixel-art veranda</a></li><li><a href="research/">02 · Research: my papers, as the plum tree in the garden</a></li><li><a href="experience/">03 · Experience: where I have worked, played as a game of riichi mahjong with three plushes</a></li><li><a href="station/">04 · Station: out of the front door, a train to the pieces still to come</a></li></ul>
     </nav>
 
-    <script type="module" src="js/playground/plan.js?v=27a1583fd5"></script>
+    <script type="module" src="js/playground/plan.js?v=a8ff8fbe9a"></script>
     <script type="module" src="js/playground/today.js?v=a6276d9235"></script>
     <script type="module" src="js/playground/spec.js?v=af382e5aab"></script>
-    <script type="module" src="js/playground/lights.js?v=b25599bfbe"></script>
+    <script type="module" src="js/playground/lights.js?v=f9aa9b8b62"></script>
     <script type="module" src="js/playground/desk.js?v=1df7048553"></script>
 </body>
 </html>

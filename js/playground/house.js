@@ -109,7 +109,9 @@ export const HOUSE = {
     // The north point, beside the house's east wall near its north end (clear of the dimensions
     // above): its ring's radius, and how far out (as a share of that radius) its letter and the
     // sun's path reach.
-    compass: { x: 11.25, y: 0.95, r: 0.42, reach: 1.8 }
+    compass: { x: 11.25, y: 0.95, r: 0.42, reach: 1.8 },
+    // The sound dial, below the compass and drawn like it (draw.js, drawDial): how loud the house is.
+    dial: { x: 11.25, y: 3.1, r: 0.42, reach: 1.8 }
 };
 
 /** The works that grow in the garden rather than live in a room. */

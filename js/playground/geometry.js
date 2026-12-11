@@ -3,7 +3,7 @@
 // in the order an architect would draw: walls, then partitions, then mats,
 // then what's in the rooms, then the words.
 import { TRAIN } from '../train.js?v=c7043a730d';
-import { HOUSE, U, matsOf, gateWorks } from './house.js?v=ac1182790a';
+import { HOUSE, U, matsOf, gateWorks } from './house.js?v=963db3e4c2';
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const circle = (cx, cy, r, n = 28, wobble = 0, seed = 1) => Array.from({ length: n }, (_, i) => {

@@ -49,9 +49,15 @@ function tone(a, at, freq, len, gain, type = 'sine', to = freq) {
     g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
     o.connect(g).connect(a.destination); o.start(at); o.stop(at + len + 0.02);
 }
+/** How loud the house is, as its sound dial is set (foley.js keeps it): 0 is off, and the switch is silent too. */
+function loud() {
+    try { const v = localStorage.getItem('house-sound'); if (v !== null && v !== '' && !Number.isNaN(Number(v))) return Math.max(0, Math.min(1, Number(v))); } catch { /* fine: the default */ }
+    return 0.7;
+}
 function click(on) {
+    const v = PLAY.volume * loud(); if (!v) return;
     const a = audio(); if (!a) return;
-    const t = a.currentTime + 0.01, v = PLAY.volume;
+    const t = a.currentTime + 0.01;
     // The rocker: a snap, and the thump of the plate under the finger (a little higher going on).
     snap(a, t, on ? 3200 : 2600, 0.03, v);
     tone(a, t, on ? 190 : 150, 0.06, v * 0.9, 'sine', on ? 120 : 90);
