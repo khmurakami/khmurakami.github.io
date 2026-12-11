@@ -21,12 +21,12 @@ import { palette, font } from './style.js?v=f41f4be3a1';
 import { drawLabels } from './labels.js?v=a08c881dc3';
 import { extentOf, layOut, isTall, zoneGrid, zoneLabels, zoneName } from './sheet.js?v=537f27afe0';
 import { posesFor } from './poses.js?v=3dc854039c';
-import { storiesFor } from './story.js?v=e9f62d13d8';
+import { storiesFor } from './story.js?v=1430acb39f';
 import { handsOn } from './input.js?v=70de72ff7f';
 import { brushwork, drawBrush, BRUSH } from './brush.js?v=4b8e1a3007';
-import { drawPopup } from './popups.js?v=7b4a9e2eea';
+import { drawPopup, risesOf } from './popups.js?v=9f1d641407';
 import { writeTitle, TITLE } from './title.js?v=9545fa7fd1';
-import { cueList, cue, door, tap, play as foley } from './foley.js?v=d294de998f';
+import { cueList, cue, door, tap, play as foley } from './foley.js?v=b157b1fa73';
 import { WORKS } from './works.js?v=628670fb8e';
 import { blossoms as bloomsOf, itemsOf } from '../plum.js?v=be462d8a49';
 import { loadRecord } from '../record.js?v=0c10b60b89';
@@ -161,7 +161,7 @@ function pop(id) {
     clearTimeout(popTimer);
     popTimer = setTimeout(() => {
         if (state.place !== 'house' || id === state.popped) return;
-        if (state.popped) fold(roomById(state.popped), false);
+        if (state.popped) { fold(roomById(state.popped), false); if (!id && !calm.matches) foley('settle'); }
         state.popped = id;
         if (id && !calm.matches) { fold(roomById(id), true); foley('paper'); }
         wake();
@@ -238,7 +238,7 @@ const paperK = new Glide(0);
 let blooms = null;
 loadRecord().then(rec => { if (rec) { blooms = bloomsOf(itemsOf(rec)); wake(); } }).catch(() => {});
 const { stepIn, arriveFrom, skipStory } = storiesFor({ cam, rooms, roomById, work, state, calm, lids, routeK, paperK, dim, poster, poses,
-    later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom, door });
+    later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom, door, foley });
 
 // ── Saying where you are ────────────────────────────────────────────────
 function where(override) {
@@ -292,7 +292,7 @@ function frame(now) {
     moving = hotK.step(dt) || moving;
     moving = routeK.step(now) || moving;
     moving = paperK.step(now) || moving;
-    for (const r of rooms) { moving = r.open.step(dt) || moving; for (const h of r.hinge) moving = h.step(dt) || moving; }
+    for (const r of rooms) { moving = r.open.step(dt) || moving; for (const h of r.hinge) moving = h.step(dt) || moving; hear(r); }
     // ?at=1.2 holds the drawing at that moment of drawing itself in, for looking at the motion frame by frame.
     const T = query.has('at') ? Number(query.get('at')) : calm.matches ? 99 : (now - state.T0) / 1000;
     render(T);
@@ -300,6 +300,21 @@ function frame(now) {
     const spinning = state.spunAt !== null && (now - state.spunAt) / 1000 < RECENTRE.done;
     const walking = (state.walk && (now - state.walk.at) / 1000 < KEYWALK.steps + KEYWALK.fade) || (state.bumpAt && (now - state.bumpAt) / 1000 < KEYWALK.bump);
     raf = moving || T - LATER < ENTRANCE || state.story || drifting || spinning || walking ? requestAnimationFrame(frame) : 0;
+}
+
+/**
+ * Each thing's sounds as it gets up (popups.js, risesOf): heard as its lift passes each one going
+ * up, once a rising; it can be heard again once it's back down flat. A work's thing isn't drawn
+ * while a story plays, so it isn't heard then either.
+ */
+function hear(r) {
+    const lift = Math.max(...r.hinge.map(h => h.v)), was = r.heard ?? 0;
+    r.heard = lift;
+    if (lift < 0.02) { r.fired = 0; return; }
+    if (lift <= was || (r.pop && state.story)) return;
+    (r.rises ||= risesOf(r)).forEach(([at, name, arg], i) => {
+        if (was < at && lift >= at && !(r.fired & (1 << i))) { r.fired |= 1 << i; foley(name, arg); }
+    });
 }
 
 function settleAll() {
@@ -383,7 +398,7 @@ function driftLater() {
         if (plum && settled && !calm.matches && !query.has('at') && state.place === 'house' && !state.story && document.visibilityState === 'visible') {
             const ends = plumBranches(plum).filter(b => !b.red);
             state.drift = { at: performance.now(), from: ends[Math.floor(Math.random() * ends.length)].end, seed: Math.random() * 6 };
-            wake();
+            foley('breeze'); wake();
         }
         driftLater();
     }, (a + Math.random() * (b - a)) * 1000);
@@ -404,8 +419,4 @@ where();
 if (query.has('t')) state.T0 = performance.now() - Number(query.get('t')) * 1000;
 if (query.has('from')) arriveFrom(query.get('from'));
 else if (query.has('focus')) setTimeout(() => visit(query.get('focus')), 50);
-// A held still (`t`) of a work popped up shows it all the way up, once its walls have had their turns to fold.
-else if (query.has('pop')) setTimeout(() => {
-    state.hot = query.get('pop'); hotK.to = 1; pop(state.hot);
-    if (query.has('t')) setTimeout(() => { settleAll(); wake(); }, MOTION.popDwell + 4 * MOTION.foldEach + 100);
-}, 50);
+else if (query.has('pop')) setTimeout(() => { state.hot = query.get('pop'); hotK.to = 1; pop(state.hot); }, 50);

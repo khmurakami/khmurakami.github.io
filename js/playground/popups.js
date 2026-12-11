@@ -27,6 +27,26 @@ export const POP = {
     shadow: { alpha: 0.1, depth: 0.16, off: [0.05, 0.07] }   // the soft shadow each casts on the floor, in u
 };
 
+/**
+ * What's heard as a place's thing gets up (foley.js): [the lift it's heard at, the sound, what
+ * it's given]. Timed off the same turns as the drawing, so each sound comes as its part stands:
+ * the table's knock, then each tile's click in turn; the crane's folds, then the cat's bell; the
+ * train's pantograph as it meets the wire; the plum stirring, and the warbler once it's up; a
+ * room's walls locking upright. Never past 0.97, so the last is heard though the lift only nears 1.
+ */
+export function risesOf(r) {
+    const W = POP.turns, at = (from, span, f = 0.85) => Math.min(0.97, from + span * f);
+    if (r.pop === 'mahjong') {
+        const M = POP.mahjong;
+        return [[at(...W.table, 0.7), 'pad'], ...Array.from({ length: M.hand }, (_, i) => [at(W.tiles[0] + i * W.tiles[2], W.tiles[1]), 'tile', i === M.red])];
+    }
+    if (r.pop === 'things') return [[at(...W.crane, 0.25), 'origami'], [at(...W.cat, 0.8), 'suzu']];
+    if (r.pop === 'train') return [[at(...W.train.pantograph, 0.6), 'pantograph']];
+    if (r.tree) return [[0.08, 'rustle'], [0.95, 'uguisu']];
+    if (!r.spot && !r.gate) return [[0.95, 'crease']];
+    return [];
+}
+
 /** A soft shadow on the floor under a cut-out `w` u wide, darkening as it stands (`k`). */
 function shadow(g, cam, x, y, w, k, col) {
     if (k <= 0.01) return;

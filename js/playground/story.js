@@ -21,7 +21,7 @@
 /** The stories for one house. Returns stepIn, arriveFrom (back from a work) and skipStory. */
 export function storiesFor(h) {
     const { cam, rooms, roomById, work, state, calm, lids, routeK, paperK, dim, poster, poses: p } = h;
-    const { later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom, door } = h;   // door: its sound (foley.js)
+    const { later, clearLater, wake, where, showPanel, hidePanel, fold, leaveRoom, door, foley } = h;   // door, foley: sounds (foley.js)
     const { roomPose, eyePose, cranePose, gardenPose, full, now, around, backOf, SIT, SILL, SIT_BACK } = p;
 
     // 1. The route: a dashed line draws from ENTRY along the corridor to the room's
@@ -101,7 +101,7 @@ export function storiesFor(h) {
             { t: GARDEN_IN.lean, pose: full(lean) }
         ]);
         routeK.go(1, GARDEN_IN.route);
-        later(() => { state.petalsAt = performance.now(); state.story.petals = 'toward'; }, GARDEN_IN.petals);
+        later(() => { state.petalsAt = performance.now(); state.story.petals = 'toward'; foley('breeze'); }, GARDEN_IN.petals);   // the wind brings them
         later(() => paperK.go(1, GARDEN_IN.leave - GARDEN_IN.wash - 100), GARDEN_IN.wash);
         later(() => { rememberTree(); location.href = w.href; }, GARDEN_IN.leave);
         wake();
